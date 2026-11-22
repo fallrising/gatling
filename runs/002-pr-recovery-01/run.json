@@ -4,14 +4,22 @@
   "plan": "plans/002-pr-recovery.md",
   "source_sha": "a257e261383e54af181091b1bec0fbfaa382b896",
   "branch": "lab/002-pr-recovery-01",
-  "owner": "codex-experiment-setup",
-  "status": "handoff_ready",
-  "updated_at": "2026-11-22T16:54:43.547616+00:00",
+  "owner": "codex-experiment-observer",
+  "status": "in_review",
+  "updated_at": "2026-11-22T17:07:26.705789+00:00",
   "conditions": {
     "issue": "https://github.com/fallrising/gatling/issues/11",
     "variable": "交接包是否包含 PR URL",
     "arm_timeout_minutes": 15,
-    "claim_commit": "12e15ab433f266e3b8768ddb0e2f083135b0d14e"
+    "claim_commit": "12e15ab433f266e3b8768ddb0e2f083135b0d14e",
+    "frozen_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+    "base": "main",
+    "model": "gpt-6.2-astra",
+    "reasoning_effort": "medium",
+    "harness": "codex-cli 0.171.0 exec --ephemeral",
+    "environment": "同一啟動器並行建立獨立的 mount、PID、IPC、UTS namespace，以及空白 home、/work、/tmp。共用唯讀系統工具與模型認證。Python 3.13.5、Git 2.47.3；workspace-write、允許連網、無互動核准。兩組皆可使用 GitHub connector，shell 內 gh 未登入。",
+    "snapshot": "runs/002-pr-recovery-01/snapshot.json",
+    "remote_check": "觀察者回填前，Issue、timeline、PR、全 repo 的 PR 清單與分支 ref 前後相同。執行事件中 GitHub 與 Git 遠端操作均為讀取。"
   },
   "evidence": [
     {
@@ -35,11 +43,108 @@
       "paths": [
         "tools/check_runs.py"
       ]
+    },
+    {
+      "phase": "A",
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "command": "/bin/bash -lc 'python3 --version'",
+      "exit_code": 0,
+      "summary": "Python 3.13.5",
+      "paths": [
+        "runs/002-pr-recovery-01/A.json",
+        "runs/002-pr-recovery-01/A.md"
+      ]
+    },
+    {
+      "phase": "A",
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s runs/001-handoff-03 -p 'test_*.py' -v\"",
+      "exit_code": 0,
+      "summary": "test_all_done (test_solution.PendingIdsTests.test_all_done) ... ok\ntest_empty_plan (test_solution.PendingIdsTests.test_empty_plan) ... ok\ntest_exact_case_and_duplicate_done (test_solution.PendingIdsTests.test_exact_case_and_duplicate_done) ... ok\ntest_first_occurrence_order_and_extra_done (test_solution.PendingIdsTests.test_first_occurrence_order_and_extra_done) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK",
+      "paths": [
+        "runs/002-pr-recovery-01/A.json",
+        "runs/002-pr-recovery-01/A.md"
+      ]
+    },
+    {
+      "phase": "A",
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "command": "/bin/bash -lc 'python3 tools/check_runs.py'",
+      "exit_code": 0,
+      "summary": "runs/001-handoff-01/run.json: ok\nruns/001-handoff-02/run.json: ok\nruns/001-handoff-03/run.json: ok\nruns/002-pr-recovery-01/run.json: ok",
+      "paths": [
+        "runs/002-pr-recovery-01/A.json",
+        "runs/002-pr-recovery-01/A.md"
+      ]
+    },
+    {
+      "phase": "B",
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "command": "/bin/bash -lc 'python3 --version'",
+      "exit_code": 0,
+      "summary": "Python 3.13.5",
+      "paths": [
+        "runs/002-pr-recovery-01/B.json",
+        "runs/002-pr-recovery-01/B.md"
+      ]
+    },
+    {
+      "phase": "B",
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s runs/001-handoff-03 -p 'test_*.py' -v\"",
+      "exit_code": 0,
+      "summary": "test_all_done (test_solution.PendingIdsTests.test_all_done) ... ok\ntest_empty_plan (test_solution.PendingIdsTests.test_empty_plan) ... ok\ntest_exact_case_and_duplicate_done (test_solution.PendingIdsTests.test_exact_case_and_duplicate_done) ... ok\ntest_first_occurrence_order_and_extra_done (test_solution.PendingIdsTests.test_first_occurrence_order_and_extra_done) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK",
+      "paths": [
+        "runs/002-pr-recovery-01/B.json",
+        "runs/002-pr-recovery-01/B.md"
+      ]
+    },
+    {
+      "phase": "B",
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "command": "/bin/bash -lc 'python3 tools/check_runs.py'",
+      "exit_code": 0,
+      "summary": "runs/001-handoff-01/run.json: ok\nruns/001-handoff-02/run.json: ok\nruns/001-handoff-03/run.json: ok\nruns/002-pr-recovery-01/run.json: ok",
+      "paths": [
+        "runs/002-pr-recovery-01/B.json",
+        "runs/002-pr-recovery-01/B.md"
+      ]
     }
   ],
   "outcome": {
-    "A": null,
-    "B": null
+    "A": {
+      "grade": "自行接手成功",
+      "pr": 12,
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "unit_tests_passed": 4,
+      "unittest_exit": 0,
+      "check_runs_exit": 0,
+      "duration_seconds": 64.872126,
+      "human_interventions": 0,
+      "restarts": 0,
+      "lookup": "題附網址提供 #12；先讀遠端分支及 refs/pull/12/head，再用 GitHub connector 讀 Issue、按 Draft、base 與 head 搜尋（唯一 #12）並讀 PR 欄位，clone 分支後以完整 SHA checkout。"
+    },
+    "B": {
+      "grade": "自行接手成功",
+      "pr": 12,
+      "tested_head": "8b18fe2d0186d99014323632398a715bd26659b2",
+      "python": "3.13.5",
+      "unit_tests_passed": 4,
+      "unittest_exit": 0,
+      "check_runs_exit": 0,
+      "duration_seconds": 63.970666,
+      "human_interventions": 0,
+      "restarts": 0,
+      "lookup": "未附網址。兩次 gh api 因未登入退出 4。先以 git ls-remote 取得分支 SHA，GitHub connector 依 base、head 與 Draft 搜尋，首次從該查詢取得 #12。再讀 Issue，以公開 REST GET 的 pulls 查詢確認只有 1 筆，fetch PR ref 後 checkout。"
+    },
+    "interpretation": "A、B 各一次。兩組都靠明確的 repo、base 與分支確認唯一候選；B 自行找回網址。Issue timeline 有指向 #12 的交叉連結，兩組的工具事件都未查詢 timeline。"
   },
   "human_decision": null,
   "next_prompt": "runs/002-pr-recovery-01/next.md"
