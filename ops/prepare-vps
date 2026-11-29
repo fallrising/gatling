@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Debian/Ubuntu base packages, before user-level init-agent and init-vps.
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+mode=${1:---check}
+case "$mode" in --check|--install) ;; *) echo 'usage: prepare-vps [--check|--install]' >&2; exit 2;; esac
+missing=()
+for tool in git python3 gh systemctl; do
+  if ! command -v "$tool" >/dev/null; then
+    case "$tool" in systemctl) echo 'systemd user host required' >&2; exit 1;; esac
+    missing+=("$tool")
+  fi
+done
+if (( ${#missing[@]} )); then
+  printf 'Missing base packages: %s\n' "${missing[*]}"
+  [[ "$mode" == --install ]] || exit 1
+  command -v apt-get >/dev/null
+  sudo apt-get update
+  sudo apt-get install --no-install-recommends -y "${missing[@]}"
+fi
+for tool in codex claude pi tailscale cloudflared; do
+  if path=$(command -v "$tool"); then printf '%s %s\n' "$tool" "$path"; else echo "$tool unavailable"; fi
+done
+systemctl --user show-environment >/dev/null
+loginctl show-user "$(id -un)" -p Linger

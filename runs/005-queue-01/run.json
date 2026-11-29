@@ -4,8 +4,8 @@
   "source_sha": "c0f686ad8422949b3cbfdd771cb9af2c96bb0c11",
   "branch": "lab/005-queue-01",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-29T15:43:44.140Z",
+  "status": "accepted",
+  "updated_at": "2026-11-29T16:05:58.141961+00:00",
   "plan": "runs/005-queue-01/README.md",
   "conditions": {
     "executor": "004 fixed verifier",
@@ -56,7 +56,16 @@
       "b6270dd8f656111765dd454e957d44b74355163c52eee8ad9e799f334699ac80  receipts/005-a",
       "434e33e2e6e85b428c91305af1374ce09c159fd0c6abd95aeba83f49fe251d5d  receipts/005-b"
     ],
-    "pending_after_duplicate": 0
+    "pending_after_duplicate": 0,
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/16",
+          "head": "43a7ca520eb4fefad1982876351260f179d599bc",
+          "merge_commit": "ecbfec6afd286191f3354f816908efc651b1a8f0"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/005-queue-01/next.md"

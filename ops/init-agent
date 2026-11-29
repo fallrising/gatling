@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+export PATH="$HOME/.local/bin:$PATH"
+set +x
+case "${1:-}" in
+  codex) exec codex login --device-auth ;;
+  codex-key)
+    command -v codex >/dev/null
+    IFS= read -rs -p 'OpenAI API key: ' secret </dev/tty
+    printf '\n' >/dev/tty
+    test -n "$secret"
+    printf '%s' "$secret" | codex login --with-api-key ;;
+  claude) exec claude auth login ;;
+  pi) echo '在 Pi 選擇 /login；支援的 provider 依已安裝版本。'; exec pi ;;
+  github) exec gh auth login --hostname github.com --web ;;
+  *) echo 'usage: init-agent {codex|codex-key|claude|pi|github}' >&2; exit 2 ;;
+esac
