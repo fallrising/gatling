@@ -5,8 +5,8 @@
   "source_sha": "3b451ede4cb3cc460fd09141eed2c65f3855743e",
   "branch": "lab/009-hzd",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-29T17:00:04.435Z",
+  "status": "in_review",
+  "updated_at": "2026-11-29T17:01:33.460Z",
   "conditions": {
     "host": "hzd",
     "issue": 22,
@@ -16,8 +16,34 @@
     "python": "3.13.5",
     "linger": false
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops && python3 -B -m unittest discover -s runs/005-queue-01",
+      "exit_code": 0,
+      "summary": "5 tests passed; 8 existing run records validated",
+      "paths": [
+        "runs/009-hzd/README.md"
+      ]
+    },
+    {
+      "command": "verify hzd / mobile-7259330972",
+      "exit_code": 0,
+      "summary": "Codex exit=0, verified HEAD=true, Python 3.13.5, 4 tests OK, 4 source records OK; timer returned matching GitHub receipt.",
+      "paths": [
+        "runs/009-hzd/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "live_sample": "PASS",
+    "runtime_sha": "3b451ede4cb3cc460fd09141eed2c65f3855743e",
+    "queue_unit": "gatling-005.path",
+    "report_unit": "gatling-mobile.timer",
+    "checkout": "~/.local/share/gatling/mobile-ops",
+    "status_receipt": "https://github.com/fallrising/gatling/issues/22#issuecomment-7259343441",
+    "verify_receipt": "https://github.com/fallrising/gatling/issues/22#issuecomment-7259357396",
+    "logout_persistence": "pending; checked Linger=no; access denied"
+  },
+  "human_decision": "hzd administrator to enable Linger for ckc; verify before claiming logout/boot persistence",
   "next_prompt": "runs/009-hzd/next.md"
 }

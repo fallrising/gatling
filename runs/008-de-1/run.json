@@ -5,8 +5,8 @@
   "source_sha": "393d2c46177a80df825bd331743ed28f386caff6",
   "branch": "lab/008-de-1",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-29T16:56:37.841Z",
+  "status": "accepted",
+  "updated_at": "2026-11-29T17:01:13.226Z",
   "conditions": {
     "host": "de-1",
     "issue": 20,
@@ -49,7 +49,16 @@
     "retry_request": "https://github.com/fallrising/gatling/issues/20#issuecomment-7259276884",
     "verification_receipt": "https://github.com/fallrising/gatling/issues/20#issuecomment-7259293012",
     "tested_sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c",
-    "transport": "systemd timer automatic intake and return"
+    "transport": "systemd timer automatic intake and return",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/21",
+          "head": "55ea6d0a2e83e4e51db3e954f289eed4b2ffe3c9",
+          "merge_commit": "3b451ede4cb3cc460fd09141eed2c65f3855743e"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/008-de-1/next.md"
