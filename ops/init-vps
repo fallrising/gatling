@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Run from the versioned Gatling checkout as its service account.
+set -euo pipefail
+host=${1:-}
+issue=${2:-}
+[[ "$host" =~ ^[a-z0-9-]{1,40}$ && "$issue" =~ ^[1-9][0-9]*$ ]] || { echo 'usage: init-vps HOST_ID ISSUE_NUMBER' >&2; exit 2; }
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+for tool in python3 git gh codex systemctl; do command -v "$tool" >/dev/null || { echo "missing $tool" >&2; exit 1; }; done
+test "$(uname -s)" = Linux
+src=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+[[ "$(git -C "$src" status --porcelain --untracked-files=no)" == "" ]]
+sha=$(git -C "$src" rev-parse HEAD)
+test "$(gh api user --jq .login)" = fallrising
+test "$(gh api "repos/fallrising/gatling/issues/$issue" --jq .state)" = open
+codex login status >/dev/null
+systemctl --user show-environment >/dev/null
+base="$HOME/.local/share/gatling"
+cfg="$HOME/.config/systemd/user"
+mkdir -p "$cfg" "$base"
+# The historical 005 path unit requires this fixed executable location.
+if [[ ! -e "$base/005" ]]; then git clone -q --no-local "$src" "$base/005"; git -C "$base/005" checkout -q --detach "$sha"; fi
+for file in dispatch.py gatling-005.path gatling-005.service; do
+  cmp "$base/005/runs/005-queue-01/$file" "$src/runs/005-queue-01/$file"
+done
+cmp "$base/005/runs/004-worker-01/worker.py" "$src/runs/004-worker-01/worker.py"
+python3 -B "$base/005/runs/005-queue-01/dispatch.py" init
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cat > "$tmp/gatling-mobile.service" <<UNIT
+[Unit]
+Description=Gatling mobile operations and receipt reconciliation
+[Service]
+Type=oneshot
+Environment="PATH=$PATH"
+ExecStart=/usr/bin/python3 -B "$src/ops/mobile.py" $host $issue
+UNIT
+cat > "$tmp/gatling-mobile.timer" <<UNIT
+[Unit]
+Description=Reconcile Gatling mobile operations
+[Timer]
+OnStartupSec=15
+OnUnitInactiveSec=60
+AccuracySec=5
+[Install]
+WantedBy=timers.target
+UNIT
+for name in gatling-005.path gatling-005.service; do
+  [[ ! -e "$cfg/$name" ]] || cmp "$src/runs/005-queue-01/$name" "$cfg/$name"
+  install -m644 "$src/runs/005-queue-01/$name" "$cfg/$name"
+done
+for name in gatling-mobile.service gatling-mobile.timer; do
+  [[ ! -e "$cfg/$name" ]] || cmp "$tmp/$name" "$cfg/$name"
+  install -m644 "$tmp/$name" "$cfg/$name"
+done
+systemctl --user daemon-reload
+systemctl --user enable --now gatling-005.path gatling-mobile.timer
+printf '%s\t%s\t%s\t%s\n' "$host" "$issue" "$sha" "$src" > "$base/mobile-install.tsv"
