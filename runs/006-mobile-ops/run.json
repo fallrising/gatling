@@ -1,0 +1,18 @@
+{
+  "run_id": "006-mobile-ops",
+  "case_id": "mobile-ops",
+  "source_sha": "ecbfec6afd286191f3354f816908efc651b1a8f0",
+  "branch": "lab/006-mobile-ops",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-29T16:02:19.050071+00:00",
+  "plan": "runs/006-mobile-ops/README.md",
+  "conditions": {
+    "host": "hzv",
+    "scope": "read-only"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
