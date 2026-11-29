@@ -1,0 +1,63 @@
+{
+  "run_id": "005-queue-01",
+  "case_id": "two-dispatches",
+  "source_sha": "c0f686ad8422949b3cbfdd771cb9af2c96bb0c11",
+  "branch": "lab/005-queue-01",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-29T15:43:44.140Z",
+  "plan": "runs/005-queue-01/README.md",
+  "conditions": {
+    "executor": "004 fixed verifier",
+    "host": "hzv",
+    "delivery": "owner-authorized SSH enqueue"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s runs/005-queue-01",
+      "summary": "3 tests passed on hzv; record validation also passed under Python 3.12",
+      "exit_code": 0,
+      "paths": [
+        "runs/005-queue-01/test_dispatch.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "host": "hzv",
+    "installed_sha": "4277424661c0b3ee56f6580f5bf7857d8d22e001",
+    "checkout": "~/.local/share/gatling/005",
+    "path_unit": "gatling-005.path",
+    "queue": "~/.local/state/gatling/005",
+    "receipts": [
+      {
+        "job": {
+          "id": "005-a",
+          "kind": "verify-handoff",
+          "sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c"
+        },
+        "started": "2026-11-29T15:43:12.858382+00:00",
+        "finished": "2026-11-29T15:43:21.963442+00:00",
+        "result": "PASS\nhead 60b91a865b41ab1c6370a6ec73657da20af1b80c\ncodex exit=0 verified_head=True\npython3 --version\nPython 3.12.3\nexit=0\npython3 -m unittest discover -s runs/001-handoff-03 -p test_*.py -v\ntest_all_done (test_solution.PendingIdsTests.test_all_done) ... ok\ntest_empty_plan (test_solution.PendingIdsTests.test_empty_plan) ... ok\ntest_exact_case_and_duplicate_done (test_solution.PendingIdsTests.test_exact_case_and_duplicate_done) ... ok\ntest_first_occurrence_order_and_extra_done (test_solution.PendingIdsTests.test_first_occurrence_order_and_extra_done) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\nexit=0\npython3 tools/check_runs.py\nruns/001-handoff-01/run.json: ok\nruns/001-handoff-02/run.json: ok\nruns/001-handoff-03/run.json: ok\nruns/002-pr-recovery-01/run.json: ok\nexit=0"
+      },
+      {
+        "job": {
+          "id": "005-b",
+          "kind": "verify-handoff",
+          "sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c"
+        },
+        "started": "2026-11-29T15:43:21.965374+00:00",
+        "finished": "2026-11-29T15:43:31.687405+00:00",
+        "result": "PASS\nhead 60b91a865b41ab1c6370a6ec73657da20af1b80c\ncodex exit=0 verified_head=True\npython3 --version\nPython 3.12.3\nexit=0\npython3 -m unittest discover -s runs/001-handoff-03 -p test_*.py -v\ntest_all_done (test_solution.PendingIdsTests.test_all_done) ... ok\ntest_empty_plan (test_solution.PendingIdsTests.test_empty_plan) ... ok\ntest_exact_case_and_duplicate_done (test_solution.PendingIdsTests.test_exact_case_and_duplicate_done) ... ok\ntest_first_occurrence_order_and_extra_done (test_solution.PendingIdsTests.test_first_occurrence_order_and_extra_done) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\nexit=0\npython3 tools/check_runs.py\nruns/001-handoff-01/run.json: ok\nruns/001-handoff-02/run.json: ok\nruns/001-handoff-03/run.json: ok\nruns/002-pr-recovery-01/run.json: ok\nexit=0"
+      }
+    ],
+    "receipt_hashes_before_and_after_duplicate": [
+      "b6270dd8f656111765dd454e957d44b74355163c52eee8ad9e799f334699ac80  receipts/005-a",
+      "434e33e2e6e85b428c91305af1374ce09c159fd0c6abd95aeba83f49fe251d5d  receipts/005-b",
+      "b6270dd8f656111765dd454e957d44b74355163c52eee8ad9e799f334699ac80  receipts/005-a",
+      "434e33e2e6e85b428c91305af1374ce09c159fd0c6abd95aeba83f49fe251d5d  receipts/005-b"
+    ],
+    "pending_after_duplicate": 0
+  },
+  "human_decision": null,
+  "next_prompt": "runs/005-queue-01/next.md"
+}
