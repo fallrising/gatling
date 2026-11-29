@@ -1,0 +1,17 @@
+{
+  "run_id": "004-worker-01",
+  "case_id": "fixed-handoff-tests",
+  "plan": "runs/004-worker-01/README.md",
+  "source_sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c",
+  "branch": "lab/004-worker-01",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-29T15:15:25.818017+00:00",
+  "conditions": {
+    "scope": "單機固定工作包，開發與 B 機實測分開記錄"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
