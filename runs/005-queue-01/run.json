@@ -1,0 +1,19 @@
+{
+  "run_id": "005-queue-01",
+  "case_id": "two-dispatches",
+  "source_sha": "c0f686ad8422949b3cbfdd771cb9af2c96bb0c11",
+  "branch": "lab/005-queue-01",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-29T15:34:18.014006+00:00",
+  "plan": "runs/005-queue-01/README.md",
+  "conditions": {
+    "executor": "004 fixed verifier",
+    "host": "hzv",
+    "delivery": "owner-authorized SSH enqueue"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
