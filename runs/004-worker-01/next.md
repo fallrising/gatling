@@ -1,1 +1,1 @@
-請在 B 機預備 fallrising/gatling PR #14 的單機預檢。讀 lab/004-worker-01 分支 runs/004-worker-01/README.md，核對遠端 head，依「機器 B 一次性啟動」啟動服務，在 #14 留下 ready、head、CLI 版本與服務狀態。若有阻塞，留證後停止。正式批准由 owner 在服務 ready 後發出。固定測試來源 60b91a865b41ab1c6370a6ec73657da20af1b80c。
+請接手 fallrising/gatling PR #14。先讀工作分支 runs/004-worker-01/run.json 與 README 的固定安裝段，從中控經 ssh hzv 核對安裝版本、user unit 與唯一收據，回報可重現性與問題。004 正式派工已完成。

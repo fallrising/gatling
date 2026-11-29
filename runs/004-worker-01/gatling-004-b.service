@@ -1,0 +1,13 @@
+[Unit]
+Description=Gatling experiment 004 single-dispatch worker
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/gatling/checkout
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/python3 %h/.local/share/gatling/checkout/runs/004-worker-01/worker.py
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

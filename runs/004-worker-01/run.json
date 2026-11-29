@@ -6,7 +6,7 @@
   "branch": "lab/004-worker-01",
   "owner": "Codex",
   "status": "in_review",
-  "updated_at": "2026-11-29T15:22:41.479Z",
+  "updated_at": "2026-11-29T15:30:10.085Z",
   "conditions": {
     "scope": "單機固定工作包，開發與 B 機實測分開記錄"
   },
@@ -37,8 +37,14 @@
     }
   ],
   "outcome": {
-    "implementation": "draft",
-    "live_sample": null
+    "live_sample": "PASS",
+    "worker_sha": "07798a6af06a80de88b3b9789ddb50916ee8b552",
+    "target_sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c",
+    "approval": "https://github.com/fallrising/gatling/pull/14#issuecomment-7258123081",
+    "claim": "https://github.com/fallrising/gatling/pull/14#issuecomment-7258124826",
+    "receipt": "https://github.com/fallrising/gatling/pull/14#issuecomment-7258127405",
+    "seconds_to_claim": 8,
+    "seconds_to_receipt": 20
   },
   "human_decision": null,
   "next_prompt": "runs/004-worker-01/next.md"
