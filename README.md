@@ -2,6 +2,16 @@
 
 fallrising 的多 agent 協作實驗庫。人決定問題、規格、驗收條件與框架方向，agent 負責實作、測試及交接。
 
+## 手機與 Bot 運維入口
+
+| 主機 | 專屬工單 | 查服務 | 跑固定驗證 |
+| --- | --- | --- | --- |
+| hzv | [#17](https://github.com/fallrising/gatling/issues/17) | `status hzv` | `verify hzv` |
+| de-1 | [#20](https://github.com/fallrising/gatling/issues/20) | `status de-1` | `verify de-1` |
+| hzd | [#22](https://github.com/fallrising/gatling/issues/22) | `status hzd` | `verify hzd` |
+
+選定主機後，由 fallrising 帳號在該工單新增單行留言。每個新留言 ID 代表一次派工；等候同一工單的對應收據。Bot 在 owner 明確要求時提交，完成後以收據連結回覆。PR 留言可用於喚醒 Grok；各主機自行對帳其工單。重啟、部署與 SSH 維修另依授權進行。[服務安裝與登入](runs/006-mobile-ops/README.md)
+
 ## 從手機開一輪實驗
 
 開一個新的對話，貼上[入口提示](prompts/NEXT.md)原文。接續已開始的實驗時，先讀工作分支上的 `runs/<run-id>/run.json`；一輪交付後，可直接複製紀錄中 `next_prompt` 所指的提示。
