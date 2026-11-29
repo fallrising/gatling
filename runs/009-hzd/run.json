@@ -1,0 +1,23 @@
+{
+  "run_id": "009-hzd",
+  "case_id": "third-host",
+  "plan": "runs/009-hzd/README.md",
+  "source_sha": "3b451ede4cb3cc460fd09141eed2c65f3855743e",
+  "branch": "lab/009-hzd",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-29T17:00:04.435Z",
+  "conditions": {
+    "host": "hzd",
+    "issue": 22,
+    "account": "ckc",
+    "codex": "0.172.0",
+    "gh": "2.101.0",
+    "python": "3.13.5",
+    "linger": false
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/009-hzd/next.md"
+}
