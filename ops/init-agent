@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -eu
+export PATH="$HOME/.local/bin:$PATH"
 set +x
 case "${1:-}" in
   codex) exec codex login --device-auth ;;
