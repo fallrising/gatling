@@ -5,8 +5,8 @@
   "source_sha": "393d2c46177a80df825bd331743ed28f386caff6",
   "branch": "lab/008-de-1",
   "owner": "Codex",
-  "status": "blocked",
-  "updated_at": "2026-11-29T16:39:29.923Z",
+  "status": "in_review",
+  "updated_at": "2026-11-29T16:56:37.841Z",
   "conditions": {
     "host": "de-1",
     "issue": 20,
@@ -23,11 +23,34 @@
       "paths": [
         "runs/008-de-1/README.md"
       ]
+    },
+    {
+      "command": "ops/init-vps de-1 20; systemctl --user is-active gatling-005.path gatling-mobile.timer",
+      "exit_code": 0,
+      "summary": "GitHub fallrising and Codex ChatGPT login verified; both units active, Linger=yes",
+      "paths": [
+        "runs/008-de-1/README.md"
+      ]
+    },
+    {
+      "command": "codex exec and independent verifier, dispatch mobile-7259276884",
+      "exit_code": 0,
+      "summary": "Codex returned full verified HEAD; Python 3.13.5; four unit tests OK; four fixed-source run records OK; GitHub receipt read back",
+      "paths": [
+        "runs/008-de-1/README.md"
+      ]
     }
   ],
   "outcome": {
-    "live_sample": null
+    "live_sample": "PASS",
+    "installed_sha": "393d2c46177a80df825bd331743ed28f386caff6",
+    "status_receipt": "https://github.com/fallrising/gatling/issues/20#issuecomment-7259173275",
+    "first_attempt": "https://github.com/fallrising/gatling/issues/20#issuecomment-7259187913",
+    "retry_request": "https://github.com/fallrising/gatling/issues/20#issuecomment-7259276884",
+    "verification_receipt": "https://github.com/fallrising/gatling/issues/20#issuecomment-7259293012",
+    "tested_sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c",
+    "transport": "systemd timer automatic intake and return"
   },
-  "human_decision": "Owner completes first-time GitHub and Codex logins on de-1.",
+  "human_decision": null,
   "next_prompt": "runs/008-de-1/next.md"
 }
