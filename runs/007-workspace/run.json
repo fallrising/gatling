@@ -1,0 +1,18 @@
+{
+  "run_id": "007-workspace",
+  "case_id": "workspace-closeout",
+  "plan": "runs/007-workspace/README.md",
+  "source_sha": "a1d79ab9b1f81b57e85f3bb5fbfceafdc5f4d843",
+  "branch": "lab/007-workspace",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-29T16:30:29.890742+00:00",
+  "conditions": {
+    "host": "hzv",
+    "scope": "isolated git worktree"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/007-workspace/next.md"
+}
