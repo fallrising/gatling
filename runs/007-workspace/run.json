@@ -5,14 +5,80 @@
   "source_sha": "a1d79ab9b1f81b57e85f3bb5fbfceafdc5f4d843",
   "branch": "lab/007-workspace",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-29T16:30:29.890742+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-29T16:32:50.192701+00:00",
   "conditions": {
     "host": "hzv",
     "scope": "isolated git worktree"
   },
-  "evidence": [],
-  "outcome": null,
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops -v",
+      "exit_code": 0,
+      "summary": "2 test methods passed on hzv, including four closeout outcomes and ID reuse",
+      "paths": [
+        "ops/test_workspace.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "host": "hzv",
+    "checkout": "~/.local/share/gatling/007",
+    "receipts": [
+      {
+        "attempt": "hzv-007-clean",
+        "source": "52233a56cabe96da9465eba6efaf7823934d90a8",
+        "branch": "lab/007-workspace",
+        "workspace": "/home/ckc/.local/state/gatling/workspaces/hzv-007-clean/src",
+        "status": "removed",
+        "updated_at": "2026-11-29T16:32:21.121059+00:00",
+        "registration": "/home/ckc/.local/share/gatling/007/.git/worktrees/src",
+        "head": "52233a56cabe96da9465eba6efaf7823934d90a8",
+        "exit_code": 0,
+        "remote": "52233a56cabe96da9465eba6efaf7823934d90a8\trefs/heads/lab/007-workspace",
+        "changes": [],
+        "reasons": []
+      },
+      {
+        "attempt": "hzv-007-repro",
+        "source": "52233a56cabe96da9465eba6efaf7823934d90a8",
+        "branch": "lab/007-workspace",
+        "workspace": "/home/ckc/.local/state/gatling/workspaces/hzv-007-repro/src",
+        "status": "held",
+        "updated_at": "2026-11-29T16:32:24.834597+00:00",
+        "registration": "/home/ckc/.local/share/gatling/007/.git/worktrees/src",
+        "head": "52233a56cabe96da9465eba6efaf7823934d90a8",
+        "exit_code": 0,
+        "remote": "52233a56cabe96da9465eba6efaf7823934d90a8\trefs/heads/lab/007-workspace",
+        "changes": [
+          "?? repro.txt"
+        ],
+        "reasons": [
+          "workspace contains changes or ignored files"
+        ]
+      },
+      {
+        "attempt": "hzv-007-delivery",
+        "source": "52233a56cabe96da9465eba6efaf7823934d90a8",
+        "branch": "lab/007-workspace",
+        "workspace": "/home/ckc/.local/state/gatling/workspaces/hzv-007-delivery/src",
+        "status": "held",
+        "updated_at": "2026-11-29T16:32:53.742836+00:00",
+        "registration": "/home/ckc/.local/share/gatling/007/.git/worktrees/src1",
+        "head": "52233a56cabe96da9465eba6efaf7823934d90a8",
+        "exit_code": 1,
+        "remote": "52233a56cabe96da9465eba6efaf7823934d90a8\trefs/heads/lab/007-workspace",
+        "changes": [
+          "M  runs/007-workspace/run.json"
+        ],
+        "reasons": [
+          "command failed",
+          "workspace contains changes or ignored files"
+        ]
+      }
+    ],
+    "grok_ack": "https://github.com/fallrising/gatling/pull/13#issuecomment-7258905288"
+  },
   "human_decision": null,
   "next_prompt": "runs/007-workspace/next.md"
 }
