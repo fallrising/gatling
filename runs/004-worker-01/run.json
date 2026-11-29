@@ -5,13 +5,33 @@
   "source_sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c",
   "branch": "lab/004-worker-01",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-29T15:15:25.818017+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-29T15:17:18.035010+00:00",
   "conditions": {
     "scope": "單機固定工作包，開發與 B 機實測分開記錄"
   },
-  "evidence": [],
-  "outcome": null,
+  "evidence": [
+    {
+      "command": "python3 -m unittest discover -s runs/004-worker-01 -v",
+      "exit_code": 0,
+      "summary": "4 delivery-state tests passed using mock GitHub and executor",
+      "paths": [
+        "runs/004-worker-01/test_worker.py"
+      ]
+    },
+    {
+      "command": "python3 -c 'import worker; print(worker.execute())' (from run directory)",
+      "exit_code": 0,
+      "summary": "本機實跑 PASS；Codex exit=0，回傳固定 head。Python 3.9.6，獨立重跑 4 tests OK，四份 run 紀錄 ok，退出碼皆 0。未經 GitHub 收發。",
+      "paths": [
+        "runs/004-worker-01/worker.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "implementation": "draft",
+    "live_sample": null
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/004-worker-01/next.md"
 }
