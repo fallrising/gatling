@@ -1,0 +1,33 @@
+{
+  "run_id": "008-de-1",
+  "case_id": "second-host",
+  "plan": "runs/008-de-1/README.md",
+  "source_sha": "393d2c46177a80df825bd331743ed28f386caff6",
+  "branch": "lab/008-de-1",
+  "owner": "Codex",
+  "status": "blocked",
+  "updated_at": "2026-11-29T16:39:29.923Z",
+  "conditions": {
+    "host": "de-1",
+    "issue": 20,
+    "account": "ckc",
+    "codex": "0.172.0",
+    "gh": "2.46.0",
+    "linger": true
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops -v && python3 -B -m unittest discover -s runs/005-queue-01 -v",
+      "exit_code": 0,
+      "summary": "de-1: 5 tests passed; all seven existing run records also passed check_runs.py",
+      "paths": [
+        "runs/008-de-1/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "live_sample": null
+  },
+  "human_decision": "Owner completes first-time GitHub and Codex logins on de-1.",
+  "next_prompt": "runs/008-de-1/next.md"
+}

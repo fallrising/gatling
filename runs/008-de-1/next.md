@@ -1,0 +1,1 @@
+接續 lab/008-de-1。在 de-1 的 ~/.local/share/gatling/mobile-ops 回讀登入狀態，通過後執行 ops/init-vps de-1 20，驗證 #20 的狀態及 Codex 收據，更新 run.json 並合併。
