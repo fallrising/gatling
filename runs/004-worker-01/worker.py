@@ -24,9 +24,15 @@ def command(args, cwd=None, timeout=90, check=True):
 
 
 def comments():
-    pages = command(["gh", "api", "--paginate", "--slurp", THREAD + "?per_page=100"])
-    return [item["body"] for page in json.loads(pages.stdout) for item in page
-            if item["user"]["login"] == "fallrising"]
+    bodies = []
+    page = 1
+    while True:
+        response = command(["gh", "api", f"{THREAD}?per_page=100&page={page}"])
+        items = json.loads(response.stdout)
+        bodies.extend(item["body"] for item in items if item["user"]["login"] == "fallrising")
+        if len(items) < 100:
+            return bodies
+        page += 1
 
 
 def post(body):

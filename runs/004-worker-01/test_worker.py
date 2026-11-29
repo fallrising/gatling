@@ -42,3 +42,19 @@ class Delivery(unittest.TestCase):
         worker.tick(self.state)
         self.execute.assert_not_called()
         self.assertIn("BLOCKED", self.bodies[-1])
+
+
+class Comments(unittest.TestCase):
+    def test_reads_second_page_on_older_gh(self):
+        import json
+        from subprocess import CompletedProcess
+
+        pages = [[{"user": {"login": "other"}, "body": worker.ORDER}] * 100,
+                 [{"user": {"login": "fallrising"}, "body": "a\nb"}]]
+        with patch.object(worker, "command", side_effect=[
+            CompletedProcess([], 0, json.dumps(page)) for page in pages
+        ]) as api:
+            self.assertEqual(worker.comments(), ["a\nb"])
+        self.assertEqual([call.args[0] for call in api.call_args_list], [
+            ["gh", "api", f"{worker.THREAD}?per_page=100&page={page}"] for page in (1, 2)
+        ])

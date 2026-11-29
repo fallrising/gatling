@@ -6,7 +6,7 @@
   "branch": "lab/004-worker-01",
   "owner": "Codex",
   "status": "in_review",
-  "updated_at": "2026-11-29T15:17:18.035010+00:00",
+  "updated_at": "2026-11-29T15:22:41.479Z",
   "conditions": {
     "scope": "單機固定工作包，開發與 B 機實測分開記錄"
   },
@@ -25,6 +25,14 @@
       "summary": "本機實跑 PASS；Codex exit=0，回傳固定 head。Python 3.9.6，獨立重跑 4 tests OK，四份 run 紀錄 ok，退出碼皆 0。未經 GitHub 收發。",
       "paths": [
         "runs/004-worker-01/worker.py"
+      ]
+    },
+    {
+      "command": "python3 -m unittest discover -s runs/004-worker-01 -v",
+      "exit_code": 0,
+      "summary": "5 tests passed including owner filtering across two API pages. B reported gh 2.45.0 rejected --slurp; single-page API calls now used. B service restart and readback pending.",
+      "paths": [
+        "runs/004-worker-01/test_worker.py"
       ]
     }
   ],
