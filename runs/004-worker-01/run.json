@@ -6,7 +6,7 @@
   "branch": "lab/004-worker-01",
   "owner": "Codex",
   "status": "in_review",
-  "updated_at": "2026-11-29T15:30:10.085Z",
+  "updated_at": "2026-11-29T15:30:54.422Z",
   "conditions": {
     "scope": "單機固定工作包，開發與 B 機實測分開記錄"
   },
@@ -34,6 +34,15 @@
       "paths": [
         "runs/004-worker-01/test_worker.py"
       ]
+    },
+    {
+      "command": "python3 tools/check_runs.py && python3 -B -m unittest discover -s runs/004-worker-01",
+      "exit_code": 0,
+      "summary": "hzv fixed checkout: 5 records valid; 5 worker tests passed",
+      "paths": [
+        "runs/004-worker-01/gatling-004-b.service",
+        "runs/004-worker-01/test_worker.py"
+      ]
     }
   ],
   "outcome": {
@@ -44,7 +53,20 @@
     "claim": "https://github.com/fallrising/gatling/pull/14#issuecomment-7258124826",
     "receipt": "https://github.com/fallrising/gatling/pull/14#issuecomment-7258127405",
     "seconds_to_claim": 8,
-    "seconds_to_receipt": 20
+    "seconds_to_receipt": 20,
+    "installation": {
+      "host_alias": "hzv",
+      "checkout": "~/.local/share/gatling/checkout",
+      "installed_sha": "77f56eae08fedc8fcab875a49c19b7134d238490",
+      "unit": "~/.config/systemd/user/gatling-004-b.service",
+      "unit_sha256": "75dfbf02c9eb266dfb17968db2ccf64362e4ab4ea1abb7142feb5516c14b6c4f",
+      "state_path": "~/.local/state/gatling/004-b-01",
+      "unit_enabled": true,
+      "linger": true,
+      "restart_result": "success, exit 0, inactive after completed dispatch",
+      "claims_after_restart": 1,
+      "receipts_after_restart": 1
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/004-worker-01/next.md"
