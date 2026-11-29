@@ -4,15 +4,30 @@
   "source_sha": "ecbfec6afd286191f3354f816908efc651b1a8f0",
   "branch": "lab/006-mobile-ops",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-29T16:02:19.050071+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-29T16:06:15.374076+00:00",
   "plan": "runs/006-mobile-ops/README.md",
   "conditions": {
     "host": "hzv",
     "scope": "read-only"
   },
-  "evidence": [],
-  "outcome": null,
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops -v",
+      "exit_code": 0,
+      "summary": "offline write, lost ack, recovery verified with mocked API",
+      "paths": [
+        "ops/test_mobile.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "status_receipt": "https://github.com/fallrising/gatling/issues/17#issuecomment-7258600174",
+    "verification_receipt": "https://github.com/fallrising/gatling/issues/17#issuecomment-7258614367",
+    "service": "gatling-mobile.timer",
+    "bootstrap_runs": 2,
+    "cf_access": "pending zone and identity"
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/006-mobile-ops/next.md"
 }

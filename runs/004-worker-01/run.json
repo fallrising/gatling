@@ -5,8 +5,8 @@
   "source_sha": "60b91a865b41ab1c6370a6ec73657da20af1b80c",
   "branch": "lab/004-worker-01",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-29T15:30:54.422Z",
+  "status": "accepted",
+  "updated_at": "2026-11-29T16:05:58.141650+00:00",
   "conditions": {
     "scope": "單機固定工作包，開發與 B 機實測分開記錄"
   },
@@ -66,6 +66,15 @@
       "restart_result": "success, exit 0, inactive after completed dispatch",
       "claims_after_restart": 1,
       "receipts_after_restart": 1
+    },
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/14",
+          "head": "c0f686ad8422949b3cbfdd771cb9af2c96bb0c11",
+          "merge_commit": "5b1aacd866a39817aa9ece7abb6336f7cf61f268"
+        }
+      ]
     }
   },
   "human_decision": null,

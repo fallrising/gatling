@@ -8,11 +8,13 @@ hzv 的工單為 https://github.com/fallrising/gatling/issues/17 。手機 GitHu
 
 ## VPS 初始配置
 
+在 Debian/Ubuntu 的服務帳號先跑 ops/prepare-vps --check。全新主機可選 --install 補缺少的 Git、Python、gh 系統套件；提供 SSH 與 systemd user manager 後再繼續。腳本會列出 agent CLI、Tailscale 與 cloudflared 是否可用。
+
 適用已有 SSH、Git、Python 3、GitHub CLI、登入的 Codex、可用的 systemd user manager 的 Linux 帳號。從固定 Gatling checkout 的明確 commit 執行，例如 hzv 的 ~/.local/share/gatling/mobile-ops。新主機先分配自己的 host ID、專屬 GitHub 工單。執行 ops/init-vps HOST_ID ISSUE_NUMBER 會檢查依賴、核對既有 005 版本、初始化持久狀態、安裝 user units 與保存版本紀錄 ~/.local/share/gatling/mobile-install.tsv。重跑相同參數可用。若檔案已有不同設定，先比對再遷移。跨登出與重開機需 user manager 長駐，檢查 loginctl show-user "$USER" -p Linger。
 
 ## Agent 登入與輪替
 
-在主機本人的 TTY 運行 ops/init-agent github、codex（device auth）、codex-key（遮蔽輸入 OpenAI key）、claude 或 pi。工具沿用各家原生登入與儲存設定；已登入的主機可跳過。Pi 的 /login 用於其支援的登入型 provider；以 API key 為主的供應商需設定相應憑證。輪替時只更新選定 provider，再用其原生狀態與小任務驗證。不要把 key 放在工單或版本控制。啟用其他 agent 工作者須另定其執行與驗收契約。
+在主機本人的 TTY 運行 ops/init-agent github、codex（device auth）、codex-key（遮蔽輸入 OpenAI key）、claude 或 pi。工具沿用各家原生登入與儲存設定；已登入的主機可跳過。Pi 的 /login 可選 OpenAI、OpenCode 或 DeepSeek，依當地版本提供 OAuth 或 API key 原生輸入，保存於服務帳號的 Pi 設定。輪替時只更新選定 provider，再用其原生狀態與小任務驗證。不要把 key 放在工單或版本控制。啟用其他 agent 工作者須另定其執行與驗收契約。
 
 ## 手機 SSH 與 Access
 
