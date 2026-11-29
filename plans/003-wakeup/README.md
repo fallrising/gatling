@@ -35,4 +35,6 @@ python3 tools/check_runs.py
 | --- | --- | --- | --- |
 | 準備 | 002 已在唯一候選條件下找回 PR；觀察者負責啟動。見 [002 收據](../../runs/002-pr-recovery-01/run.json)。 | 接手者能找回工作，啟動與收件仍由觀察者處理。 | 固定 worker 與測試，只換喚醒入口。 |
 
+| 兩機預檢 | [A](https://github.com/fallrising/gatling/pull/13#issuecomment-7257709292) 在固定 SHA 通過四項單測與四份紀錄檢查。[B](https://github.com/fallrising/gatling/pull/13#issuecomment-7257710113) 可觀測本機 Codex 事件，尚缺現役 Bot 測試對話與回傳路徑。正式樣本 0，人工分鐘未知。 | 測試可重跑；派送與收件仍需要跨系統對照。 | 優先以 B 機 Codex 為共同 worker，在隔離 Bot 對話以一則預檢訊息核對送件 ID、session ID 與回覆 ID，於本 PR 留證後再凍結 A/B 條件。 |
+
 每輪補一列，附 run 或 issue、人工分鐘與仍須人裁決的問題。若出現新設定，記下誰維護、哪個案例需要、怎麼測。只有資料值不同，先保留配置資料；狀態轉移開始反覆出錯，再提明確的狀態機；多步行為有可重用的選擇與回退時，再比較行為樹。引入語法前，提出實際案例、解譯責任與測試成本，交由人決定框架方向。
