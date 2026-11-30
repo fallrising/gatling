@@ -6,7 +6,7 @@
   "branch": "lab/027-mobile-preflight",
   "owner": "Codex",
   "status": "accepted",
-  "updated_at": "2026-11-30T12:03:38.668019+00:00",
+  "updated_at": "2026-11-30T14:48:18.759847+00:00",
   "conditions": {
     "host": "hzv",
     "variable": "preflight request via issue comment"
@@ -39,6 +39,7 @@
       "pull_requests": [
         {
           "url": "https://github.com/fallrising/gatling/pull/63",
+          "head": "21df063f1f79106c01f2ce615cb34a30a47df3c3",
           "merge_commit": "14cb7fbb386ec36f66ac3f8aec69b56070c59535"
         }
       ]

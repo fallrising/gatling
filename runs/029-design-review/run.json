@@ -1,0 +1,41 @@
+{
+  "run_id": "029-design-review",
+  "case_id": "C002",
+  "plan": "runs/029-design-review/README.md",
+  "source_sha": "97da068d8e92fc265de488d748d5742f228b4423",
+  "branch": "lab/029-design-review",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T14:50:35.543880+00:00",
+  "conditions": {
+    "reviewer": "claude-opus-5-5",
+    "variable": "static review of 028 baseline"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops / runs/005-queue-01 / runs/019-offline (three invocations on hzv)",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_package.py",
+        "runs/019-offline/test_offline.py"
+      ]
+    },
+    {
+      "command": "static source review and temporary legacy receipt replay",
+      "exit_code": 0,
+      "paths": [
+        "ops/package.py",
+        "runs/029-design-review/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/68",
+    "review_model": "claude-opus-5-5",
+    "review_calls": 1,
+    "tests_passed": 42,
+    "prioritized_findings": 5
+  },
+  "human_decision": null,
+  "next_prompt": "runs/029-design-review/next.md"
+}
