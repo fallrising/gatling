@@ -1,0 +1,18 @@
+{
+  "run_id": "026-stale-approval",
+  "case_id": "C002",
+  "plan": "runs/026-stale-approval/README.md",
+  "source_sha": "ecd773d9ff57f5d2f2c6b2f6675d65d58762737b",
+  "branch": "lab/026-stale-approval",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T11:24:57.049559+00:00",
+  "conditions": {
+    "host": "hzv",
+    "variable": "source_sha"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
