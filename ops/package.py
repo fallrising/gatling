@@ -91,6 +91,11 @@ def issue_package(issue, host):
     return package
 
 
+def delivery_needs_readback(root, key):
+    workspace_record = load_terminal(root / "workspaces" / key / "receipt.json")
+    return isinstance(workspace_record, dict) and workspace_record.get("status") == "removed"
+
+
 def repeat_reply(root, job, host):
     key = job["id"]
     issue = job["package"]["issue"]
@@ -117,7 +122,7 @@ def repeat_reply(root, job, host):
                 if match:
                     status, link = "PASS", match[1]
                 elif result.startswith("BLOCKED:"):
-                    status = "BLOCKED"
+                    status = "交付待對帳" if delivery_needs_readback(root, key) else "BLOCKED"
     original = ""
     if isinstance(pointer, dict) and type(pointer.get("comment_id")) is int:
         original = f" 原批准：{url}#issuecomment-{pointer['comment_id']}。"
@@ -281,16 +286,17 @@ def build(job_path):
     workspace.git(cwd, "push", "origin", f"HEAD:refs/heads/{branch}")
 
 
-def approval_url(job):
+def approval_url(job, root=None):
+    root = STATE if root is None else root
     key = job["id"]
-    path = STATE / "approvals" / key
+    path = root / "approvals" / key
     check(path.is_file(), "missing durable approval")
     approval = json.loads(path.read_text())
     cid = approval["comment_id"]
     check(type(cid) is int and cid > 0, "invalid approval id")
     issue = job["package"]["issue"]
     url = f"https://github.com/{job['package']['repo']}/issues/{issue}#issuecomment-{cid}"
-    decision = json.loads((STATE / "decisions" / str(cid)).read_text())
+    decision = json.loads((root / "decisions" / str(cid)).read_text())
     check(decision["status"] == "accepted" and decision["job"] == job and decision["issue"] == issue
           and decision["comment_id"] == cid and approval["url"] == decision["url"] == url
           and decision["login"] == "fallrising" and decision["association"] == "OWNER"
@@ -316,13 +322,14 @@ def execute(job):
     return publish_result(job, head)
 
 
-def verify_acceptance(job, head):
+def verify_acceptance(job, head, root=None):
+    root = STATE if root is None else root
     p = job["package"]
-    approved_by = approval_url(job)
-    execution = json.loads((STATE / "executions" / job["id"]).read_text())
+    approved_by = approval_url(job, root)
+    execution = json.loads((root / "executions" / job["id"]).read_text())
     check(execution["package"] == job["id"] and execution["approval"] == approved_by
           and re.fullmatch("[0-9a-f]{40}", execution["launcher_sha"]), "execution binding mismatch")
-    path = STATE / "acceptance" / job["id"]
+    path = root / "acceptance" / job["id"]
     check(path.is_file(), "missing independent acceptance evidence")
     evidence = json.loads(path.read_text())
     source = p["source_sha"]
@@ -342,7 +349,12 @@ def verify_acceptance(job, head):
     return approved_by
 
 
-def publish_result(job, head):
+class DeliveryNotVisible(Exception):
+    """The existing GitHub effect was absent during read-only reconciliation."""
+
+
+def publish_result(job, head, *, existing_only=False, root=None):
+    root = STATE if root is None else root
     validate_job(job)
     p = job["package"]
     branch, _ = target(p)
@@ -350,17 +362,19 @@ def publish_result(job, head):
     check(workspace.git(ROOT, "ls-remote", "--heads", "origin", "refs/heads/" + branch).split()[:1] == [head],
           "remote branch moved")
     # Older runs kept only their exact PASS tuple. Only readback is possible for them.
-    legacy = not any((STATE / group / job["id"]).exists() for group in ("executions", "acceptance", "approvals"))
+    legacy = not any((root / group / job["id"]).exists() for group in ("executions", "acceptance", "approvals"))
     if legacy:
-        record = json.loads((STATE / "receipts" / job["id"]).read_text())
+        record = json.loads((root / "receipts" / job["id"]).read_text())
         check(record["job"] == job and record["result"].startswith("PASS " + head + " "), "unverified legacy result")
         attribution = ""
     else:
         workspace.git(ROOT, "fetch", "--quiet", "--no-tags", "origin", "refs/heads/" + branch)
-        attribution = "\nApproval " + verify_acceptance(job, head)
+        attribution = "\nApproval " + verify_acceptance(job, head, root)
     prs = api(p, f"pulls?state=all&base=main&head=fallrising:{branch}")
     check(len(prs) <= 1, "ambiguous delivery PRs")
     if not prs:
+        if existing_only:
+            raise DeliveryNotVisible("PR")
         check(not legacy, "legacy PR missing; operator inspection required")
         deliver.output("gh", "pr", "create", "-R", p["repo"], "--draft", "--base", "main", "--head", branch,
                        "--title", f"Deliver #{p['issue']} · {p['entrypoint']}",
@@ -375,19 +389,24 @@ def publish_result(job, head):
           "PR readback mismatch")
     marker = "Gatling development " + job["id"]
     body = f"{marker}\nPASS · {head}\n{pr['html_url']}{attribution}"
-    url = publish_comment(p, marker, body, create=not legacy)
+    url = publish_comment(p, marker, body, create=not legacy, existing_only=existing_only)
     result = f"PASS {head} {pr['html_url']} {url}"
     if legacy:
         check(record["result"] == result, "legacy PASS tuple mismatch")
     return result
 
 
-def publish_comment(p, marker, body, *, create=True):
+def publish_comment(p, marker, body, *, create=True, existing_only=False):
     endpoint = f"repos/{p['repo']}/issues/{p['issue']}/comments"
     lines = deliver.output("gh", "api", "--paginate", endpoint, "--jq", ".[] | @json").splitlines()
-    existing = [c for c in map(json.loads, lines) if c["user"]["login"] == "fallrising"
-                and marker in c["body"].splitlines()]
+    owned = [c for c in map(json.loads, lines) if c["user"]["login"] == "fallrising"]
+    if existing_only:
+        blocked = "Gatling development BLOCKED " + marker.removeprefix("Gatling development ")
+        check(all(blocked not in c["body"].splitlines() for c in owned), "conflicting public terminal receipts")
+    existing = [c for c in owned if marker in c["body"].splitlines()]
     check(len(existing) <= 1, "ambiguous delivery receipts")
+    if existing_only and not existing:
+        raise DeliveryNotVisible("PASS comment")
     check(existing or create, "legacy receipt missing; operator inspection required")
     item = existing[0] if existing else api(p, f"issues/{p['issue']}/comments", "-f", "body=" + body)
     check(api(p, f"issues/comments/{item['id']}")["body"] == body, "receipt readback mismatch")
@@ -457,6 +476,9 @@ def report_blocked(root, path):
         state = "not-created"
     if state not in ("starting", "running", "cleanup_pending", "held", "removed", "not-created"):
         state = "unknown"
+    if state == "removed":
+        reconcile(key, root=root, existing_only=True)
+        return
     marker = "Gatling development BLOCKED " + key
     approval = root / "approvals" / key
     pointer = load_terminal(approval)
@@ -491,7 +513,12 @@ def maintenance(root=STATE):
                 else:
                     report_blocked(root, path)
             except (ValueError, TypeError, KeyError, AttributeError) as exc:
-                publish_local(root, "quarantine", quarantine, {"status": "BLOCKED", "error": type(exc).__name__})
+                diagnostic = {"status": "BLOCKED", "error": type(exc).__name__}
+                if group == "receipts" and delivery_needs_readback(root, path.name):
+                    diagnostic["stage"] = "delivery_readback"
+                    if type(exc) is ValueError:
+                        diagnostic["reason"] = str(exc)[:200]
+                publish_local(root, "quarantine", quarantine, diagnostic)
                 failures += 1
             except (OSError, subprocess.SubprocessError):
                 failures += 1
@@ -499,26 +526,43 @@ def maintenance(root=STATE):
         raise ValueError(f"{failures} development record(s) need reconciliation")
 
 
-def reconcile(key):
+def reconcile(key, *, root=None, existing_only=False):
+    root = STATE if root is None else root
     check(isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key), "invalid package ID")
-    with (STATE / "worker.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        job = json.loads((STATE / "jobs" / key).read_text())
+    with (root / "worker.lock").open("a") as lock:
+        if existing_only:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return
+            if (root / "reconciled" / key).exists() or (root / "reported" / key).exists():
+                return
+        else:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        job = load_terminal(root / "jobs" / key)
+        check(isinstance(job, dict), "missing or invalid original job")
         validate_job(job)
+        if existing_only:
+            receipt = load_terminal(root / "receipts" / key)
+            check(isinstance(receipt, dict) and receipt.get("job") == job, "worker receipt binding mismatch")
         check(job["id"] == key, "wrong package record")
         branch, _ = target(job["package"])
-        record = json.loads((STATE / "workspaces" / key / "receipt.json").read_text())
+        record = json.loads((root / "workspaces" / key / "receipt.json").read_text())
         check(record["source"] == job["package"]["source_sha"]
               and record["branch"] == branch and record["attempt"] == key, "delivery record requires inspection")
-        if record["status"] == "cleanup_pending":
-            record = workspace.finish_cleanup(ROOT, STATE / "workspaces" / key / "receipt.json", record)
+        if not existing_only and record["status"] == "cleanup_pending":
+            record = workspace.finish_cleanup(ROOT, root / "workspaces" / key / "receipt.json", record)
         check(record["status"] == "removed", "delivery record requires inspection")
-        result = publish_result(job, record["head"])
-        dispatch.publish(STATE, STATE / "receipts" / key, {"job": job, "result": result, "finished": dispatch.now()})
+        try:
+            result = publish_result(job, record["head"], existing_only=existing_only, root=root)
+        except DeliveryNotVisible:
+            # A delayed list read can omit a newly created PR or comment. Retry next tick.
+            return
+        dispatch.publish(root, root / "receipts" / key, {"job": job, "result": result, "finished": dispatch.now()})
         # Preserve any earlier BLOCKED receipt and record the compensation separately.
-        folder = STATE / "reconciled"
+        folder = root / "reconciled"
         folder.mkdir(exist_ok=True)
-        dispatch.publish(STATE, folder / key, {"result": result, "finished": dispatch.now()})
+        dispatch.publish(root, folder / key, {"result": result, "finished": dispatch.now()})
         return result
 
 
