@@ -5,8 +5,8 @@
   "source_sha": "c33d375f4b0ec781f23b2fc95e496e1fb24db3c9",
   "branch": "lab/031-pass-recovery",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T15:22:25.250091+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T15:46:09.523714+00:00",
   "conditions": {
     "variable": "PASS POST followed by readback timeout"
   },
@@ -31,7 +31,16 @@
     "runtime_sha": "b46407b752ac183261fd1966333c2f698a184e36",
     "public_receipt": "https://github.com/fallrising/gatling/issues/66#issuecomment-7277846087",
     "delivery_head": "436b2d2c1970b0cfa4f7f6c9bff2e13333c08f22",
-    "new_github_writes_during_readback": 0
+    "new_github_writes_during_readback": 0,
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/70",
+          "head": "b8535861d578b2077c327b65b138239898ed1ddf",
+          "merge_commit": "c081ea152582a3f2c5a7000b060d5724f1429b6d"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/031-pass-recovery/next.md"
