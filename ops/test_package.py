@@ -68,6 +68,33 @@ class PackageTest(unittest.TestCase):
                     package.admit(73, "hzv", bad, root)
             self.assertEqual(json.loads((root / "decisions/43").read_text())["status"], "rejected")
 
+    def test_stale_digest_requires_a_fresh_comment_even_if_body_is_restored(self):
+        old = package.digest(PKG)
+        changed = dict(PKG, source_sha="1" * 40)
+        new = package.digest(changed)
+        item = dict(user={"login": "fallrising"}, state="open", locked=False,
+                    labels=[{"name": "gatling:hzv"}], body=json.dumps(changed))
+        cmd = dict(id=1, user=item["user"], author_association="OWNER", created_at="t", updated_at="t",
+                   body="develop hzv " + old)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package.dispatch.initialize(root)
+            with patch.object(package, "api", return_value=item):
+                with self.assertRaises(ValueError) as rejected:
+                    package.admit(73, "hzv", cmd, root)
+                reason = str(rejected.exception)
+                for value in (old, new, changed["source_sha"], changed["spec"], changed["entrypoint"],
+                              changed["acceptance"], "#issuecomment-1", "preflight", "Draft PR"):
+                    self.assertIn(value, reason)
+                item["body"] = json.dumps(PKG)
+                with self.assertRaises(ValueError) as repeated:
+                    package.admit(73, "hzv", cmd, root)
+                self.assertEqual(str(repeated.exception), reason)
+                self.assertFalse(list((root / "jobs").iterdir()))
+                item["body"] = json.dumps(changed)
+                package.admit(73, "hzv", dict(cmd, id=2, body="develop hzv " + new), root)
+                self.assertEqual([f.name for f in (root / "pending").iterdir()], [new])
+
     def test_blocked_receipt_lost_ack_and_retry(self):
         key = package.digest(PKG)
         job = {"id": key, "package": PKG}
