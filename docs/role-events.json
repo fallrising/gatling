@@ -64,5 +64,19 @@
     "issue": 22,
     "change": "第三台完成手機操作驗收，登出常駐當時待確認",
     "evidence": "https://github.com/fallrising/gatling/pull/23"
+  },
+  {
+    "event": "changed",
+    "host": "hzd",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 22,
+    "change": "Owner 已啟用 ckc linger；中控確認兩個 units 已啟用並運行。",
+    "evidence": "../runs/009-hzd/run.json"
   }
 ]
