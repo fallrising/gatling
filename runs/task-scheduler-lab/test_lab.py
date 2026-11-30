@@ -1,0 +1,54 @@
+"""Run with Lab.class and sqlite-jdbc on CLASSPATH, Java 21 on PATH."""
+import concurrent.futures, multiprocessing, socket, sqlite3, subprocess, tempfile, time
+from pathlib import Path
+
+
+def call(port, msg):
+    with socket.create_connection(('127.0.0.1', port), timeout=5) as sock:
+        sock.sendall((msg+'\n').encode())
+        return sock.makefile().readline().strip()
+
+
+def claim(port, owner, gate):
+    gate.wait(5)
+    return call(port, 'claim '+owner)
+
+
+def run(root):
+    db = root/'jobs.db'
+    def start():
+        proc = subprocess.Popen(['java','Lab',str(db),'500'], stdout=subprocess.PIPE, text=True)
+        return proc, int(proc.stdout.readline())
+    p, port = start()
+    try:
+        for _ in range(2): assert call(port,'add one') == 'OK'
+        with multiprocessing.Manager() as manager, concurrent.futures.ProcessPoolExecutor(2) as pool:
+            gate = manager.Barrier(2)
+            contenders = [pool.submit(claim,port,x,gate) for x in ('A','B')]
+            replies = [f.result() for f in contenders]
+        assert replies.count('EMPTY') == 1, replies
+        old = next(x for x in replies if x!='EMPTY')
+        time.sleep(.55)
+        assert call(port,'claim next')=='EMPTY'  # expiry starts backoff
+        time.sleep(1.05)
+        new = call(port,'claim next'); assert new.startswith('one 2 '), new
+        for op in ('renew','release','fail','done'): assert call(port,op+' '+old)=='STALE'
+        assert call(port,'done '+new)=='OK'
+        assert call(port,'dropReply')=='UNKNOWN'
+        p.kill(); p.wait(); p,port=start()
+        assert call(port,'publish')=='OK' and call(port,'publish')=='EMPTY'
+        with sqlite3.connect(db) as c: assert c.execute('select id,state,gen from jobs').fetchall()==[('one','succeeded',2)]
+        with sqlite3.connect(str(db)+'.sink') as c: assert c.execute('select * from receipts').fetchall()==[('one',)]
+        assert call(port,'add poison')=='OK'
+        for i in range(1,4):
+            receipt=call(port,'claim F'); assert receipt.startswith(f'poison {i} ')
+            assert call(port,'fail '+receipt)=='OK' and call(port,'claim F')=='EMPTY'
+            if i<3: time.sleep(i+.05)
+        with sqlite3.connect(db) as c: assert c.execute("select state from jobs where id='poison'").fetchone()==('dead',)
+        print('PASS contention, expiry, fencing, restart, receipt reconciliation, retry and dead letter')
+    finally:
+        p.kill(); p.wait()
+
+
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory() as d: run(Path(d))
