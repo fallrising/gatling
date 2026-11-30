@@ -5,8 +5,8 @@
   "source_sha": "355fed14744a47de59f8e518202f1387e505cd6f",
   "branch": "lab/023-grok",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T10:22:19.590292+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T10:26:22.363264+00:00",
   "conditions": {
     "contract": "docs/grok-bot.md",
     "operation": "observe only"
@@ -41,7 +41,16 @@
     "public_status": "not_observed",
     "wake": "unknown",
     "approval_card": "unknown",
-    "requested_dispatches": 0
+    "requested_dispatches": 0,
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/56",
+          "head": "b31b29cc3e193ac56811977ea9395f0e90a2813c",
+          "merge_commit": "ecc90a09a7c90af2dd8884035daa80212cad8c1d"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/023-grok/next.md"
