@@ -1,0 +1,17 @@
+{
+  "run_id": "041-retirement",
+  "case_id": "C002",
+  "plan": "runs/041-retirement/README.md",
+  "source_sha": "d045cb6b50a9aa4a9f9edb9912a8307b5c52254b",
+  "branch": "lab/041-retirement",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T17:33:51.757813+00:00",
+  "conditions": {
+    "variable": "retire experimental VPS activation"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
