@@ -53,3 +53,5 @@ Grok Bot 在 GitHub 上與 Codex 及其他 agent 共用 `fallrising` 身分，�
 #17 較早回報曾寫「每小時巡查」，後續以 #15 的約 5 分鐘輪詢與可能長休眠為準。
 
 發布端在建立審查卡前可使用 Gatling 的[單次送審程序](../runs/039-review-gate/README.md)。目前驗證範圍為同一持久發布主機上的替身 adapter。正式 routine 的接入、平台卡片回讀與回滾另行驗收。
+
+正式 routine 回報能先在 /workspace 執行命令，但順序由提示控制，shell 本身也可能需要批准。建立張貼審查卡需由模型呼叫平台 connector；本機命令無可見的同等接口。routine 看不到待批或過期卡片 ID，只能查 GitHub 已張貼留言。因此 #86 替身的卡片 lookup 與 submit 不能直接部署到這個 routine。若試行送審前去重，只能驗證可見的執行紀錄、KC 看到的卡片與 GitHub 最終回覆，未知狀態保留待核對。修改 routine 前保存現行提示與觸發設定，請 KC 在 Grok 聊天批准具體修改。[正式接口盤點](https://github.com/fallrising/gatling/pull/86#issuecomment-7285942643)

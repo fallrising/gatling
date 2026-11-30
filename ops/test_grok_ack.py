@@ -37,6 +37,12 @@ class PublicReply(unittest.TestCase):
         with self.assertRaises(ValueError):
             inspect([self.original], 13, TRIGGER, "pr-0")
 
+    def test_observed_short_wake_label(self):
+        short = self.body.replace("實際喚醒來源", "喚醒來源")
+        self.assertEqual(self.query(comment(101, short))["replies"][0]["reported_wake"], "無法判定")
+        both = short + "\n- 實際喚醒來源：其他"
+        self.assertEqual(self.query(comment(101, both))["public_status"], "incomplete_public_reply")
+
     def test_incomplete_is_not_full_receipt(self):
         self.assertEqual(self.query(comment(101, self.body.rsplit("\n", 1)[0]))["public_status"],
                          "incomplete_public_reply")
