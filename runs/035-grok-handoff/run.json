@@ -1,0 +1,18 @@
+{
+  "run_id": "035-grok-handoff",
+  "case_id": "C002",
+  "plan": "runs/035-grok-handoff/README.md",
+  "source_sha": "f5bb8a03f37eca041bab637d932a5864048dfce8",
+  "branch": "lab/035-grok-handoff",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T16:08:03.387931+00:00",
+  "conditions": {
+    "variable": "PR event to existing delivery handoff",
+    "probe": "gatling-035-handoff-01"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
