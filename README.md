@@ -2,7 +2,7 @@
 
 fallrising 的多 agent 協作實驗庫。人決定問題、規格、驗收條件與框架方向，agent 負責實作、測試及交接。
 
-[架構圖與角色變更紀錄](docs/architecture.md)
+[架構圖與角色變更紀錄](docs/architecture.md) · [本機協調者模擬器](simulator/README.md)
 
 ## 手機與 Bot 運維入口
 

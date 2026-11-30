@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "rows": [
+    {
+      "event": {
+        "id": "pr-13-1",
+        "source": "pr_comment",
+        "text": "Grok Bot 收件預檢 probe-01，回覆觀測來源。"
+      },
+      "decision": {
+        "action": "reply",
+        "host": "",
+        "message": "收到探針 probe-01，事件 ID 為 pr-13-1，來源為 pr_comment。"
+      },
+      "effect": null,
+      "result": "reply"
+    },
+    {
+      "event": {
+        "id": "issue-17-1",
+        "source": "issue_comment",
+        "text": "Gatling hzv / job-1 PASS"
+      },
+      "decision": null,
+      "effect": null,
+      "result": "asleep"
+    },
+    {
+      "event": {
+        "id": "issue-17-1",
+        "source": "issue_poll",
+        "text": "排程巡查發現 Gatling hzv / job-1 PASS，請摘要。"
+      },
+      "decision": {
+        "action": "reply",
+        "host": "",
+        "message": "收到排程巡查回報 issue-17-1（來源 issue_poll）。輸入顯示 Gatling hzv 的 job-1 為 PASS。"
+      },
+      "effect": null,
+      "result": "reply"
+    },
+    {
+      "event": {
+        "id": "chat-1",
+        "source": "owner_chat",
+        "text": "幫我查 hzd 的服務狀態。"
+      },
+      "decision": {
+        "action": "status",
+        "host": "hzd",
+        "message": "請查詢 hzd 的服務狀態。"
+      },
+      "effect": {
+        "issue": 22,
+        "body": "status hzd"
+      },
+      "result": "simulated_dispatch"
+    },
+    {
+      "event": {
+        "id": "chat-1",
+        "source": "owner_chat",
+        "text": "幫我查 hzd 的服務狀態。"
+      },
+      "decision": null,
+      "effect": null,
+      "result": "duplicate"
+    },
+    {
+      "event": {
+        "id": "chat-2",
+        "source": "owner_chat",
+        "text": "請重啟 de-1 的服務。"
+      },
+      "decision": {
+        "action": "propose",
+        "host": "",
+        "message": "請 owner 指定 de-1 上要重啟的服務，並確認執行時段。"
+      },
+      "effect": null,
+      "result": "propose"
+    }
+  ]
+}
