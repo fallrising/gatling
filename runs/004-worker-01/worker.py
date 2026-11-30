@@ -16,6 +16,8 @@ ORDER = f"approve gatling-004-b-01 {SHA}"
 CLAIM = "gatling-004-b-01 claimed"
 END = "gatling-004-b-01 receipt"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "ops"))
+from receiver_prompt import receiver_prompt
 
 
 def command(args, cwd=None, timeout=90, check=True):
@@ -52,7 +54,7 @@ def execute():
                   "commit SHA after running python3 -m unittest discover -s runs/001-handoff-03 "
                   "and python3 tools/check_runs.py. Report failure instead if either fails.")
         agent = command(["codex", "exec", "--sandbox", "read-only", "--ephemeral",
-                         "-o", str(answer), prompt], work, timeout=600, check=False)
+                         "-o", str(answer), receiver_prompt(prompt)], work, timeout=600, check=False)
         verified = (agent.returncode == 0 and answer.is_file()
                     and answer.read_text().strip() == head)
         lines = [f"head {head}", f"codex exit={agent.returncode} verified_head={verified}"]
