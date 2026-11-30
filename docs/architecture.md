@@ -95,3 +95,16 @@ flowchart LR
 | 開發工作包有沒有交付 | `ops/console.py development DIGEST`，讀取已驗證套件、worker 結案與工作區收據 | `ops/package.py reconcile DIGEST` 依已保存交付 head 及遠端 PR 完成後段對帳 |
 
 CLI 在保存該筆狀態的主機執行，hzv 的本輪 checkout 是 `~/.local/share/gatling/021`。工作包的結果與獨立補登分列保存，方便追查先前的 BLOCKED。[021 實驗與重播](../runs/021-console/README.md)
+
+## Grok 的事件與派工
+
+依 Grok 側在 #55 更新的設計，PR 事件可喚醒背景 routine，Issue 留言則由 Grok 所在電腦約每五分鐘輪詢，休眠會延後處理。這和 VPS 的工單對帳是兩個獨立的程序。公開回覆還需通過審查卡；未看到留言時，內部喚醒與卡片狀態皆待查。派工需要 KC 在 Grok 聊天中對該次操作明確核准。Gatling 工單主機和模擬器各自的權限規則仍按其實作運作。[Grok 側設計](grok-bot.md) · [公開回執驗收](../runs/023-grok/README.md)
+
+```mermaid
+flowchart LR
+  PR["PR 事件"] --> G["Grok routine 讀 main 規則並稽核"]
+  I["Issue 留言"] --> P["Grok 電腦定時輪詢"] --> G
+  G --> C["公開回覆審查卡"] --> A["符合格式的公開回執"]
+  K["KC 在 Grok 聊天中核准該次操作"] --> D["Grok 提交該次派工"]
+  D --> V["VPS 既有工單入口"] --> R["主機收據"]
+```

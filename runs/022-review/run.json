@@ -5,8 +5,8 @@
   "source_sha": "3a220d6f58dbea69a3b35d3e8fefc6475177448c",
   "branch": "lab/022-review",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T09:05:46.900501+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T10:22:19.600786+00:00",
   "conditions": {
     "reviewer": "Claude Code claude-opus-5-5",
     "hosts": [
@@ -81,7 +81,16 @@
     "reconciled_receipts_final_runtime": [
       7273097080,
       7273593373
-    ]
+    ],
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/50",
+          "head": "ffe959bea217aa8a22afe2dc92a0866ac9bf44d5",
+          "merge_commit": "8584de7bc2e3ba0a94b7f2df5ac368400e6edcc8"
+        }
+      ]
+    }
   },
   "human_decision": "Before expanding autonomy: approval identity for privileged actions, generation retry budget, oracle adequacy and whether development needs cross-host takeover.",
   "next_prompt": "runs/022-review/next.md"
