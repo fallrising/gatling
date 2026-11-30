@@ -1,0 +1,68 @@
+[
+  {
+    "event": "added",
+    "host": "hzv",
+    "role": "verification-worker",
+    "delivery": "github-pr",
+    "operations": [
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "change": "單機 worker 首次完成固定驗證",
+    "evidence": "https://github.com/fallrising/gatling/pull/14"
+  },
+  {
+    "event": "changed",
+    "host": "hzv",
+    "role": "verification-worker",
+    "delivery": "ssh-queue",
+    "operations": [
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "change": "改用持久隊列與事件喚醒",
+    "evidence": "https://github.com/fallrising/gatling/pull/16"
+  },
+  {
+    "event": "changed",
+    "host": "hzv",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 17,
+    "change": "加入手機操作與主動回報",
+    "evidence": "https://github.com/fallrising/gatling/pull/18"
+  },
+  {
+    "event": "added",
+    "host": "de-1",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 20,
+    "change": "第二台完成手機操作驗收",
+    "evidence": "https://github.com/fallrising/gatling/pull/21"
+  },
+  {
+    "event": "added",
+    "host": "hzd",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 22,
+    "change": "第三台完成手機操作驗收，登出常駐當時待確認",
+    "evidence": "https://github.com/fallrising/gatling/pull/23"
+  }
+]
