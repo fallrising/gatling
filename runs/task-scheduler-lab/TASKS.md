@@ -12,6 +12,7 @@
 |M5d 入口容量|已實作並本機驗證|兩個活動 handler；超額不碰隊列、閒置槽回收後恢復領取。|
 |M5e 試點預檢|工具完成；部署阻塞|本機未比對到兩個節點，現行 ACL 未核實；需私有節點映射及政策證據。|
 |M5f 角色更正|映射已核對|兩台 SSH Self ID 對應不同角色且在線；worker → scheduler 的 tailnet ping 成功。指定 TCP port 的政策尚未驗證。|
+|M5g 指定 port 預檢|完成，未部署|[TCP/18443 無監聽、連線 refused，兩台 SSH PATH 無 java；交接與核准門檻](PORT.md)|
 |第一台遠端 worker|待規劃／部署另需批准|Tailscale、主機身分、授權工種、斷線重連，仍只有一個權威服務|
 |GitHub 看板入口|未開始整合|批准版本入列、去重、同單回報；沿用 Gatling 已有實驗，不把 PR 建立本身當核准|
 |真實 agent 與 gateway|未開始整合|先確認可重用的 repo、API、授權，再接 pi/Codex 與驗收|
