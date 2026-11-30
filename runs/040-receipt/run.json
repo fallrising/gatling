@@ -1,0 +1,17 @@
+{
+  "run_id": "040-receipt",
+  "case_id": "C002",
+  "plan": "runs/040-receipt/README.md",
+  "source_sha": "1f26b5f28ff129d6fc55f6ef7bdf67c39ad3f49a",
+  "branch": "lab/040-receipt",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T17:16:52.848533+00:00",
+  "conditions": {
+    "variable": "observed wake-source label alias"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
