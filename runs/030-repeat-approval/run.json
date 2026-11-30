@@ -5,14 +5,37 @@
   "source_sha": "fab3b32b60a144977fce321ea1663a33e350afc0",
   "branch": "lab/030-repeat-approval",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T14:51:43.548077+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T14:54:53.125050+00:00",
   "conditions": {
     "host": "hzv",
     "variable": "repeat approval receipt"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops (35 on hzv)",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_repeat_approval.py"
+      ]
+    },
+    {
+      "command": "replay terminal package on #66 and reconcile twice, compare six persisted records and remote head",
+      "exit_code": 0,
+      "paths": [
+        "runs/030-repeat-approval/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/69",
+    "runtime_sha": "9ae3c2a1577a05e2b0972993883e79efddef85fc",
+    "issue": 66,
+    "request": "https://github.com/fallrising/gatling/issues/66#issuecomment-7282111947",
+    "receipt": "https://github.com/fallrising/gatling/issues/66#issuecomment-7282113329",
+    "additional_executions": 0,
+    "additional_deliveries": 0
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/030-repeat-approval/next.md"
 }
