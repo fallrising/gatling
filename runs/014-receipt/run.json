@@ -1,0 +1,18 @@
+{
+  "run_id": "014-receipt",
+  "case_id": "C002",
+  "plan": "runs/014-receipt/README.md",
+  "source_sha": "cc2887a3142ce59fbdc66a2a623157a6d2bd23ac",
+  "branch": "lab/014-receipt",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T06:53:38.095611+00:00",
+  "conditions": {
+    "host": "hzv",
+    "concurrency": 1
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
