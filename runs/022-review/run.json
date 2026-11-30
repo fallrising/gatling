@@ -1,0 +1,17 @@
+{
+  "run_id": "022-review",
+  "case_id": "C002",
+  "plan": "runs/022-review/README.md",
+  "source_sha": "3a220d6f58dbea69a3b35d3e8fefc6475177448c",
+  "branch": "lab/022-review",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T08:47:25.822576+00:00",
+  "conditions": {
+    "reviewer": "Claude Code claude-opus-5-5"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
