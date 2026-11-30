@@ -78,5 +78,19 @@
     "issue": 22,
     "change": "Owner 已啟用 ckc linger；中控確認兩個 units 已啟用並運行。",
     "evidence": "../runs/009-hzd/run.json"
+  },
+  {
+    "event": "changed",
+    "host": "hzv",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 17,
+    "change": "啟用 gatling:hzv 工作單探索與來源綁定。固定頻道繼續服務。",
+    "evidence": "https://github.com/fallrising/gatling/issues/39#issuecomment-7272200343"
   }
 ]

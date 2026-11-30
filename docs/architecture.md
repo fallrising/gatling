@@ -1,48 +1,45 @@
 # Gatling 的派工、執行與主機角色
 
-## 已部署的流程
+## 017 後實際運行方式
 
 ```mermaid
 flowchart TD
-  owner["Owner：問題、規格、授權、驗收"] -->|手機固定操作| issue["每台主機一張 GitHub Issue"]
-  owner -->|需求與判斷| grok["Grok Bot：理解需求、整理決策"]
-  pr["GitHub PR 留言事件"] -->|喚醒| grok
-  grok -->|依明確要求提交操作| issue
-  issue -->|每台約每分鐘讀自己的 Issue| gate["主機程序：核對作者、全文、主機名、留言 ID"]
-  gate -->|status| status["讀本機隊列服務狀態"]
-  gate -->|verify| queue["持久隊列：工作包與認領"]
-  queue -->|systemd.path 喚醒| worker["本機 worker"]
-  worker --> codex["短生命週期 Codex：執行工作包"]
-  codex --> verify["worker 獨立核對 SHA、測試與退出碼"]
-  verify --> receipt["本機收據"]
-  receipt --> out["outbox：依派工 ID 對帳與補送"]
-  status --> out
-  out -->|結果與連結| issue
-  issue -->|手機查看| owner
-  issue -.->|Bot 自述按小時巡查| grok
+  H["Owner／具相同 GitHub 身分的 bot"] --> C["固定運維頻道：hzv #17、de-1 #20、hzd #22"]
+  H --> D["Owner 新開工單，標記 gatling:hzv"]
+  C --> M["各 VPS 的 mobile timer，約每分鐘讀取"]
+  D --> M
+  M --> G["比對作者、完整指令與主機"]
+  G -->|status| S["讀本機服務狀態"]
+  G -->|verify| Q["005 本機持久隊列"]
+  Q --> W["systemd.path 啟動唯讀 Codex 驗證"]
+  W --> R["本機收據與 outbox"]
+  S --> R
+  R --> I["回來源工單；舊無來源收據回固定頻道"]
+  K["中控經 SSH 派送 015 固定交接"] --> P["hzv 的 015 隊列與新 Codex"]
+  P --> F["實驗工單 #35"]
 ```
 
-以 GitHub 工單作為人可讀的派工與收件位置。主機保留本地工作與收據。中控另經已授權 SSH 做安裝與維修，此路徑可以接觸服務帳號的其他資源。Cloudflare Access 瀏覽器 SSH 尚待部署。開發任務可採用 007 的專屬 worktree launcher；手機固定驗證仍使用既有唯讀 verifier。[手機操作實作](../ops/mobile.py) · [隊列](../runs/005-queue-01/dispatch.py) · [工作區收尾](../runs/007-workspace/README.md)
+| 項目 | 實際取值和來源 | 改動方式與範圍 |
+| --- | --- | --- |
+| 允許的 repo 與作者 | mobile.py 固定 fallrising/gatling 和 fallrising | 目前是權限邊界。新增 repo 需要授權、測試及部署 |
+| 固定主機頻道 | init-vps 安裝時傳入 host、issue，由 systemd 保存 | 三台皆可繼續使用；固定頻道亦接收既有無來源收據 |
+| 一次性工作工單 | hzv 列出同 repo、owner 建立、open、未鎖的 issue，以精確標籤 gatling:hzv 選取；排除 PR | 直接開新工單加標籤，在留言寫完整指令即可。de-1、hzd 目前仍走固定頻道 |
+| 去重與回覆目的地 | GitHub 留言 ID 是工作識別；hzv 入列前持久保存來源工單 | 關閉或移除標籤後停止接新指令；已接收工作仍向原工單對帳。重新加標籤會檢查仍存在的未處理留言 |
+| 已開放的工種 | status 查服務；verify 執行 005 固定 verifier 與 SHA | 更換工作工單無須部署；新增工種仍需定義驗收與授權 |
+| 015 的 #35、run 路徑及 SHA | 歷史交接實驗的固定輸入 | 獨立的 SSH 派工入口。泛用開發任務仍需要獨立工作包 |
+| Grok 的事件訂閱 | 由 Grok 端管理 | Gatling 尚未取得其實際 repo／事件清單 |
 
-## 協調者、主機與執行者
+## 跨機租約實驗
 
 ```mermaid
 flowchart LR
-  human["Owner"] --> control["中控 Codex：部署與核對"]
-  human --> bot["Grok：派送已核定的固定操作"]
-  control -->|SSH 維護| h1["hzv"]
-  control -->|SSH 維護| h2["de-1"]
-  control -->|SSH 維護| h3["hzd"]
-  bot --> route["依主機 ID 選 GitHub Issue"]
-  route -->|#17| h1
-  route -->|#20| h2
-  route -->|#22| h3
-  h1 --> w1["本機 Codex worker"]
-  h2 --> w2["本機 Codex worker"]
-  h3 --> w3["本機 Codex worker"]
+  A["de-1 worker"] <--> M["017 中控：短期 SSH 轉送"]
+  B["hzv worker"] <--> M
+  M <--> L["hzv SQLite 仲裁：owner、世代、到期時間"]
+  L --> R["效果、收據、可重建的時間線"]
 ```
 
-主機 ID 代表部署位置。一個協調者可選一台或多台主機；每一筆現行派工只有一台目標。跨機任務要分別留下派工 ID 與收據。圖中的三條路由是可用入口；Grok 在每台主機的逐一派工仍可分別量測。CLI 安裝、協調者可路由、執行已驗收，是三種不同的紀錄。
+兩個 worker 在不同主機競爭；017 中控需在線轉送。這條實驗路徑尚待接入常駐隊列。中控也可以另經 SSH 安裝、更新及排障。[跨機驗收](../runs/017-cross-host/steps.md)
 
 ## 哪些交給程式，哪些交給 agent
 
