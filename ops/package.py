@@ -118,7 +118,7 @@ def admit(issue, host, comment, root=STATE):
 
 def blob_id(repo, source, name):
     entry = workspace.git(repo, "ls-tree", source, "--", name).split("\t")
-    check(len(entry) == 2 and entry[1] == name and entry[0].startswith("100644 blob "), "expected regular file")
+    check(len(entry) == 2 and entry[1] == name and entry[0].startswith("100644 blob "), f"expected regular file at {source}: {name}")
     oid = entry[0].split()[2]
     check(int(workspace.git(repo, "cat-file", "-s", oid)) <= 128 * 1024, "input too large")
     return oid
@@ -133,6 +133,35 @@ def target(package):
     return f"jobs/develop-{package['issue']}-{key[:16]}", Path("deliveries") / str(package["issue"]) / key[:16]
 
 
+def verify_source(repo, p):
+    check(workspace.git(repo, "remote", "get-url", "origin") in {
+        "git@github.com:" + p["repo"] + ".git", "https://github.com/" + p["repo"] + ".git"},
+          "source repo mismatch")
+    head = workspace.git(repo, "ls-remote", "--exit-code", "--heads", "origin", "refs/heads/main").split()[0]
+    workspace.git(repo, "fetch", "--quiet", "--no-write-fetch-head", "origin", head)
+    status = subprocess.run(["git", "merge-base", "--is-ancestor", p["source_sha"], head], cwd=repo, timeout=120)
+    check(status.returncode == 0, f"source commit is unavailable or outside main at {head}")
+    return head
+
+
+def inputs(repo, p):
+    source = p["source_sha"]
+    spec = blob(repo, source, p["spec"])
+    check(spec.strip(), f"empty specification: {p['spec']}")
+    oid = blob_id(repo, source, p["acceptance"])
+    acceptance = workspace.git(repo, "cat-file", "blob", oid)
+    return spec, oid, oracle.select(p, oid, acceptance)
+
+
+def preflight(p):
+    key = digest(p)
+    head = verify_source(ROOT, p)
+    _, oid, cases = inputs(ROOT, p)
+    return {"package": key, "issue": p["issue"], "repo": p["repo"], "source_sha": p["source_sha"],
+            "observed_main": head, "spec": p["spec"], "entrypoint": p["entrypoint"],
+            "acceptance": p["acceptance"], "oracle_blob": oid, "cases": len(cases)}
+
+
 def build(job_path):
     job = json.loads(Path(job_path).read_text())
     validate_job(job)
@@ -144,10 +173,7 @@ def build(job_path):
     check(not any(path.is_symlink() for path in (*dest.parents, dest)), "symlinked destination")
     check(not dest.exists(), "delivery already present")
     check(not workspace.git(cwd, "ls-remote", "--heads", "origin", "refs/heads/" + branch), "branch already present")
-    spec = blob(cwd, source, p["spec"])
-    acceptance = blob(cwd, source, p["acceptance"])
-    oid = workspace.git(cwd, "rev-parse", f"{source}:{p['acceptance']}")
-    cases = oracle.select(p, oid, acceptance)
+    spec, oid, cases = inputs(cwd, p)
     with tempfile.TemporaryDirectory() as temp:
         case = Path(temp)
         prompt = (spec + f"\nImplement solution.py exporting {p['entrypoint']} exactly as specified. "
@@ -201,11 +227,7 @@ def execute(job):
     p = job["package"]
     job_dir = STATE / "jobs" / job["id"]
     branch, _ = target(p)
-    check(workspace.git(ROOT, "remote", "get-url", "origin") in {
-        "git@github.com:" + p["repo"] + ".git", "https://github.com/" + p["repo"] + ".git"},
-          "source repo mismatch")
-    workspace.git(ROOT, "fetch", "--quiet", "origin", "refs/heads/main")
-    subprocess.run(["git", "merge-base", "--is-ancestor", p["source_sha"], "FETCH_HEAD"], cwd=ROOT, check=True, timeout=120)
+    verify_source(ROOT, p)
     record = workspace.run(ROOT, STATE / "workspaces", job["id"], p["source_sha"], branch,
                            [sys.executable, "-B", str(Path(__file__).resolve()), "build", str(job_dir)], timeout=600)
     check(record["status"] == "removed", "build held: see workspace receipt")
@@ -416,11 +438,19 @@ def reconcile(key):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["init", "digest", "drain", "build", "reconcile"])
+    parser.add_argument("action", choices=["init", "digest", "preflight", "drain", "build", "reconcile"])
     parser.add_argument("file", nargs="?")
     args = parser.parse_args()
     if args.action == "digest":
         print(digest(json.loads(Path(args.file).read_text())))
+    elif args.action == "preflight":
+        if not args.file:
+            parser.error("preflight requires a package JSON file, or - for stdin")
+        try:
+            contents = sys.stdin.read() if args.file == "-" else Path(args.file).read_text()
+            print(json.dumps(preflight(json.loads(contents)), ensure_ascii=False))
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            sys.exit(f"preflight failed: {exc}")
     elif args.action == "build":
         build(args.file)
     elif args.action == "reconcile":
