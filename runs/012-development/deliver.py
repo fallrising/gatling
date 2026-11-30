@@ -10,6 +10,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ops"))
 import workspace
+from receiver_prompt import receiver_prompt
 
 REPO = "fallrising/gatling"
 BRANCH = "lab/012-development"
@@ -50,7 +51,7 @@ examples and check input preservation. No external dependencies. No tools, no de
                "--model", MODEL, "--output-schema", str(folder / "schema"), "-o", str(folder / "answer")]
         for feature in ("apps", "plugins", "shell_tool", "unified_exec", "code_mode_host"):
             cmd.extend(["--disable", feature])
-        subprocess.run(cmd + ["-"], input=prompt, text=True, cwd=folder, check=True)
+        subprocess.run(cmd + ["-"], input=receiver_prompt(prompt), text=True, cwd=folder, check=True)
         answer = json.loads((folder / "answer").read_text())
     if set(answer) != set(FILES) or not all(isinstance(s, str) and 0 < len(s) < 32000 for s in answer.values()):
         raise ValueError("unexpected output")

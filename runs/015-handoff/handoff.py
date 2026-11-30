@@ -10,6 +10,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "runs/005-queue-01"))
 import dispatch
+sys.path.insert(0, str(ROOT / "ops"))
+from receiver_prompt import receiver_prompt
 
 STATE = Path.home() / ".local/state/gatling/015"
 SOURCE = "be3cbef48ad208fe2061aed073fd60dd8836d00e"
@@ -43,7 +45,7 @@ def assess(job):
     with tempfile.TemporaryDirectory() as folder:
         answer = Path(folder) / "answer"
         subprocess.run(["codex", "exec", "--ephemeral", "--sandbox", "read-only", "--skip-git-repo-check",
-                        "-o", str(answer), "-"], cwd=folder, input=prompt, text=True, check=True,
+                        "-o", str(answer), "-"], cwd=folder, input=receiver_prompt(prompt), text=True, check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
         actual = json.loads(answer.read_text())
     expected = dict(receipt_id=record["outcome"]["observed_comment_id"],

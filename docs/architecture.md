@@ -108,3 +108,7 @@ flowchart LR
   K["KC 在 Grok 聊天中核准該次操作"] --> D["Grok 提交該次派工"]
   D --> V["VPS 既有工單入口"] --> R["主機收據"]
 ```
+
+## 接收任務的 Codex 如何取得核准訊息規則
+
+開發、驗證、交接及本機協調者模擬器在啟動 Codex 前，由 ops/receiver_prompt.py 從**已部署 checkout** 的根 AGENTS.md 讀取標記段落並加入該次任務。暫存目錄、歷史 source SHA 與 worker 輸出格式均可繼續獨立使用。規則適用於擬給 owner 的核准或轉交文字；核准權仍由既有工單與執行器驗證。規則變更隨 runtime 版本部署，更新 main 後需更新常駐 worker 才會生效。

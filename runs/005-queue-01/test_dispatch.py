@@ -13,7 +13,7 @@ class QueueTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         dispatch.initialize(self.root)
-        self.job = dict(id="sample", kind=dispatch.KIND, sha=dispatch.worker.SHA)
+        self.job = dispatch.verifier_ticket("sample")
 
     @patch.object(dispatch.worker, "execute", return_value="PASS\nhead " + dispatch.worker.SHA)
     def test_two_distinct_and_duplicate(self, execute):

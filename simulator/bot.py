@@ -7,6 +7,8 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "ops"))
+from receiver_prompt import receiver_prompt
 ROUTES = {"hzv": 17, "de-1": 20, "hzd": 22}
 SOURCES = {"owner_chat", "pr_comment", "issue_comment", "issue_poll"}
 ACTIONS = ["reply", "propose", "status", "verify"]
@@ -34,7 +36,7 @@ def decide(event, history=()):
                 "--output-schema", str(schema), "-o", str(answer)]
         for feature in ("apps", "plugins", "shell_tool", "unified_exec", "code_mode_host"):
             args.extend(["--disable", feature])
-        run = subprocess.run(args + ["-"], cwd=root, input=INSTRUCTION + "\n" + json.dumps({"recent_chat": history, "event": event}),
+        run = subprocess.run(args + ["-"], cwd=root, input=receiver_prompt(INSTRUCTION + "\n" + json.dumps({"recent_chat": history, "event": event})),
                              capture_output=True, text=True, timeout=120)
         if run.returncode or not answer.exists():
             raise ValueError(f"codex exec failed ({run.returncode}): {run.stderr[-600:]}")
