@@ -5,8 +5,8 @@
   "source_sha": "b8c769c69c435a13a4671c40b73b15f3d0553dc5",
   "branch": "lab/033-invalid-package",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T15:51:50.755557+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T16:00:17.566752+00:00",
   "conditions": {
     "host": "hzv",
     "variable": "issue body JSON decoder failure"
@@ -33,7 +33,16 @@
     "fixture_rejection_comments": 1,
     "fixture_valid_jobs": 1,
     "maintenance_calls": 2,
-    "tests_passed": 45
+    "tests_passed": 45,
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/73",
+          "head": "83702c2902d229d5cd3bb5f750cd76c30a49652d",
+          "merge_commit": "9cd79b5f3caf8dad226bfe5535fdf66fe41291f9"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/033-invalid-package/next.md"
