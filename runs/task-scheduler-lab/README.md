@@ -1,4 +1,8 @@
-# 單機 claim / recovery 切片
+# Gatling Java 21 調度實驗
+
+先看 [M6：一份提案到一份可下載產品收據](PROPOSAL.md)、[任務看板](TASKS.md)、[產品決策與部署帳本](REVIEW.md)。
+
+## 基礎單機 claim / recovery 切片
 Linux、Java 21、Xerial SQLite JDBC（含 native library）、Python 3。於本目錄執行：
 
 ```sh

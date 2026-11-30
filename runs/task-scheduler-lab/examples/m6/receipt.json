@@ -1,0 +1,20 @@
+{
+  "board": "sqlite fixture, not GitHub",
+  "pr": 17,
+  "receipt_id": 2,
+  "receipt": {
+    "approval_comment": 11,
+    "artifact_ref": "fixture:sha256:93a6e95879b07cbd8cb21306d106b52cf158d8e785024cad6389223e88ae9e15",
+    "artifact_sha256": "93a6e95879b07cbd8cb21306d106b52cf158d8e785024cad6389223e88ae9e15",
+    "generation": 2,
+    "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pr": 17,
+    "repo": "fallrising/gatling",
+    "result": "PASS",
+    "task": "dev:19eb0e342d8391b849e9af1cdb24a611ef540de291e5f3fc7cefa588007ad431"
+  },
+  "latest_unapproved_head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "java_tasks": 1,
+  "valid_public_receipts": 1,
+  "events": "succeeded 1:0:null:created 2:1:worker-dev:ready->running 3:1:worker-dev:lease-expired 4:1:worker-dev:running->wait 5:2:worker-dev-peer:wait->running 6:1:null:rejected-renew-lease-mismatch-or-expired 7:1:null:rejected-release-lease-mismatch-or-expired 8:1:null:rejected-fail-lease-mismatch-or-expired 9:1:null:rejected-done-lease-mismatch-or-expired 10:2:worker-dev-peer:running->publishing 11:2:worker-dev-peer:publishing->succeeded"
+}

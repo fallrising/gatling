@@ -41,6 +41,16 @@ jobs:
           python3 test_node.py --explicit --dns-only
           python3 test_node.py --explicit --handoff
           python3 test_node.py --explicit --split
+          python3 test_proposal_bridge.py
+          python3 test_node.py --explicit --proposal --export "$RUNNER_TEMP/proposal-demo"
+          python3 verify_proposal.py "$RUNNER_TEMP/proposal-demo"
+          python3 verify_proposal.py examples/m6
           python3 test_pilot_preflight.py
           python3 test_port_precheck.py
           python3 test_phase_a_account.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-proposal-receipt
+          path: ${{ runner.temp }}/proposal-demo/
+          if-no-files-found: error
+          retention-days: 7

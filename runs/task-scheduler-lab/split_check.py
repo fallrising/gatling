@@ -7,10 +7,11 @@ import subprocess
 import sys
 
 
-def check(d,keys,control,history):
+def check(d,keys,control,history,*,task='dev:x',actor_command=None):
     with ExitStack() as cleanup:
         def spawn(role,n,key):
-            p=subprocess.Popen([sys.executable,Path(__file__).with_name('pilot_actor.py'),role,'127.0.0.1',d/'ca.crt',d/(n+'.crt'),d/(n+'.key')],
+            command=actor_command(role,n) if actor_command else [sys.executable,Path(__file__).with_name('pilot_actor.py'),role,'127.0.0.1',d/'ca.crt',d/(n+'.crt'),d/(n+'.key')]
+            p=subprocess.Popen(command,
                                env={'PILOT_WORKER_KEY':keys[key]},stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
             def stop():
                 if p.poll() is None: p.kill()
@@ -27,6 +28,6 @@ def check(d,keys,control,history):
         assert control('publish')=='OK' and control('publish')=='EMPTY'
         log=history();assert log.startswith('succeeded ') and ':2:worker-dev-peer:running->publishing' in log
         with sqlite3.connect(f'file:{d}/jobs.sink?mode=ro',uri=True) as c:
-            assert c.execute('select id,result from evidence').fetchall()==[('dev:x','PASS:dev:x')]
-            assert c.execute('select id from receipts').fetchall()==[('dev:x',)]
+            assert c.execute('select id,result from evidence').fetchall()==[(task,'PASS:'+task)]
+            assert c.execute('select id from receipts').fetchall()==[(task,)]
         print('PASS split actors: A fenced before B completed, one PASS receipt')

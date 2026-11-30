@@ -1,0 +1,3 @@
+Review the mobile task status
+- [ ] Show the active worker
+- [ ] Link the final receipt
