@@ -52,5 +52,16 @@ Owner 在本輪會話指定沿用兩台既有非 root SSH 帳號並指示執行�
 ## M5p · 不共用 lease 的雙程序演練，NOT_DEPLOYED
 決策：每台執行獨立的有限步驟 actor，只能對 `dev:x` 做核定的 A 或 B 操作；lease 留在各自記憶體，控制者以公開 checkpoint 推進順序，不靠共享 token 指揮接手。兩套測試憑證同機分開載入，這是程序與協定驗證，不是 OS 使用者隔離。原 M5n 封存未改，重新核對 SHA 與解壓清單後驗收兩個獨立 Python 程序：B 首次 EMPTY、取得 gen2 後 A 四操作拒絕且無可發布意圖，B 完成後只出一份 PASS。另見 [B 作業單、輸入 digest、權限門檻、分工與清理](PHASE-B.md)。本輪只有本機與 CI；未 SSH、發放實機憑證、送包、開放遠端服務或變更 ACL。B 尚未批准，無遠端回滾。
 
+## M6 · GitHub 替身 → 固定工作包 → Java 接手 → 可回讀的產品收據
+目的：在沒有部署／模型授權的條件下，完成使用者從看板看到交付的產品閉環，而非再做一輪單機網路預檢。設計、重跑方式、限制與依賴盤點見 [PROPOSAL.md](PROPOSAL.md)。
+
+|決策|程式與驗證|
+|---|---|
+|以來源留言 ID 去重決策，以 repo/PR/head/規格摘要去重工作|proposal_bridge.py 保存 immutable snapshot；重送／併發、改版、跨 PR、非 owner、編輯過的留言各有測試|
+|仍用原 M5n Java 成品，不替換已驗過的租約與發布機制|模擬入列已成功但回應遺失，重建 bridge 重送後 Java DB 只有一筆工作；兩個程序經 mTLS 換代，gen2 交付 checklist|
+|不能只信模型自報 PASS 或任意人的 GitHub 留言|先比對產品 bytes 與 Java 終態，再將內容定址附件與 receipt 回原提案；寫入成功但 timeout 後重啟、暫不可見不重發、唯一可信留言補登，衝突 quarantine|
+
+本地產物與工作歷史已脫敏留在 examples/m6；可只用收據中的 fixture ref 從看板替身取回 checklist。實查原批准 #11、合成 PR #17、唯一有效 bot receipt #2、gen2，產物 SHA-256 `93a6e95879b07cbd8cb21306d106b52cf158d8e785024cad6389223e88ae9e15`。部署：NOT_DEPLOYED；沒有線上 webhook、模型費用、VPS 存取或 ACL 變更，無服務需回滾。實際 GitHub 寫入限實驗程式的交付 PR／CI。
+
 ## 後續紀錄規則
 每次嘗試新增事件，不覆寫失敗紀錄：UTC 起訖、owner／批准連結、目標角色、來源 SHA 與包 digest、實際改動、驗收證據、結果（未部署／失敗／已部署／已回滾）、回滾負責人與復原查證。沒有做的操作明記「未執行」，不把預案寫成實績。主機 ID、位址、憑證和 ACL 全文只放私有位置。
