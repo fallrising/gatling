@@ -103,7 +103,19 @@ def admit(issue, host, comment, root=STATE):
                 package = json.loads(item["body"])
             except json.JSONDecodeError:
                 raise ValueError("invalid issue JSON") from None
-            check(digest(package) == key and package["issue"] == issue, "approval does not bind this package")
+            observed = digest(package)
+            check(package["issue"] == issue, "package references another issue")
+            if observed != key:
+                record["observed_package_sha256"] = observed
+                raise ValueError(
+                    f"這次核准未入列。留言指定的摘要是 {key}，接單時讀到的工作包摘要是 {observed}。\n"
+                    f"工單 #{issue} 用於請 {host} 依 {package['spec']} 實作 {package['entrypoint']}；"
+                    f"讀到的 source SHA 是 {package['source_sha']}，驗收檔是 {package['acceptance']}。\n"
+                    f"若仍要執行，請先對原工單最新版重跑 preflight，確認規格與案例；"
+                    f"再於原工單新增 develop {host} 加上預檢輸出的完整摘要。"
+                    "成功時 worker 將回貼 Draft PR 與驗收收據，失敗時回貼 BLOCKED。"
+                    f" 原核准留言：{record['url']}"
+                )
             record.update(status="accepted", job={"id": key, "package": package})
         except ValueError as exc:
             record.update(status="rejected", reason=str(exc))
