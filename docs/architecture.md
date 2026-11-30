@@ -1,5 +1,8 @@
 # Gatling 的派工、執行與主機角色
 
+
+目前部署狀態：041 已停用 hzv、de-1、hzd 的 Gatling 實驗入口。下列流程圖描述已驗收的設計。見[退場與復用紀錄](../runs/041-retirement/README.md)。
+
 ## 從入口追到收據
 
 ```mermaid
