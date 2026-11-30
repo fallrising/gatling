@@ -32,7 +32,24 @@ WorkingDirectory=$checkout
 ExecStart=
 ExecStart=/usr/bin/python3 -B "$checkout/runs/005-queue-01/dispatch.py" drain
 UNIT
+# Quiesce an old, already running verifier before replacing its ExecStart.
+# Enqueues are durable and will wake the new version when the path resumes.
+systemctl --user is-active --quiet gatling-005.path
+systemctl --user stop gatling-005.path
+trap 'rm -f "$tmp" "$verify_tmp"; systemctl --user start gatling-005.path' EXIT
+for ((n=0; n<150; n++)); do
+    case "$(systemctl --user show -p ActiveState --value gatling-005.service)" in
+        inactive|failed) break ;;
+    esac
+    sleep 5
+done
+case "$(systemctl --user show -p ActiveState --value gatling-005.service)" in
+    inactive|failed) ;;
+    *) echo "verifier still running; keeping previous units" >&2; exit 1 ;;
+esac
 mv "$verify_tmp" "$verify_dir/20-gatling-verifier.conf"
 mv "$tmp" "$dir/20-gatling-routing.conf"
 systemctl --user daemon-reload
+systemctl --user start gatling-005.path
+trap 'rm -f "$tmp" "$verify_tmp"' EXIT
 printf '%s\t%s\t%s\t%s\n' "$host" "$issue" "$sha" "$checkout" > "$HOME/.local/share/gatling/mobile-routing.tsv"
