@@ -16,8 +16,9 @@ jobs:
           export PATH="$JAVA_HOME_21_X64/bin:$PATH"
           export CLASSPATH="$RUNNER_TEMP:/usr/share/java/sqlite-jdbc.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar"
           export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu/jni:${LD_LIBRARY_PATH:-}"
-          javac -d "$RUNNER_TEMP" Lab.java FaultLab.java IdentityLab.java
+          javac -d "$RUNNER_TEMP" Lab.java FaultLab.java IdentityLab.java NodeGate.java
           python3 test_lab.py
           python3 test_windows.py
           python3 test_identity.py
           python3 test_peers.py
+          python3 test_node.py

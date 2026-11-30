@@ -1,0 +1,54 @@
+import javax.net.ssl.*;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
+import java.util.*;
+
+/** Loopback pilot gate. Peer identity comes from TLS, never a client field. */
+public class NodeGate {
+    private record Binding(String certHash,String credential) {}
+    private static Binding binding(String suffix){
+        var pin=System.getenv("LAB_PIN_"+suffix); var key=System.getenv("LAB_KEY_"+suffix);
+        if(pin==null || key==null || !pin.matches("[0-9a-f]{64}") || !key.matches("[0-9a-f]{64}"))
+            throw new IllegalArgumentException("Invalid pilot binding");
+        return new Binding(pin,key);
+    }
+    private static KeyStore store(String path,char[] pass)throws Exception{
+        var ks=KeyStore.getInstance("PKCS12");try(var in=new FileInputStream(path)){ks.load(in,pass);}return ks;
+    }
+    private static void handle(SSLSocket client,int port,Map<String,String> keys){
+        try(client){
+            client.setSoTimeout(5000);client.startHandshake();
+            byte[] cert=client.getSession().getPeerCertificates()[0].getEncoded();
+            String key=keys.get(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(cert)));
+            var in=client.getInputStream();var out=client.getOutputStream();
+            var buf=new ByteArrayOutputStream();int ch=-1;
+            while(buf.size()<513 && (ch=in.read())>=32 && ch<127)buf.write(ch);
+            // Require exactly one terminated ASCII command; never log request bytes.
+            String[] fields=buf.toString(StandardCharsets.US_ASCII).split(" ",-1);
+            if(ch!='\n' || buf.size()>512 || key==null || fields.length<2 || !MessageDigest.isEqual(key.getBytes(StandardCharsets.US_ASCII),fields[0].getBytes(StandardCharsets.US_ASCII)) ||
+               !Set.of("claim","done","renew","release","fail").contains(fields[1])){
+                out.write("DENIED\n".getBytes(StandardCharsets.US_ASCII));return;
+            }
+            try(var backend=new Socket()){
+                backend.connect(new InetSocketAddress("127.0.0.1",port),2000);backend.setSoTimeout(5000);
+                buf.writeTo(backend.getOutputStream());backend.getOutputStream().write('\n');
+                out.write(backend.getInputStream().readNBytes(513));
+            }
+        }catch(Exception ignored){/* Fail closed; bearer values are not diagnostics. */}
+    }
+    public static void main(String[] args)throws Exception{
+        int backend=Integer.parseInt(args[0]);var a=binding("DEV");var b=binding("DEV_PEER");
+        var keys=Map.of(a.certHash,a.credential,b.certHash,b.credential);
+        if(a.credential.equals(b.credential))throw new IllegalArgumentException("Duplicate worker key");
+        char[] pass=System.getenv("LAB_STORE_PASS").toCharArray();
+        var km=KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());km.init(store(args[1],pass),pass);
+        var tm=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());tm.init(store(args[2],pass));
+        var tls=SSLContext.getInstance("TLSv1.3");tls.init(km.getKeyManagers(),tm.getTrustManagers(),null);
+        try(var server=(SSLServerSocket)tls.getServerSocketFactory().createServerSocket(0,32,InetAddress.getByName("127.0.0.1"))){
+            server.setNeedClientAuth(true);System.out.println(server.getLocalPort());System.out.flush();
+            while(true){var c=(SSLSocket)server.accept();Thread.startVirtualThread(()->handle(c,backend,keys));}
+        }
+    }
+}
