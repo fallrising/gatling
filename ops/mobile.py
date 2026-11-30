@@ -153,7 +153,9 @@ def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=Tru
             if development and item["body"].startswith("develop "):
                 import package
                 try:
-                    package.admit(issue, host, item)
+                    reply = package.admit(issue, host, item)
+                    if reply and not (outbox / key).exists():
+                        dispatch.publish(state, outbox / key, reply)
                 except ValueError as exc:
                     dispatch.publish(state, outbox / key, f"BLOCKED · {exc}")
             if item.get("updated_at") != item.get("created_at"):

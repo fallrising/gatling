@@ -68,6 +68,8 @@ def restore_admission(root, decision):
     if decision["status"] == "accepted":
         job = decision["job"]
         key = job["id"]
+        if (root / "receipts" / key).exists():
+            return
         publish_local(root, "approvals", key, {"comment_id": decision["comment_id"], "url": decision["url"]})
         if not (root / "receipts" / key).exists():
             dispatch.enqueue(root, job, validate_job)
@@ -87,6 +89,40 @@ def issue_package(issue, host):
     validate(package)
     check(package["issue"] == issue, "package references another issue")
     return package
+
+
+def repeat_reply(root, job, host):
+    key = job["id"]
+    issue = job["package"]["issue"]
+    url = f"https://github.com/{AUTHORIZED_REPO}/issues/{issue}"
+    pointer = load_terminal(root / "approvals" / key)
+    receipt = root / "receipts" / key
+    if not receipt.exists() and pointer is None and not (root / "jobs" / key).exists():
+        # Admission can stop after persisting the decision but before writing its pointer.
+        pointer = accepted_decision(root, key)
+        if pointer is None:
+            return None
+    status = "處理中"
+    link = url
+    if receipt.exists():
+        status = "已有結案紀錄，請查操作台"
+        saved = load_terminal(receipt)
+        if isinstance(saved, dict) and saved.get("job") == job:
+            record = load_terminal(root / "reconciled" / key) or saved
+            result = record.get("result") if isinstance(record, dict) else None
+            if isinstance(result, str):
+                match = re.fullmatch(
+                    rf"PASS [0-9a-f]{{40}} https://github\.com/{AUTHORIZED_REPO}/pull/[1-9][0-9]* "
+                    rf"({re.escape(url)}#issuecomment-[1-9][0-9]*)", result)
+                if match:
+                    status, link = "PASS", match[1]
+                elif result.startswith("BLOCKED:"):
+                    status = "BLOCKED"
+    original = ""
+    if isinstance(pointer, dict) and type(pointer.get("comment_id")) is int:
+        original = f" 原批准：{url}#issuecomment-{pointer['comment_id']}。"
+    return (f"{host} 已收到相同工作包 `{key}`，此次重送沒有新增執行。"
+            f"收到留言時的狀態：{status}。{original} 請在原工單核對結果：{link}")
 
 
 def admit(issue, host, comment, root=STATE):
@@ -122,7 +158,12 @@ def admit(issue, host, comment, root=STATE):
                     "成功時 worker 將回貼 Draft PR 與驗收收據，失敗時回貼 BLOCKED。"
                     f" 原核准留言：{record['url']}"
                 )
-            record.update(status="accepted", job={"id": key, "package": package})
+            job = {"id": key, "package": package}
+            reply = repeat_reply(root, job, host)
+            if reply is None:
+                record.update(status="accepted", job=job)
+            else:
+                record.update(status="duplicate", reply=reply)
         except ValueError as exc:
             record.update(status="rejected", reason=str(exc))
         decision = publish_local(root, "decisions", str(cid), record)
@@ -131,6 +172,8 @@ def admit(issue, host, comment, root=STATE):
     check(decision["issue"] == issue and decision["host"] == host, "approval source mismatch")
     if decision["status"] == "rejected":
         raise ValueError(decision["reason"])
+    if decision["status"] == "duplicate":
+        return decision["reply"]
     restore_admission(root, decision)
 
 
@@ -370,6 +413,11 @@ def admitted_ticket(root, key):
     original = valid_ticket(load_terminal(root / "jobs" / key), key)
     if original is not None:
         return original
+    decision = accepted_decision(root, key)
+    return decision["job"] if decision else None
+
+
+def accepted_decision(root, key):
     for path in (root / "decisions").glob("*"):
         decision = load_terminal(path)
         if not isinstance(decision, dict) or decision.get("status") != "accepted":
@@ -383,7 +431,7 @@ def admitted_ticket(root, key):
                 and decision.get("issue") == issue and decision.get("package_sha256") == key
                 and decision.get("login") == "fallrising" and decision.get("association") == "OWNER"
                 and decision.get("url") == expected_url):
-            return job
+            return decision
     return None
 
 
@@ -435,7 +483,7 @@ def maintenance(root=STATE):
             try:
                 if group == "decisions":
                     decision = json.loads(path.read_text())
-                    check(str(decision["comment_id"]) == path.name and decision["status"] in {"accepted", "rejected"},
+                    check(str(decision["comment_id"]) == path.name and decision["status"] in {"accepted", "rejected", "duplicate"},
                           "invalid decision")
                     if decision["status"] == "accepted":
                         validate_job(decision["job"])
