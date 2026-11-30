@@ -1,0 +1,35 @@
+{
+  "run_id": "039-review-gate",
+  "case_id": "C002",
+  "plan": "runs/039-review-gate/README.md",
+  "source_sha": "323efd4bf6c0d37cc43953e9ece10f3d7aa09449",
+  "branch": "lab/039-review-gate",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T17:02:14.628049+00:00",
+  "conditions": {
+    "variable": "durable gate before approval card creation"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops -p test_review_gate.py",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_review_gate.py"
+      ]
+    },
+    {
+      "command": "python3 -B -m unittest discover -s simulator",
+      "exit_code": 0,
+      "paths": [
+        "simulator/reply_publish.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/86",
+    "production_adapter": "pending"
+  },
+  "human_decision": null,
+  "next_prompt": "runs/039-review-gate/next.md"
+}
