@@ -1,4 +1,5 @@
 {
+  "M5k":{"stage":"claimed","base":"bfda096831d5379c5fe9361e350d4ebae29beb00","branch":"lab/pilot-approval"},
   "M5j":{"stage":"candidate-tested","deployment":"NOT_DEPLOYED","review":"runs/task-scheduler-lab/REVIEW.md","artifact_sha256":"183254676c9fde966f91ef82c1b543d5a550ddbb96ac0577db0870c0c99c7acd","base":"80f216f1b81e4101b3c2f24a2e71b250e5e56b22","branch":"lab/runtime-input-lock"},
   "M5i":{"stage":"static-precheck-tested","test":"Debian pilot bundle: both targets static_match=true; 7 external SONAMEs, 78 SQLite symbols, glibc floor 2.38","base":"d045cb6b50a9aa4a9f9edb9912a8307b5c52254b","branch":"lab/runtime-abi"},
   "M5h":{"stage":"tested","test":"archive + file SHA256 verified; unpacked isolated PATH mTLS smoke job succeeded","base":"e034f42777a5e90614ab8c509df730ed1eb31da6","branch":"lab/scheduler-runtime"},
