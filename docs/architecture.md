@@ -8,7 +8,11 @@ flowchart TD
   G["Grok 的 PR 事件觀察／協調"] -.->|"依 Grok 設定與授權"| I
   I --> T["三台 VPS 的標籤與固定工單對帳"]
   T -->|"status／verify"| V["本機狀態或固定 verifier"]
-  T -->|"hzv 的 develop 核定＋工作包摘要"| P["開發隊列"]
+  T -->|"preflight hzv"| PF["在原工單列出規格、來源 SHA、驗收案例數及批准指令"]
+  PF --> H2["Owner 核對後新增 develop hzv DIGEST 留言"]
+  H2 --> T
+  T -->|"核對批准身分、主機與工作包摘要"| P["hzv 的本機開發隊列"]
+  T -->|"批准時摘要已變"| B["原工單回覆 BLOCKED 與更正方式"]
   P --> C["全新 Codex 生成兩份 Python 檔"]
   C --> A["隔離測試與固定版本的驗收程式"]
   A --> R["推送分支、核對 head、回收工作區、Draft PR"]
@@ -25,7 +29,8 @@ flowchart TD
 | --- | --- | --- |
 | 從手機查主機、驗證服務 | 新開 owner 工單並加 gatling:HOST 標籤，或進原主機頻道；留言 status HOST 或 verify HOST | 三台 VPS 各自回來源工單。[018](../runs/018-rollout/README.md) |
 | 中控離線後讓另一台 VPS 接手 | 在兩台預先准入同一工作單。hzv 管仲裁，de-1 取得新世代後執行唯讀檢查 | 首代程序退出後完成接手，工單與權威端均有終態。[019](../runs/019-offline/README.md) |
-| 從規格交付 Python 函式 | 在 hzv 工單填工作包，以 develop hzv DIGEST 留言核定 | 新 Codex 實作、測試、開 Draft PR；中控另依 owner 授權合併。[020](../runs/020-development/README.md) |
+| 在手機預檢工作包 | 在有唯一主機標籤的 owner 工單留言 `preflight hzv` | 同單取得固定來源與批准指令。修正後以新留言重查。[027](../runs/027-mobile-preflight/README.md) |
+| 從規格交付 Python 函式 | 在 hzv 工單填工作包，以 develop hzv DIGEST 留言核定 | 新 Codex 實作、測試、開 Draft PR；中控另依 owner 授權合併。[028 無人值守交付與接手](../runs/028-unattended/README.md) |
 | 定位卡點、補登遺失的本機證據 | 在持有狀態的 VPS 執行 ops/console.py，指定 mobile、lease 或 development | 可從真實工作追到收據；缺少的本機 sent 指標可依唯一遠端收據補登。[021](../runs/021-console/README.md) |
 
 ## 設計與值班原則
