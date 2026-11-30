@@ -15,8 +15,10 @@ def reply_fields(lines):
     values = {}
     for line in lines[1:]:
         field = re.fullmatch(r"\s*(?:[-*]\s+)?([^:：]+)[:：]\s*(.+?)\s*", line)
-        if field and field[1] in FIELDS:
-            values.setdefault(field[1], []).append(field[2].strip("`"))
+        if field:
+            name = "實際喚醒來源" if field[1] == "喚醒來源" else field[1]
+            if name in FIELDS:
+                values.setdefault(name, []).append(field[2].strip("`"))
     return values
 
 
