@@ -1,0 +1,43 @@
+{
+  "run_id": "012-development",
+  "case_id": "C002",
+  "plan": "runs/012-development/README.md",
+  "source_sha": "a6903408a8232200fdc09a31c601b4da55904c96",
+  "branch": "lab/012-development",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T06:04:29.090540+00:00",
+  "conditions": {
+    "host": "hzv",
+    "issue": 29,
+    "context": "coordinator inherited earlier experiments; builder receives fixed case and interface only"
+  },
+  "evidence": [
+    {
+      "command": "isolated generated unittest and frozen acceptance.py",
+      "exit_code": 0,
+      "summary": "hzv and independent clean checkout on de-1: one test with seven subtests; 83 independent oracle checks passed",
+      "paths": [
+        "runs/012-development/test_solution.py",
+        "runs/012-development/acceptance.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "issue": 29,
+    "draft_pr": 30,
+    "approval": "https://github.com/fallrising/gatling/issues/29#issuecomment-7270244870",
+    "receipt": "https://github.com/fallrising/gatling/issues/29#issuecomment-7270251471",
+    "approval_time": "2026-11-30T06:02:28Z",
+    "draft_created": "2026-11-30T06:02:49Z",
+    "receipt_time": "2026-11-30T06:02:53Z",
+    "launcher_sha": "ec5be9e17a98aeafaf76b3a2a029e92fbfaa8186",
+    "implementation_sha": "013ad001766824e11ec29a9082ae3608d97d7d57",
+    "workspace": "removed",
+    "owner_interventions_after_approval": 0,
+    "coordinator_recovery_actions_before_receipt": 0,
+    "independent_review": "ACCEPT with inaccurate generated test docstring; corrected during review"
+  },
+  "human_decision": null,
+  "next_prompt": "runs/012-development/next.md"
+}

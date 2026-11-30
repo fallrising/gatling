@@ -1,0 +1,1 @@
+接手 fallrising/gatling 工單 #29 與 PR #30，固定規格來源 a6903408a8232200fdc09a31c601b4da55904c96，實作 013ad001766824e11ec29a9082ae3608d97d7d57。先回讀 run.json 的證據，從全新 checkout 重跑七個子案例和 83 個 oracle 檢查；由 PR 與遠端 head 核對交付。下一輪若做故障接手，只改變 PR 已開而收據尚未回填的中斷條件。
