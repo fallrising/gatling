@@ -5,14 +5,56 @@
   "source_sha": "e43bd0754bc1f065db662289acb2851b84038afa",
   "branch": "lab/016-lease",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T07:13:58.680578+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T07:17:17.149901+00:00",
   "conditions": {
     "host": "hzv",
     "authority": "single SQLite database"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "python3 -B runs/016-lease/replay.py NEW_DATABASE",
+      "exit_code": 0,
+      "paths": [
+        "runs/016-lease/replay.py"
+      ]
+    },
+    {
+      "command": "python3 -B runs/016-lease/lease.py DATABASE handoff",
+      "exit_code": 0,
+      "paths": [
+        "runs/016-lease/lease.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/37",
+    "implementation_sha": "b7e8fb4aacadd401708c1d9f950d076bd56d1d95",
+    "claims": [
+      {
+        "owner": "A",
+        "token": 1,
+        "at": 1796022958,
+        "expires": 1796022960
+      },
+      {
+        "owner": "B",
+        "token": 2,
+        "at": 1796022960,
+        "expires": 1796022990
+      }
+    ],
+    "stale_actions_rejected": [
+      "renew",
+      "release",
+      "effect",
+      "reconcile"
+    ],
+    "effects": 1,
+    "receipts": 1,
+    "receipt_token": 2,
+    "reconciliations": 2
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/016-lease/next.md"
 }

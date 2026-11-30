@@ -61,6 +61,7 @@ def apply(path, job, owner, action, token=None, ttl=30, value=None):
 
 def inspect(path, job):
     with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")  # One snapshot across all four console reads.
         db.row_factory = sqlite3.Row
         return {table: [dict(row) for row in db.execute(f"SELECT * FROM {table} WHERE job=? ORDER BY rowid", (job,))]
                 for table in ("lease", "effect", "receipt", "event")}
