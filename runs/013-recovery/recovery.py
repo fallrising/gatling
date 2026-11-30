@@ -14,8 +14,8 @@ def gh(*args):
 
 
 def pages(endpoint):
-    data = gh("api", "--paginate", "--slurp", f"repos/{REPO}/{endpoint}")
-    return [row for page in json.loads(data) for row in page]
+    data = gh("api", "--paginate", f"repos/{REPO}/{endpoint}", "--jq", ".[] | @json")
+    return [json.loads(line) for line in data.splitlines()]
 
 
 def require(ok, reason):
