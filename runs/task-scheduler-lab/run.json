@@ -1,1 +1,42 @@
-{"source":"c081ea152582a3f2c5a7000b060d5724f1429b6d","executor":"pi","milestone_base":"77e3ccf6c32f70e5253b455e71be59c852820239","stage":"M3-tested","test":"test_lab.py PASS; test_windows.py PASS before-outbox, after-commit, before-sink","scope":"single-host synthetic lease and outbox experiment"}
+{
+  "M3": {"base":"77e3ccf6c32f70e5253b455e71be59c852820239","branch":"lab/scheduler-crash","pr":75,"test":"test_windows.py PASS before-outbox, after-commit, before-sink"},
+  "source": "c081ea152582a3f2c5a7000b060d5724f1429b6d",
+  "executor": "pi",
+  "stage": "single-host-slice-tested",
+  "test": "python3 test_lab.py: PASS",
+  "scope": "single-host synthetic lease and outbox experiment",
+  "run_id": "task-scheduler-lab",
+  "case_id": "task-scheduler-lab",
+  "plan": "plans/task-scheduler-lab/README.md",
+  "source_sha": "c081ea152582a3f2c5a7000b060d5724f1429b6d",
+  "branch": "lab/task-scheduler-design",
+  "owner": "pi",
+  "status": "accepted",
+  "updated_at": "2026-11-30T16:02:36.214038+00:00",
+  "conditions": {
+    "scope": "single-host synthetic lease and outbox experiment"
+  },
+  "evidence": [
+    {
+      "command": "python3 test_lab.py",
+      "exit_code": 0,
+      "paths": [
+        "runs/task-scheduler-lab/test_lab.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "stage": "single-host-slice-tested",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/72",
+          "head": "149614da95bcc16d42e7010d235e5d56bab4b67c",
+          "merge_commit": "77e3ccf6c32f70e5253b455e71be59c852820239"
+        }
+      ]
+    }
+  },
+  "human_decision": null,
+  "next_prompt": "runs/task-scheduler-lab/README.md"
+}

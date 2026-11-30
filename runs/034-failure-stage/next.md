@@ -1,0 +1,1 @@
+請從 fallrising/gatling 最新 main 開下一輪 Grok bot 整合。從 docs/grok-bot.md 和 runs/023-grok、028-unattended、034-failure-stage 找回背景。先用已授權的 PR 互動，驗證 Grok 能沿來源 issue 找到批准、現有 PASS 或 BLOCKED 收據，並向 owner 說清任務、狀態與所需動作。記下收到的事件及公開回執。需要本人在 Grok 聊天中批准派工時，再說明具體動作與驗收。PR 本文列產品決策、程式變更與驗證結果，最新 head 的 CI 通過後才合併。
