@@ -1,4 +1,5 @@
 {
+  "M5n":{"stage":"claimed","base":"7560f978706462e6385a4f76d1ee61e5eee7d56c","branch":"lab/pilot-b-endpoints"},
   "M5m":{"stage":"phase-a-both-hosts-passed","deployment":"TEMPORARY_EXECUTION_CLEANED","approval":"A only, owner conversation","test":"both host_smoke exit 0; no trial executable or upload directory remained","phase_b":"not_authorized","base":"341068d84ba75d5ed5aaf8358da6c585183f6a40","branch":"lab/phase-a-host-acceptance"},
   "M5l":{"stage":"phase-a-blocked-before-transfer","approval":"A only, owner conversation","deployment":"NOT_DEPLOYED","reason":"dedicated account designation unverified","remote_worker":"not_attempted","base":"ce219a765cdb4ae3b29c4af3c9a93cfcaeecd9cf","branch":"lab/pilot-phase-a-evidence"},
   "M5k":{"stage":"phase-a-awaiting-owner","deployment":"NOT_DEPLOYED","test":"exact M5j archive passed local host_smoke","decision":"runs/task-scheduler-lab/APPROVAL.md","base":"bfda096831d5379c5fe9361e350d4ebae29beb00","branch":"lab/pilot-approval"},
