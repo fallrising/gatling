@@ -1,0 +1,18 @@
+{
+  "run_id": "013-recovery",
+  "case_id": "C002",
+  "plan": "runs/013-recovery/README.md",
+  "source_sha": "a002c49d127aec9a0d3fca42539dac41ddab1154",
+  "branch": "lab/013-recovery",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T06:28:33.353040+00:00",
+  "conditions": {
+    "host": "hzv",
+    "concurrency": 1
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
