@@ -149,6 +149,8 @@ def development_job(digest, root=None):
                 source_sha=package["source_sha"], pending=(root / "pending" / digest).exists(),
                 started=load(root / "started" / digest), finished=receipt.get("finished") if receipt else None,
                 result=receipt.get("result") if receipt else None, reconciled=reconciliation,
+                failure_stage=development.failure_stage(root, digest) if receipt and
+                str(receipt.get("result")).startswith("BLOCKED") else None,
                 readback_pending=bool(receipt and str(receipt.get("result")).startswith("BLOCKED")
                                       and workspace and workspace.get("status") == "removed" and not reconciliation),
                 quarantine=load(root / "quarantine" / ("receipts-" + digest)),

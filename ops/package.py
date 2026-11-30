@@ -1,5 +1,6 @@
 """Trusted admission and delivery for version 1 pure-Python work packages."""
 import argparse
+from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
@@ -251,6 +252,27 @@ def mobile_preflight(issue, host):
             "worker 完成後會在這裡回貼 Draft PR 與驗收收據，遇阻則回貼 BLOCKED。")
 
 
+BUILD_STAGES = ("generate", "unittest", "oracle", "push")
+
+
+@contextmanager
+def build_stage(key, stage):
+    folder = STATE / "build-stage"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    path = folder / key
+    workspace.save(path, {"package": key, "stage": stage})
+    yield
+    # Clear only after success. A killed builder leaves its last active operation.
+    workspace.save(path, {"package": key, "stage": None})
+
+
+def failure_stage(root, key):
+    record = load_terminal(root / "build-stage" / key)
+    if isinstance(record, dict) and record.get("package") == key and record.get("stage") in BUILD_STAGES:
+        return record["stage"]
+    return None
+
+
 def build(job_path):
     job = json.loads(Path(job_path).read_text())
     validate_job(job)
@@ -268,9 +290,12 @@ def build(job_path):
         prompt = (spec + f"\nImplement solution.py exporting {p['entrypoint']} exactly as specified. "
                   "Return solution.py and test_solution.py. Write unittest tests that import from solution. "
                   "Only Python standard library. No tools or delegation.")
-        deliver.generate(prompt=prompt, destination=case)
-        print(deliver.sandbox(case, "-c", deliver.UNITTEST), flush=True)
-        evidence = oracle.verify(case, job, cases)
+        with build_stage(job["id"], "generate"):
+            deliver.generate(prompt=prompt, destination=case)
+        with build_stage(job["id"], "unittest"):
+            print(deliver.sandbox(case, "-c", deliver.UNITTEST), flush=True)
+        with build_stage(job["id"], "oracle"):
+            evidence = oracle.verify(case, job, cases)
         evidence.update(source=source, oracle_blob=oid,
                         solution_sha256=hashlib.sha256((case / "solution.py").read_bytes()).hexdigest())
         folder = STATE / "acceptance"
@@ -286,7 +311,8 @@ def build(job_path):
     check(workspace.git(cwd, "diff", "--cached", "--name-only").splitlines() == paths, "staged paths mismatch")
     workspace.git(cwd, "-c", "user.name=Codex", "-c", "user.email=codex@localhost", "commit",
                   "-m", f"Deliver issue #{p['issue']} at package {job['id'][:16]}")
-    workspace.git(cwd, "push", "origin", f"HEAD:refs/heads/{branch}")
+    with build_stage(job["id"], "push"):
+        workspace.git(cwd, "push", "origin", f"HEAD:refs/heads/{branch}")
 
 
 def approval_url(job, root=None):
@@ -491,6 +517,9 @@ def report_blocked(root, path):
         url = "no verified approval link"
     if not re.fullmatch(r"BLOCKED: (?:[A-Za-z]{1,64}|previous execution outcome unknown)", reason):
         reason = "BLOCKED: inspect local receipt"
+    stage = failure_stage(root, key)
+    if stage:
+        reason = f"BLOCKED · failure_stage={stage}"
     body = publish_local(root, "blocked-outbox", key,
                          f"{marker}\n{reason} · workspace {state}\nApproval {url}")
     comment = publish_comment(job["package"], marker, body)
