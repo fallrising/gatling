@@ -9,7 +9,11 @@ mkdir "$tmp/debs" "$tmp/root" "$tmp/notices"
 while read -r hash file; do cp -- "$cache/$file" "$tmp/debs/"; done < debian13.inputs.sha256
 (cd "$tmp/debs"; sha256sum -c "$src/debian13.inputs.sha256")
 for deb in "$tmp"/debs/*.deb; do
-  dpkg-deb -x "$deb" "$tmp/root"; pkg=$(dpkg-deb -f "$deb" Package)
+  dpkg-deb -x "$deb" "$tmp/root"
+done
+# Debian documentation can link into a sibling package (JDK -> JRE).
+for deb in "$tmp"/debs/*.deb; do
+  pkg=$(dpkg-deb -f "$deb" Package)
   cp -L "$tmp/root/usr/share/doc/$pkg/copyright" "$tmp/notices/$pkg.copyright"
 done
 export JAVA_HOME="$tmp/root/usr/lib/jvm/java-21-openjdk-amd64"
