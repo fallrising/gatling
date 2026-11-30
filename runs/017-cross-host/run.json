@@ -1,0 +1,17 @@
+{
+  "run_id": "017-cross-host",
+  "case_id": "C002",
+  "plan": "runs/017-cross-host/README.md",
+  "source_sha": "6d4a86de1e4cc45a006054f5904ed3cfcd5d6fec",
+  "branch": "lab/017-cross-host",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T07:46:04.518696+00:00",
+  "conditions": {
+    "authority": "hzv"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
