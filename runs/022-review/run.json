@@ -5,13 +5,84 @@
   "source_sha": "3a220d6f58dbea69a3b35d3e8fefc6475177448c",
   "branch": "lab/022-review",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T08:47:25.822576+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T09:05:46.900501+00:00",
   "conditions": {
-    "reviewer": "Claude Code claude-opus-5-5"
+    "reviewer": "Claude Code claude-opus-5-5",
+    "hosts": [
+      "hzv",
+      "de-1",
+      "hzd"
+    ],
+    "review_scope": "static overall review, then targeted second pass with previously missing launchers/installers and changes",
+    "review_calls": 2,
+    "review_model": "claude-opus-5-5",
+    "worker_accounts": "shared GitHub owner",
+    "approval": "one generation per package digest"
   },
-  "evidence": [],
-  "outcome": {},
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover (ops, simulator, tools, runs 005/013/015/019) on hzv",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_oracle.py",
+        "ops/test_package.py",
+        "ops/test_terminal.py",
+        "ops/test_workspace.py",
+        "runs/019-offline/test_offline.py"
+      ]
+    },
+    {
+      "command": "package.py reconcile (legacy #46 and #51); readback of #52 and #53",
+      "exit_code": 0,
+      "paths": [
+        "ops/package.py",
+        "ops/console.py",
+        "ops/mobile.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/50",
+    "live_test_runtime": "09fffefc7f47c1f1640782edf716fdf19dc7af9c",
+    "three_host_source": "https://github.com/fallrising/gatling/issues/53",
+    "verify_receipts": {
+      "hzv": 7273603554,
+      "de-1": 7273613683,
+      "hzd": 7273611922
+    },
+    "success": {
+      "issue": 51,
+      "approval": 7273561918,
+      "receipt": 7273593373,
+      "product_pr": 54,
+      "product_head": "c837acdb01eb0ff8c1e84e78daedf353da46aa4b",
+      "oracle_cases": 83,
+      "generated_tests": 2
+    },
+    "failure": {
+      "issue": 52,
+      "approval": 7273562326,
+      "receipt": 7273604033,
+      "outcome": "BLOCKED",
+      "workspace": "held",
+      "duplicate_receipts": 0
+    },
+    "grok": {
+      "challenge": "https://github.com/fallrising/gatling/pull/48#issuecomment-7273198576",
+      "target_issue": 49,
+      "formal_window_seconds": 331,
+      "status": "unverified",
+      "recheck_utc": "2026-11-30T09:02Z",
+      "target_comments": 0
+    },
+    "final_runtime_sha": "4962782f1e137659a241c2ef4e2893e2d855bd43",
+    "linux_tests": 57,
+    "reconciled_receipts_final_runtime": [
+      7273097080,
+      7273593373
+    ]
+  },
+  "human_decision": "Before expanding autonomy: approval identity for privileged actions, generation retry budget, oracle adequacy and whether development needs cross-host takeover.",
+  "next_prompt": "runs/022-review/next.md"
 }
