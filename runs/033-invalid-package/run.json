@@ -5,14 +5,36 @@
   "source_sha": "b8c769c69c435a13a4671c40b73b15f3d0553dc5",
   "branch": "lab/033-invalid-package",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T15:49:44.041895+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T15:51:50.755557+00:00",
   "conditions": {
     "host": "hzv",
     "variable": "issue body JSON decoder failure"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -v -s ops -p test_invalid_package.py",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_invalid_package.py"
+      ]
+    },
+    {
+      "command": "python3 -B -m unittest discover -s ops (39), then -s runs/005-queue-01 (6), hzv",
+      "exit_code": 0,
+      "paths": [
+        "runs/033-invalid-package/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/73",
+    "runtime_sha": "cfb0b61c44f0f7cb3424cb6831793a87a0366947",
+    "fixture_rejection_comments": 1,
+    "fixture_valid_jobs": 1,
+    "maintenance_calls": 2,
+    "tests_passed": 45
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/033-invalid-package/next.md"
 }
