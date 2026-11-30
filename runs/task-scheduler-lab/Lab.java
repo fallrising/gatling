@@ -52,7 +52,10 @@ public class Lab {
             }
         }
     }
-    static String request(String line) throws SQLException {
+    interface Handler { String handle(String line) throws SQLException; }
+    static Handler handler = Lab::request;
+    static String request(String line) throws SQLException { return request(line,"*"); }
+    static String request(String line,String scope) throws SQLException {
         String[] a=line.split(" ");
         if(a[0].equals("history"))return history(a[1],a.length==3?Long.parseLong(a[2]):0);
         if(a[0].equals("publish") || a[0].equals("dropReply"))return publish(a[0].equals("dropReply"));
@@ -64,11 +67,11 @@ public class Lab {
             switch(a[0]){
             case "add" -> update(c,"insert or ignore into jobs(id,state) values(?,'ready')",a[1]);
             case "claim" -> {
-                update(c,"insert into history(id,gen,owner,event) select id,gen,owner,'lease-expired' from jobs where state='running' and due<=?",now);
-                update(c,"update jobs set "+retry+" where state='running' and due<=?",now,now);
+                update(c,"insert into history(id,gen,owner,event) select id,gen,owner,'lease-expired' from jobs where state='running' and due<=? and id glob ?",now,scope);
+                update(c,"update jobs set "+retry+" where state='running' and due<=? and id glob ?",now,now,scope);
                 String token=UUID.randomUUID().toString();
-                try(var p=c.prepareStatement("update jobs set state='running',owner=?,token=?,gen=gen+1,due=? where id=(select id from jobs where state in ('wait','ready') and due<=? order by due,id limit 1) returning id,gen")){
-                    p.setString(1,a[1]);p.setString(2,token);p.setLong(3,now+ttl);p.setLong(4,now);
+                try(var p=c.prepareStatement("update jobs set state='running',owner=?,token=?,gen=gen+1,due=? where id=(select id from jobs where state in ('wait','ready') and due<=? and id glob ? order by due,id limit 1) returning id,gen")){
+                    p.setString(1,a[1]);p.setString(2,token);p.setLong(3,now+ttl);p.setLong(4,now);p.setString(5,scope);
                     try(var rows=p.executeQuery()){r=rows.next()?rows.getString(1)+" "+rows.getInt(2)+" "+a[1]+" "+token:"EMPTY";}
                 }
             }
@@ -105,7 +108,7 @@ public class Lab {
         }
         try(var server=new ServerSocket(0,50,InetAddress.getByName("127.0.0.1"))){
             System.out.println(server.getLocalPort());System.out.flush();
-            while(true){var sock=server.accept();Thread.startVirtualThread(()->{try(sock;var in=new BufferedReader(new InputStreamReader(sock.getInputStream()));var out=new PrintWriter(sock.getOutputStream(),true)){try{out.println(request(in.readLine()));}catch(SQLException e){if(e.getErrorCode()!=5)throw e;out.println("BUSY");}}catch(Exception e){e.printStackTrace();}});}
+            while(true){var sock=server.accept();Thread.startVirtualThread(()->{try(sock;var in=new BufferedReader(new InputStreamReader(sock.getInputStream()));var out=new PrintWriter(sock.getOutputStream(),true)){try{out.println(handler.handle(in.readLine()));}catch(SQLException e){if(e.getErrorCode()!=5)throw e;out.println("BUSY");}}catch(Exception e){e.printStackTrace();}});}
         }
     }
 }
