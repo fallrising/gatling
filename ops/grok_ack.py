@@ -11,6 +11,15 @@ HEADERS = {"Grok Bot 收件確認", "Grok Bot 協調回覆"}
 FIELDS = ("識別碼", "觸發留言", "事件類型", "實際喚醒來源", "觀測時間")
 
 
+def reply_fields(lines):
+    values = {}
+    for line in lines[1:]:
+        field = re.fullmatch(r"\s*(?:[-*]\s+)?([^:：]+)[:：]\s*(.+?)\s*", line)
+        if field and field[1] in FIELDS:
+            values.setdefault(field[1], []).append(field[2].strip("`"))
+    return values
+
+
 def inspect(comments, pr, trigger, probe):
     base = f"https://github.com/{REPO}/pull/{pr}#issuecomment-"
     trigger_url = base + str(trigger)
@@ -26,11 +35,7 @@ def inspect(comments, pr, trigger, probe):
         if (not lines or lines[0] not in HEADERS or comment["user"]["login"] != OWNER
                 or comment["id"] <= trigger or comment["html_url"] != base + str(comment["id"])):
             continue
-        values = {}
-        for line in lines[1:]:
-            field = re.fullmatch(r"\s*(?:[-*]\s+)?([^:：]+)[:：]\s*(.+?)\s*", line)
-            if field and field[1] in FIELDS:
-                values.setdefault(field[1], []).append(field[2].strip("`"))
+        values = reply_fields(lines)
         if values.get("識別碼") != [probe] or values.get("觸發留言") != [trigger_url]:
             continue
         if not all(len(values.get(key, [])) == 1 and values[key][0].strip() for key in FIELDS):
