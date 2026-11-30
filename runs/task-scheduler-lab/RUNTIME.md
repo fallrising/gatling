@@ -6,4 +6,6 @@
 
 這不是靜態連結或跨發行版承諾。目標仍須相容的 glibc、libsqlite3 等動態函式庫；兩個 VPS 尚未驗證。SmokeWorker 故意只連 localhost。測試包未上傳或交付主機，不包含服務安裝、憑證或 ACL 變更。清理時刪除專用輸出、封存檔及 checksum，不涉及系統 JDK。
 
-下一輪：唯讀比對兩台候選主機 CPU／OS、glibc、libsqlite3 與建置基準；準備固定來源的發行依賴、授權清單與目標相容性驗收，取得有效 ACL 和部署核准後才送包。
+M5i：建置時以 readelf 從包內 ELF 產生 ABI.json（受 SHA256SUMS 保護），探測端以本機 ldconfig 快取和 SQLite 動態符號查核，不執行外來 ELF。唯讀 SSH 實查兩台都是 Debian 13 x86_64、glibc 2.41；系統 SQLite 套件同為 3.46.1-7 系列但修訂版不同。M5h 的 Debian 本機包需求為 glibc >= 2.38、7 個外部 SONAME、78 個 sqlite3 符號，兩台均符合。此結果僅適用該受測包，不能替代實際 JVM 啟動、完整符號版本、核心／CPU 特性或 mTLS 領單驗收；CI 重建自己的包，獨立產生需求。
+
+建置決策：這兩台試點以 Debian 13 x86_64 為基準，不把 Ubuntu CI 產物直接當作同一受測包。下一輪先固定輸入套件版本、校驗與授權文件；在不依賴系統 Java 的乾淨環境重新驗收。有效 ACL 和部署批准仍是獨立門檻，未向 VPS 傳送或啟動 JVM。

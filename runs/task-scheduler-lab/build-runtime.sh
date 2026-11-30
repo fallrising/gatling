@@ -12,6 +12,7 @@ cp -L "$jar_dir/sqlite-jdbc.jar" "$jni" "$out/lib/"
 for j in slf4j-api slf4j-nop; do if [[ -f "$jar_dir/$j.jar" ]]; then cp -L "$jar_dir/$j.jar" "$out/lib/"; fi; done
 printf '%s\n' '#!/bin/sh' 'set -eu' 'dir=${0%/*}' 'exec "$dir/runtime/bin/java" -Djava.library.path="$dir/lib" -cp "$dir/classes:$dir/lib/*" "$@"' > "$out/launch"
 chmod 755 "$out/launch"
+python3 runtime_abi.py build "$out" > "$out/ABI.json"
 (cd "$out"; { uname -sm; git -C "$OLDPWD" rev-parse HEAD; ./runtime/bin/java -version 2>&1; ldd lib/libsqlitejdbc.so; } > BUILD.txt
  find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
  sha256sum -c SHA256SUMS --quiet)
