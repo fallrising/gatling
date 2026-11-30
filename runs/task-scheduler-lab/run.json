@@ -1,4 +1,5 @@
 {
+  "M5o":{"stage":"claimed","base":"3152bf323a1c20ad5ea4548397d6b251199a576d","branch":"lab/pilot-mtls-handoff"},
   "M5n":{"stage":"endpoint-candidate-tested","deployment":"NOT_DEPLOYED","test":"default + explicit IP SAN success; DNS-only SAN rejected before claim","artifact_sha256":"345062ec3974ede80a25284e1f1bbc070db27c5a11465e7249b8bc1968acc0c3","base":"7560f978706462e6385a4f76d1ee61e5eee7d56c","branch":"lab/pilot-b-endpoints"},
   "M5m":{"stage":"phase-a-both-hosts-passed","deployment":"TEMPORARY_EXECUTION_CLEANED","approval":"A only, owner conversation","test":"both host_smoke exit 0; no trial executable or upload directory remained","phase_b":"not_authorized","base":"341068d84ba75d5ed5aaf8358da6c585183f6a40","branch":"lab/phase-a-host-acceptance"},
   "M5l":{"stage":"phase-a-blocked-before-transfer","approval":"A only, owner conversation","deployment":"NOT_DEPLOYED","reason":"dedicated account designation unverified","remote_worker":"not_attempted","base":"ce219a765cdb4ae3b29c4af3c9a93cfcaeecd9cf","branch":"lab/pilot-phase-a-evidence"},
