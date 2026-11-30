@@ -26,8 +26,10 @@ def run(root):
             gate = manager.Barrier(2)
             contenders = [pool.submit(claim,port,x,gate) for x in ('A','B')]
             replies = [f.result() for f in contenders]
-        assert replies.count('EMPTY') == 1, replies
-        old = next(x for x in replies if x!='EMPTY')
+        # A losing claim may observe the winner or hit the documented busy timeout.
+        winners=[r for r in replies if r.startswith('one 1 ')]
+        assert len(winners)==1 and sum(r in ('EMPTY','BUSY') for r in replies)==1
+        old=winners[0]
         time.sleep(.55)
         assert call(port,'claim next')=='EMPTY'  # expiry starts backoff
         time.sleep(1.05)

@@ -46,6 +46,7 @@ Owner 在本輪會話指定沿用兩台既有非 root SSH 帳號並指示執行�
 - 產品決策：只驗換代不足以證明交付唯一；同時驗舊持有人不能產生待發布意圖、權威端接受哪一代完成，以及效果端究竟收了幾份。不將只含 task ID 的收據單獨當作 worker 身分證明。
 - 使用 M5n 原封存（SHA-256 `345062ec3974ede80a25284e1f1bbc070db27c5a11465e7249b8bc1968acc0c3`），重新核對摘要、解壓與逐檔清單；不修改 Java 程式或候選包。`PILOT_BUNDLE=/path/to/unpacked python3 test_node.py --explicit --handoff` 在暫存資料庫與私有測試 CA 上執行。兩個合成 client 使用不同 cert、bearer，均經 IP SAN 驗證連入 127.0.0.1:18443；只有控制端能入列／發布。
 - A/gen1 有效時 B 領不到；A 停止續租，B 在有界窗口取得 gen2。B 持有期間 A 的 renew/release/fail/done 全部 STALE，這時 publish 無工作。B 完成後發布一次，重播 EMPTY。讀回歷史、權威端終態及替身 sink：gen2 持有人一致、唯一 PASS、outbox 空。這不是實際網路斷線、模型執行或兩 VPS 間的可用性證明。
+- 首次 CI 在較早的雙行程競領回歸遇到既有合法 BUSY（SQLite 短鎖逾時），測試只允許 EMPTY 而失敗；未合併。修正斷言為恰一個 gen1 領取者，另一個必須是 EMPTY 或 BUSY，不在錯誤訊息回顯租約。
 - 部署紀錄：本次僅本機與 CI，未連 VPS、未送包／發證、未變更 ACL 或服務。B 未核准。下一步：整理 B 執行窗口的私有證書配發、實際 ACL 證據、不同節點上的操作分工與逾時回收，列明 blocker 後另提批准。
 
 ## 後續紀錄規則
