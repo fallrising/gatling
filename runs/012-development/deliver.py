@@ -1,7 +1,6 @@
 """Pinned, one-shot delivery for issue 29. Run from the trusted checkout."""
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -62,7 +61,9 @@ def build(source):
     if workspace.git(Path.cwd(), "rev-parse", "HEAD") != source:
         raise ValueError("builder HEAD mismatch")
     generate()
-    for args in [("-m", "unittest", "discover", "-p", "test_solution.py", "-v"), ("acceptance.py",)]:
+    for args in [("-c", "import unittest,sys; suite=unittest.defaultTestLoader.discover('.', 'test_solution.py'); "
+                       "assert suite.countTestCases() > 0; r=unittest.TextTestRunner(verbosity=2).run(suite); "
+                       "sys.exit(0 if r.wasSuccessful() and not r.skipped else 1)"), ("acceptance.py",)]:
         print(sandbox((Path.cwd() / RUN), *args), flush=True)
     output("git", "add", "--", *(str(RUN / name) for name in FILES))
     staged = output("git", "diff", "--cached", "--name-only").splitlines()
