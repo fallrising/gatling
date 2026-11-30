@@ -92,5 +92,33 @@
     "issue": 17,
     "change": "啟用 gatling:hzv 工作單探索與來源綁定。固定頻道繼續服務。",
     "evidence": "https://github.com/fallrising/gatling/issues/39#issuecomment-7272200343"
+  },
+  {
+    "event": "changed",
+    "host": "de-1",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 20,
+    "change": "已啟用標籤探索、來源綁定與固定頻道相容。",
+    "evidence": "https://github.com/fallrising/gatling/issues/41#issuecomment-7272457757"
+  },
+  {
+    "event": "changed",
+    "host": "hzd",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 22,
+    "change": "已啟用標籤探索、來源綁定與固定頻道相容。",
+    "evidence": "https://github.com/fallrising/gatling/issues/42#issuecomment-7272480659"
   }
 ]

@@ -1,11 +1,11 @@
 # Gatling 的派工、執行與主機角色
 
-## 017 後實際運行方式
+## 018 後實際運行方式
 
 ```mermaid
 flowchart TD
   H["Owner／具相同 GitHub 身分的 bot"] --> C["固定運維頻道：hzv #17、de-1 #20、hzd #22"]
-  H --> D["Owner 新開工單，標記 gatling:hzv"]
+  H --> D["Owner 新開工單，標記 gatling:HOST"]
   C --> M["各 VPS 的 mobile timer，約每分鐘讀取"]
   D --> M
   M --> G["比對作者、完整指令與主機"]
@@ -23,7 +23,7 @@ flowchart TD
 | --- | --- | --- |
 | 允許的 repo 與作者 | mobile.py 固定 fallrising/gatling 和 fallrising | 目前是權限邊界。新增 repo 需要授權、測試及部署 |
 | 固定主機頻道 | init-vps 安裝時傳入 host、issue，由 systemd 保存 | 三台皆可繼續使用；固定頻道亦接收既有無來源收據 |
-| 一次性工作工單 | hzv 列出同 repo、owner 建立、open、未鎖的 issue，以精確標籤 gatling:hzv 選取；排除 PR | 直接開新工單加標籤，在留言寫完整指令即可。de-1、hzd 目前仍走固定頻道 |
+| 一次性工作工單 | 各主機列出同 repo、owner 建立、open、未鎖的 issue，以精確標籤 gatling:HOST 選取；排除 PR | 直接開新工單加標籤，在留言寫完整指令即可；hzv、de-1、hzd 均已驗收 |
 | 去重與回覆目的地 | GitHub 留言 ID 是工作識別；hzv 入列前持久保存來源工單 | 關閉或移除標籤後停止接新指令；已接收工作仍向原工單對帳。重新加標籤會檢查仍存在的未處理留言 |
 | 已開放的工種 | status 查服務；verify 執行 005 固定 verifier 與 SHA | 更換工作工單無須部署；新增工種仍需定義驗收與授權 |
 | 015 的 #35、run 路徑及 SHA | 歷史交接實驗的固定輸入 | 獨立的 SSH 派工入口。泛用開發任務仍需要獨立工作包 |
