@@ -1,0 +1,21 @@
+# 產品決策與部署帳本
+
+設計基準：[計畫](../../plans/task-scheduler-lab/README.md)。進度：[TASKS.md](TASKS.md)。試點邊界與停止條件：[PILOT.md](PILOT.md)。本頁是給下次 review 的證據索引；**合併 PR、產生候選包、批准部署、完成部署是四個不同事件**。
+
+|決策與適用範圍|為什麼這樣選；保留的限制|證據|
+|---|---|---|
+|單機以 SQLite 短交易、租約世代仲裁|防止舊持有人覆寫；不承諾外部推理只執行一次|#72、#75，test_lab.py、test_windows.py|
+|持有人身分與工種分離，入口綁定 peer 與 bearer|同工種仍不能交換租約；未證明真實 tailnet ACL|#78、#79、#81、#84|
+|Debian 13 x86_64 為雙機試點基準|現場 PATH 無 java；Ubuntu CI 產物不是部署候選包|#89、#90、#92，RUNTIME.md|
+|M5j 以四份已核對的 Debian .deb 建置，按成品 digest 指認候選包|避免 builder 隨手取現有 JAR/JDK；保留 notices。沒有採用「把最新版裝到 VPS」或「把 CI 綠燈視為簽章」。固定輸入不保證重建位元完全相同，也不取代授權審查。|debian13.inputs.sha256、build-locked.sh、下方事件|
+
+## 2026-11-30 UTC · M5j 候選包，未部署
+- 來源 commit：`fb471cfcf4e7b937095abfb5466c5f5e51653672`。四個版本與 SHA-256 來自本機 Debian 13 APT 套件索引，逐項與快取 .deb 對照。lock 檔 SHA-256：`3a2eb81e4fb3dc0430ebf9001580f67e8555dcba5c65a4827a8a47b6725be248`。
+- 重跑：在實驗目錄 `bash build-locked.sh /private/deb-cache /private/new/pilot`。無網路下載、無系統安裝。先校驗全部四個輸入，再解壓至新暫存目錄，打包四份 copyright、輸入清單、ABI、BUILD 與逐檔摘要。
+- 嘗試與修正：首次複製 JDK notice 時因 JRE 尚未解壓而失敗，未取得候選包。改成全解壓後收集 notices。用四個損壞輸入重測，檢查失敗且未建立輸出。
+- 通過證據：封存與解壓逐檔校驗、四份 notices、解壓目錄的 mTLS 合成 worker 完成與結案；CI 另測拒絕錯誤輸入與 runner 平台的普通包，不宣稱 CI 重建同一份 Debian 成品。
+- 候選封存 SHA-256：`183254676c9fde966f91ef82c1b543d5a550ddbb96ac0577db0870c0c99c7acd`。本機保留於 `$XDG_STATE_HOME/gatling/scheduler-pilot/artifacts/<來源commit>/pilot.tar.gz`（預設 `~/.local/state`）。沒有公開上傳二進位或密鑰。
+- **部署紀錄：NOT_DEPLOYED。** 環境僅本機；無部署批准、無遠端包傳輸、無服務啟停、無 ACL 變更、無遠端回滾。候選包是否准入與供應鏈簽章／授權仍須獨立審核。
+
+## 後續紀錄規則
+每次嘗試新增事件，不覆寫失敗紀錄：UTC 起訖、owner／批准連結、目標角色、來源 SHA 與包 digest、實際改動、驗收證據、結果（未部署／失敗／已部署／已回滾）、回滾負責人與復原查證。沒有做的操作明記「未執行」，不把預案寫成實績。主機 ID、位址、憑證和 ACL 全文只放私有位置。

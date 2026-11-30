@@ -22,6 +22,10 @@ jobs:
           python3 test_identity.py
           python3 test_peers.py
           export JAVA_HOME="$JAVA_HOME_21_X64"
+          mkdir "$RUNNER_TEMP/corrupt-inputs"
+          while read -r hash file; do touch "$RUNNER_TEMP/corrupt-inputs/$file"; done < debian13.inputs.sha256
+          if bash build-locked.sh "$RUNNER_TEMP/corrupt-inputs" "$RUNNER_TEMP/rejected"; then exit 1; fi
+          test ! -e "$RUNNER_TEMP/rejected"
           bash build-runtime.sh "$RUNNER_TEMP/pilot"
           (cd "$RUNNER_TEMP"; sha256sum -c pilot.tar.gz.sha256)
           mkdir "$RUNNER_TEMP/unpacked"
