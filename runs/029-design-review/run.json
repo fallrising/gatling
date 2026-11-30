@@ -1,0 +1,18 @@
+{
+  "run_id": "029-design-review",
+  "case_id": "C002",
+  "plan": "runs/029-design-review/README.md",
+  "source_sha": "97da068d8e92fc265de488d748d5742f228b4423",
+  "branch": "lab/029-design-review",
+  "owner": "Codex",
+  "status": "claimed",
+  "updated_at": "2026-11-30T14:47:08.028872+00:00",
+  "conditions": {
+    "reviewer": "claude-opus-5-5",
+    "variable": "static review of 028 baseline"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": "runs/029-design-review/next.md"
+}
