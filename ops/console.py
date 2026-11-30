@@ -49,11 +49,14 @@ def mobile_job(host, number, *, repair=False, queue=None, state=None):
     with lock as handle:
         if repair:
             fcntl.flock(handle, fcntl.LOCK_EX)
-        binding = load(state / f"{host}-routes" / key)
+        route = load(state / f"{host}-routes" / key)
+        binding = mobile.binding_issue(route) if route is not None else None
         check(binding is None or binding == issue, "conflicting source binding")
         payload = load(report / "outbox" / name)
         sent = load(report / "sent" / name)
         job = load(queue / "jobs" / key) if verification else None
+        if isinstance(route, dict):
+            check(route["job"] == job, "source route conflicts with queue ticket")
         started = load(queue / "started" / key) if verification else None
         receipt = load(queue / "receipts" / key) if verification else None
         if receipt and payload is not None:
@@ -118,7 +121,31 @@ def development_job(digest, root=None):
         branch, _ = development.target(package)
         check(workspace["attempt"] == digest and workspace["source"] == package["source_sha"]
               and workspace["branch"] == branch, "workspace receipt identity mismatch")
-    return dict(digest=digest, repo=package["repo"], issue=package["issue"],
+    approval = load(root / "approvals" / digest)
+    if approval is not None:
+        cid = approval.get("comment_id")
+        check(type(cid) is int and cid > 0, "invalid approval comment")
+        decision = load(root / "decisions" / str(cid))
+        url = f"https://github.com/{package['repo']}/issues/{package['issue']}#issuecomment-{cid}"
+        check(approval.get("url") == url and decision and decision.get("comment_id") == cid
+              and decision.get("url") == url and decision.get("issue") == package["issue"]
+              and decision.get("status") == "accepted" and decision.get("package_sha256") == digest
+              and decision.get("job") == job, "approval does not bind this package")
+    execution = load(root / "executions" / digest)
+    if execution is not None:
+        check(execution.get("package") == digest and re.fullmatch("[0-9a-f]{40}", execution.get("launcher_sha", ""))
+              and execution.get("approval") == (approval["url"] if approval else None),
+              "execution evidence mismatch")
+    acceptance = load(root / "acceptance" / digest)
+    if acceptance is not None:
+        check(acceptance.get("package") == digest and acceptance.get("source") == package["source_sha"]
+              and acceptance.get("entrypoint") == package["entrypoint"]
+              and type(acceptance.get("cases")) is int and 0 < acceptance["cases"] <= 256
+              and re.fullmatch("[0-9a-f]{40}", acceptance.get("oracle_blob", ""))
+              and re.fullmatch("[0-9a-f]{64}", acceptance.get("solution_sha256", "")),
+              "acceptance evidence mismatch")
+    return dict(digest=digest, approval=approval, execution=execution, acceptance=acceptance,
+                repo=package["repo"], issue=package["issue"],
                 source_sha=package["source_sha"], pending=(root / "pending" / digest).exists(),
                 started=load(root / "started" / digest), finished=receipt.get("finished") if receipt else None,
                 result=receipt.get("result") if receipt else None, reconciled=reconciliation,

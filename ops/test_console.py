@@ -84,3 +84,35 @@ class PackageConsoleTest(unittest.TestCase):
             path.write_text(json.dumps(dict(record, branch="different")))
             with self.assertRaises(ValueError):
                 console.development_job(key, root)
+
+    def test_package_provenance_and_legacy_absence(self):
+        import package
+        p = dict(version=1, kind="python-function", repo="fallrising/gatling", issue=46, source_sha="a"*40,
+                 spec="cases/spec.md", acceptance="cases/test.json", entrypoint="build")
+        key = package.digest(p)
+        job = {"id": key, "package": p}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def write(folder, name, value):
+                (root / folder).mkdir(exist_ok=True)
+                (root / folder / name).write_text(json.dumps(value))
+            write("jobs", key, job)
+            result = console.development_job(key, root)
+            self.assertTrue(all(result[k] is None for k in ("approval", "execution", "acceptance")))
+            url = "https://github.com/fallrising/gatling/issues/46#issuecomment-55"
+            decision = dict(comment_id=55, url=url, issue=46, status="accepted", package_sha256=key, job=job)
+            execution = dict(package=key, launcher_sha="b"*40, approval=url)
+            evidence = dict(package=key, source="a"*40, entrypoint="build", cases=2, oracle_blob="d"*40,
+                            solution_sha256="e"*64)
+            write("approvals", key, dict(comment_id=55, url=url))
+            write("decisions", "55", decision)
+            write("executions", key, execution)
+            write("acceptance", key, evidence)
+            self.assertEqual(console.development_job(key, root)["acceptance"], evidence)
+            for folder, name, record, field in [("decisions", "55", decision, "package_sha256"),
+                                                ("executions", key, execution, "package"),
+                                                ("acceptance", key, evidence, "package")]:
+                write(folder, name, dict(record, **{field: "0"*64}))
+                with self.subTest(folder=folder), self.assertRaises(ValueError):
+                    console.development_job(key, root)
+                write(folder, name, record)
