@@ -57,7 +57,9 @@ public class NodeGate {
         var km=KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());km.init(store(args[1],pass),pass);
         var tm=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());tm.init(store(args[2],pass));
         var tls=SSLContext.getInstance("TLSv1.3");tls.init(km.getKeyManagers(),tm.getTrustManagers(),null);
-        try(var server=(SSLServerSocket)tls.getServerSocketFactory().createServerSocket(0,32,InetAddress.getByName("127.0.0.1"))){
+        if(args.length!=3 && args.length!=4)throw new IllegalArgumentException("expected backend port, stores, [pilot IPv4]");
+        var bind=PilotEndpoint.bind(args.length==4?args[3]:"127.0.0.1");
+        try(var server=(SSLServerSocket)tls.getServerSocketFactory().createServerSocket(args.length==4?PilotEndpoint.PORT:0,32,bind)){
             server.setNeedClientAuth(true);System.out.println(server.getLocalPort());System.out.flush();
             var slots=new Semaphore(MAX_ACTIVE);
             var timer=new ScheduledThreadPoolExecutor(1);

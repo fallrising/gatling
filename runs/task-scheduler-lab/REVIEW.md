@@ -36,5 +36,11 @@ Owner 在本輪會話指定沿用兩台既有非 root SSH 帳號並指示執行�
 
 實際動作：依序核對 SSH host key、穩定 node ID、UID／有效 UID、Python、sha256sum 與可用空間；傳入候選封存與腳本至各自私有暫存目錄，核對腳本 hash，分別跑一次 loopback 測試。兩個測試均由 host_smoke 停止子程序並回收資料庫；外層另查無該目錄之存活執行檔，再刪除上傳物並確認目錄消失。本輪沒有 sudo、系統套件變更、常駐服務、tailnet 監聽或 ACL 變更。結果：**A 已驗收且清理，B 未批准／未執行**。這不是跨機 mTLS 領單或故障接手的證據。
 
+## M5n · B 端點候選，本機驗收，NOT_DEPLOYED
+- 決策：維持三參數的 loopback 預設。只在明確提供第 4 個參數時切換到指定 IPv4、TCP/18443。只接受 canonical tailnet CGNAT IPv4（本機預演另許 127.0.0.1）；對非 loopback 的 bind 必須確認地址屬於本機啟用中的 tailscale0。不是授權檢查或路由證明。控制／SQLite 端仍在 loopback。
+- 新程式來源 `7f7053944a23781a760169957dee9331c627404f`，成品 SHA-256 `345062ec3974ede80a25284e1f1bbc070db27c5a11465e7249b8bc1968acc0c3`。使用原 Debian 鎖定輸入，新包不沿用 A 的 digest 或批准。
+- 本機解壓成品：原模式、指定 loopback:18443 + 正確 IP SAN 完成 mTLS claim/done；同一 CA 但只有 DNS SAN 時 Java worker 在握手中拒絕，任務仍 ready。測過 wildcard、公網／非候選位址、格式錯誤等拒絕。沒有在 VPS 或 tailnet 上綁定、送包、調 ACL、配發憑證或啟停服務。無遠端回滾項目。
+- 下一輪：讓合成 worker 支援有界的接手預演（暫停首代續租、二代接手、舊結果拒絕），先跑完整本機流程。B 的有效 ACL 與私有 pin 配發仍需核實並另行呈准。
+
 ## 後續紀錄規則
 每次嘗試新增事件，不覆寫失敗紀錄：UTC 起訖、owner／批准連結、目標角色、來源 SHA 與包 digest、實際改動、驗收證據、結果（未部署／失敗／已部署／已回滾）、回滾負責人與復原查證。沒有做的操作明記「未執行」，不把預案寫成實績。主機 ID、位址、憑證和 ACL 全文只放私有位置。

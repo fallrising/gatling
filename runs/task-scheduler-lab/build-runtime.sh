@@ -7,7 +7,7 @@ jar_dir=${JAR_DIR:-/usr/share/java}; jni=${SQLITE_JNI:-/usr/lib/x86_64-linux-gnu
 [[ $(uname -sm) == 'Linux x86_64' ]]; "$JAVA_HOME/bin/javac" -version | grep -E '^javac 21([. ]|$)'
 mkdir "$out/lib" "$out/classes"
 if [[ -n ${PILOT_NOTICES:-} ]]; then cp -r "$PILOT_NOTICES" "$out/notices"; fi
-"$JAVA_HOME/bin/javac" --release 21 -d "$out/classes" Lab.java IdentityLab.java NodeGate.java SmokeWorker.java
+"$JAVA_HOME/bin/javac" --release 21 -d "$out/classes" Lab.java IdentityLab.java PilotEndpoint.java NodeGate.java SmokeWorker.java
 "$JAVA_HOME/bin/jlink" --add-modules java.base,java.sql,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output "$out/runtime"
 cp -L "$jar_dir/sqlite-jdbc.jar" "$jni" "$out/lib/"
 for j in slf4j-api slf4j-nop; do if [[ -f "$jar_dir/$j.jar" ]]; then cp -L "$jar_dir/$j.jar" "$out/lib/"; fi; done

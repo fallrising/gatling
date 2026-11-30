@@ -16,7 +16,8 @@ jobs:
           export PATH="$JAVA_HOME_21_X64/bin:$PATH"
           export CLASSPATH="$RUNNER_TEMP:/usr/share/java/sqlite-jdbc.jar:/usr/share/java/slf4j-api.jar:/usr/share/java/slf4j-nop.jar"
           export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu/jni:${LD_LIBRARY_PATH:-}"
-          javac -d "$RUNNER_TEMP" Lab.java FaultLab.java IdentityLab.java NodeGate.java
+          javac -d "$RUNNER_TEMP" Lab.java FaultLab.java IdentityLab.java PilotEndpoint.java NodeGate.java TestPilotEndpoint.java
+          java TestPilotEndpoint
           python3 test_lab.py
           python3 test_windows.py
           python3 test_identity.py
@@ -34,7 +35,10 @@ jobs:
           python3 test_host_smoke.py "$RUNNER_TEMP/pilot.tar.gz"
           python3 test_runtime_abi.py
           python3 runtime_abi.py probe "$(jq -c . "$RUNNER_TEMP/unpacked/ABI.json")"
-          PILOT_BUNDLE="$RUNNER_TEMP/unpacked" python3 test_node.py
+          export PILOT_BUNDLE="$RUNNER_TEMP/unpacked"
+          python3 test_node.py
+          python3 test_node.py --explicit
+          python3 test_node.py --explicit --dns-only
           python3 test_pilot_preflight.py
           python3 test_port_precheck.py
           python3 test_phase_a_account.py
