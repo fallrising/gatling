@@ -5,13 +5,32 @@
   "source_sha": "6a31bc2f44b41b8d1e6bce70c6d1a0271ce2480a",
   "branch": "lab/038-role-boundary",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T16:49:00.080388+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T16:51:00.795047+00:00",
   "conditions": {
     "variable": "explicit actor and action for PR observer"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s simulator (12)",
+      "exit_code": 0,
+      "paths": [
+        "simulator/test_bot.py"
+      ]
+    },
+    {
+      "command": "python3 -B simulator/bot.py --replay runs/010-bot-simulator/codex.json",
+      "exit_code": 0,
+      "paths": [
+        "simulator/bot.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/83",
+    "role_contract": "docs/grok-bot.md",
+    "real_routine_confirmation": "pending"
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/038-role-boundary/next.md"
 }

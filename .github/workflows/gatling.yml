@@ -19,4 +19,4 @@ jobs:
         run: |
           python3 -B -m unittest discover -s runs/005-queue-01
           PYTHONPATH=ops python3 -B -m unittest test_package test_terminal test_console test_pass_recovery test_failure_stage
-          python3 -B -m unittest discover -s simulator -p test_reply_publish.py
+          python3 -B -m unittest discover -s simulator
