@@ -57,6 +57,16 @@ def run(root):
             assert call(port,'fail '+receipt)=='OK' and call(port,'claim F')=='EMPTY'
             if i<3: time.sleep(i+.05)
         with sqlite3.connect(db) as c: assert c.execute("select state from jobs where id='poison'").fetchone()==('dead',)
+        timeline=call(port,'history one')
+        assert timeline.startswith('succeeded ') and ':1:'+old.split()[2]+':ready->running' in timeline
+        for event in ('lease-expired','rejected-done-lease-mismatch-or-expired','publishing->succeeded'):
+            assert event in timeline
+        assert all(key.split()[-1] not in timeline for key in (old,new))
+        cursor=timeline.split()[-1].split(':')[0]
+        assert call(port,'history one '+cursor)=='succeeded' and call(port,'history one')==timeline
+        assert call(port,'history absent')=='NOT_FOUND'
+        dead=call(port,'history poison'); assert dead.count('worker-fail')==3 and ':3:F:running->dead' in dead
+        print('PASS history: owners, generations, rejection, retry exhaustion, cursor, credential omission')
         print('PASS contention, expiry, fencing, restart, receipt reconciliation, retry and dead letter')
     finally:
         p.kill(); p.wait()

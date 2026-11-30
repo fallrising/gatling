@@ -1,4 +1,5 @@
 {
+  "M4": {"base":"f5bb8a03f37eca041bab637d932a5864048dfce8","branch":"lab/scheduler-history","stage":"tested","test":"test_lab.py + test_windows.py PASS","board":"runs/task-scheduler-lab/TASKS.md"},
   "M3": {"base":"77e3ccf6c32f70e5253b455e71be59c852820239","branch":"lab/scheduler-crash","pr":75,"test":"test_windows.py PASS before-outbox, after-commit, before-sink"},
   "source": "c081ea152582a3f2c5a7000b060d5724f1429b6d",
   "executor": "pi",
@@ -38,5 +39,5 @@
     }
   },
   "human_decision": null,
-  "next_prompt": "runs/task-scheduler-lab/README.md"
+  "next_prompt": "runs/task-scheduler-lab/TASKS.md"
 }
