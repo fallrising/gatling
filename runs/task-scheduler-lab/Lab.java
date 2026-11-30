@@ -1,0 +1,78 @@
+import java.io.*;
+import java.net.*;
+import java.sql.*;
+import java.util.*;
+
+/** Local fixture only. One request per socket; one transaction per request. */
+public class Lab {
+    static String db; static int ttl;
+    static int update(Connection c,String sql,Object... args) throws SQLException {
+        try(var p=c.prepareStatement(sql)){for(int i=0;i<args.length;i++)p.setObject(i+1,args[i]);return p.executeUpdate();}
+    }
+    // Snapshot an intent, perform the external effect without a jobs DB transaction,
+    // then acknowledge conditionally. Concurrent senders share one sink key.
+    static String publish(boolean drop) throws SQLException {
+        String id;
+        try(var c=DriverManager.getConnection(db);var s=c.createStatement();var rows=s.executeQuery("select id from outbox order by id limit 1")){
+            if(!rows.next())return "EMPTY";
+            id=rows.getString(1);
+        }
+        boolean consistent;
+        try(var sink=DriverManager.getConnection(db+".sink");var init=sink.createStatement()){
+            init.execute("create table if not exists receipts(id text primary key)");
+            init.execute("create table if not exists evidence(id text primary key, result text not null)");
+            init.execute("begin immediate");
+            int fresh=update(sink,"insert or ignore into receipts values(?)",id);
+            if(fresh==1)update(sink,"insert into evidence values(?,?)",id,"PASS:"+id);
+            try(var q=sink.prepareStatement("select result from evidence where id=?")){
+                q.setString(1,id);try(var row=q.executeQuery()){consistent=row.next() && ("PASS:"+id).equals(row.getString(1));}
+            }
+            init.execute("commit");
+        }
+        if(drop)return "UNKNOWN";
+        try(var c=DriverManager.getConnection(db)){
+            c.setAutoCommit(false);
+            update(c,"update jobs set state=? where id=? and state='publishing'",consistent?"succeeded":"quarantine",id);
+            update(c,"delete from outbox where id=?",id);c.commit();
+        }
+        return consistent?"OK":"CONFLICT";
+    }
+    static String request(String line) throws SQLException {
+        String[] a=line.split(" ");
+        if(a[0].equals("publish") || a[0].equals("dropReply"))return publish(a[0].equals("dropReply"));
+        try(var c=DriverManager.getConnection(db); var s=c.createStatement()){
+            s.execute("pragma busy_timeout=150");
+            s.execute("begin immediate"); // close without commit rolls back
+            long now=System.currentTimeMillis(); String r="OK";
+            String retry="state=case when gen>=3 then 'dead' else 'wait' end, due=?+1000*gen, token=null";
+            switch(a[0]){
+            case "add" -> update(c,"insert or ignore into jobs(id,state) values(?,'ready')",a[1]);
+            case "claim" -> {
+                update(c,"update jobs set "+retry+" where state='running' and due<=?",now,now);
+                String token=UUID.randomUUID().toString();
+                try(var p=c.prepareStatement("update jobs set state='running',owner=?,token=?,gen=gen+1,due=? where id=(select id from jobs where state in ('wait','ready') and due<=? order by due,id limit 1) returning id,gen")){
+                    p.setString(1,a[1]);p.setString(2,token);p.setLong(3,now+ttl);p.setLong(4,now);
+                    try(var rows=p.executeQuery()){r=rows.next()?rows.getString(1)+" "+rows.getInt(2)+" "+a[1]+" "+token:"EMPTY";}
+                }
+            }
+            case "done","renew","fail","release" -> {
+                String set=switch(a[0]){case "done" -> "state='publishing',token=null,due=?";case "renew" -> "due=?";default -> retry;};
+                int n=update(c,"update jobs set "+set+" where id=? and gen=? and owner=? and token=? and state='running' and due>?",a[0].equals("renew")?now+ttl:now,a[1],a[2],a[3],a[4],now);
+                if(n==0)r="STALE";else if(a[0].equals("done"))update(c,"insert into outbox values(?)",a[1]);
+            }
+            default -> throw new IllegalArgumentException();
+            }
+            s.execute("commit");return r;
+        }
+    }
+    public static void main(String[] args)throws Exception{
+        db="jdbc:sqlite:"+args[0];ttl=Integer.parseInt(args[1]);
+        try(var c=DriverManager.getConnection(db);var s=c.createStatement()){
+            s.execute("pragma journal_mode=WAL");s.execute("create table if not exists jobs(id text primary key,state text,gen integer default 0,owner text,token text,due integer default 0)");s.execute("create table if not exists outbox(id text primary key)");
+        }
+        try(var server=new ServerSocket(0,50,InetAddress.getByName("127.0.0.1"))){
+            System.out.println(server.getLocalPort());System.out.flush();
+            while(true){var sock=server.accept();Thread.startVirtualThread(()->{try(sock;var in=new BufferedReader(new InputStreamReader(sock.getInputStream()));var out=new PrintWriter(sock.getOutputStream(),true)){try{out.println(request(in.readLine()));}catch(SQLException e){if(e.getErrorCode()!=5)throw e;out.println("BUSY");}}catch(Exception e){e.printStackTrace();}});}
+        }
+    }
+}
