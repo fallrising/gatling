@@ -5,14 +5,57 @@
   "source_sha": "a002c49d127aec9a0d3fca42539dac41ddab1154",
   "branch": "lab/013-recovery",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T06:28:33.353040+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T06:40:32.166127+00:00",
   "conditions": {
     "host": "hzv",
-    "concurrency": 1
+    "concurrency": 1,
+    "artifact": "unchanged runs/012-development C002",
+    "review": "Independent Codex review; Pi opencode-go/glm-5.3 returned HTTP 401",
+    "preflight": "hzv gh lacks --slurp; fixed before any PR was created and updated dispatch SHA"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "publish-interrupt 31",
+      "exit_code": 75,
+      "paths": [
+        "runs/013-recovery/recovery.py"
+      ]
+    },
+    {
+      "command": "recover 31 (two separate SSH sessions)",
+      "exit_code": 0,
+      "paths": [
+        "runs/013-recovery/README.md"
+      ]
+    },
+    {
+      "command": "python3 -B -m unittest discover -s runs/013-recovery",
+      "exit_code": 0,
+      "paths": [
+        "runs/013-recovery/test_recovery.py"
+      ]
+    },
+    {
+      "command": "python3 -B runs/012-development/acceptance.py",
+      "exit_code": 0,
+      "paths": [
+        "runs/012-development/acceptance.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "issue": 31,
+    "draft_pr": "https://github.com/fallrising/gatling/pull/32",
+    "delivery_sha": "9cf1b895632badce13c725535843f34bacdbc8d4",
+    "comments_before_recovery": 0,
+    "first": "posted",
+    "second": "existing",
+    "receipt": "https://github.com/fallrising/gatling/issues/31#issuecomment-7270877586",
+    "final_pr_count": 1,
+    "final_comment_count": 1,
+    "c002_checks": 83
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/013-recovery/next.md"
 }
