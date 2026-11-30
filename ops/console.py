@@ -4,6 +4,7 @@ import fcntl
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 from contextlib import nullcontext
 from pathlib import Path
@@ -56,7 +57,7 @@ def mobile_job(host, number, *, repair=False, queue=None, state=None):
         started = load(queue / "started" / key) if verification else None
         receipt = load(queue / "receipts" / key) if verification else None
         if receipt and payload is not None:
-            check(receipt["job"] == job and job["id"] == key, "local receipt job mismatch")
+            check(job is not None and receipt["job"] == job and job["id"] == key, "local receipt job mismatch")
             first = receipt["result"].splitlines()[0]
             verdict = first if first in {"PASS", "FAIL"} else "BLOCKED"
             check(payload == f"{verdict} · {job['sha']} · {receipt['finished']}",
@@ -113,6 +114,10 @@ def development_job(digest, root=None):
         check(receipt["job"] == job, "worker receipt refers to a different package")
     reconciliation = load(root / "reconciled" / digest)
     workspace = load(root / "workspaces" / digest / "receipt.json")
+    if workspace:
+        branch, _ = development.target(package)
+        check(workspace["attempt"] == digest and workspace["source"] == package["source_sha"]
+              and workspace["branch"] == branch, "workspace receipt identity mismatch")
     return dict(digest=digest, repo=package["repo"], issue=package["issue"],
                 source_sha=package["source_sha"], pending=(root / "pending" / digest).exists(),
                 started=load(root / "started" / digest), finished=receipt.get("finished") if receipt else None,
@@ -146,5 +151,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

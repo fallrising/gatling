@@ -61,3 +61,26 @@ class MobileConsoleTest(unittest.TestCase):
         (self.report / "outbox/job-mobile-44").write_text('"other"')
         with self.assertRaises(ValueError):
             self.invoke(True)
+
+
+class PackageConsoleTest(unittest.TestCase):
+    def test_package_cannot_adopt_another_workspaces_receipt(self):
+        import package
+        p = {"version": 1, "kind": "python-function", "repo": "fallrising/gatling",
+             "issue": 46, "source_sha": "a" * 40, "spec": "cases/spec.md",
+             "acceptance": "runs/frozen/acceptance.py", "entrypoint": "build"}
+        key = package.digest(p)
+        branch, _ = package.target(p)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "jobs").mkdir()
+            (root / "jobs" / key).write_text(json.dumps({"id": key, "package": p}))
+            folder = root / "workspaces" / key
+            folder.mkdir(parents=True)
+            record = dict(attempt=key, source=p["source_sha"], branch=branch, status="removed", head="b"*40)
+            path = folder / "receipt.json"
+            path.write_text(json.dumps(record))
+            self.assertEqual(console.development_job(key, root)["workspace"]["head"], record["head"])
+            path.write_text(json.dumps(dict(record, branch="different")))
+            with self.assertRaises(ValueError):
+                console.development_job(key, root)
