@@ -5,8 +5,8 @@
   "source_sha": "ad0fea6591343eeef25417e9d9bb35762c3638b0",
   "branch": "lab/019-offline",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T08:31:54.954771+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T08:59:27.591310+00:00",
   "conditions": {
     "authority": "hzv",
     "successor": "de-1",
@@ -54,7 +54,16 @@
     ],
     "receipt": "https://github.com/fallrising/gatling/issues/44#issuecomment-7273001798",
     "laptop_relays_after_dispatch": 0,
-    "scope_note": "First process terminated. Resumed stale worker before completion covered in 017; 019 regression separately rejects a stale mailbox result."
+    "scope_note": "First process terminated. Resumed stale worker before completion covered in 017; 019 regression separately rejects a stale mailbox result.",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/43",
+          "head": "fe67b1f116c3eb89e5ca9db563af9d526a3f0a96",
+          "merge_commit": "3f79ddd8fa4e2f0f077d37dc781886c7d7cfcc16"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/019-offline/next.md"

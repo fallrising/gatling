@@ -3,14 +3,36 @@ set -euo pipefail
 host=${1:?host ID required}
 legacy=${2:?existing fixed inbox required}
 src=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
-"$src/ops/enable-mobile-routing" "$host" "$legacy"
-pinned="$HOME/.local/share/gatling/mobile-routing-$(git -C "$src" rev-parse HEAD)"
 command -v bwrap >/dev/null
 command -v timeout >/dev/null
+temp=$(mktemp -d)
+resume_development=false
+finish() {
+    rm -r "$temp"
+    if [[ "$resume_development" == true ]]; then
+        systemctl --user start gatling-development.path
+    fi
+}
+trap finish EXIT
+if systemctl --user is-active --quiet gatling-development.path; then
+    resume_development=true
+    systemctl --user stop gatling-development.path
+fi
+# A running systemd service keeps its old executable after daemon-reload.
+for ((n=0; n<150; n++)); do
+    case "$(systemctl --user show -p ActiveState --value gatling-development.service)" in
+        inactive|failed) break ;;
+    esac
+    sleep 5
+done
+case "$(systemctl --user show -p ActiveState --value gatling-development.service)" in
+    inactive|failed) ;;
+    *) echo "development worker still running; keeping previous units" >&2; exit 1 ;;
+esac
+"$src/ops/enable-mobile-routing" "$host" "$legacy"
+pinned="$HOME/.local/share/gatling/mobile-routing-$(git -C "$src" rev-parse HEAD)"
 python3 -B "$pinned/ops/package.py" init
 unit_dir="$HOME/.config/systemd/user"
-temp=$(mktemp -d)
-trap 'rm -r "$temp"' EXIT
 cat > "$temp/gatling-development.service" <<UNIT
 [Unit]
 Description=Build approved Gatling Python development packages
@@ -36,3 +58,4 @@ UNIT
 install -m 0644 "$temp/30-gatling-development.conf" "$unit_dir/gatling-mobile.service.d/"
 systemctl --user daemon-reload
 systemctl --user enable --now gatling-development.path
+resume_development=false

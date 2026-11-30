@@ -24,3 +24,7 @@
 ```
 
 本輪的 repo 授權範圍為 fallrising/gatling。輸出路徑由 issue/digest 派生；工作包沒有 shell 或任意寫入路徑欄位。GitHub 保留工作包、核定、PR 和收據。本機保留逐次 workspace 與 queue 收據。Codex 生成的測試檔開頭記錄生成階段未執行測試，主程式稍後實際執行兩項測試及獨立 83 項驗收。租約跨機接手和開發執行各有自己的驗收，這次開發由 hzv 單機處理。
+
+### 022 後的驗收輸入
+
+新工作可將 acceptance 指向核准路徑下的版本化 JSON，例如 `cases/twice.json`，內容為 `{"version":1,"entrypoint":"twice","cases":[{"args":[4],"expected":8}]}`。規格作者提供 1 至 256 個案例，執行器比對回傳值及輸入是否保持原樣。既有 C002 的 Python oracle 由程式核對固定 blob，採用對應的 83 個獨立案例。其他 Python oracle 需要先新增受信任的轉接或改用 JSON。對帳與人為重試分開；同一份摘要不會因為瞬時錯誤自動再次生成。

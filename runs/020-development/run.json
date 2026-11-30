@@ -5,8 +5,8 @@
   "source_sha": "3f79ddd8fa4e2f0f077d37dc781886c7d7cfcc16",
   "branch": "lab/020-development",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T08:38:04.697219+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T08:59:27.591614+00:00",
   "conditions": {
     "host": "hzv",
     "kind": "python-function",
@@ -44,7 +44,21 @@
     "reconciled_comment_id": 7273097080,
     "workspace": "removed",
     "started": "2026-11-30T08:35:08.710455Z",
-    "finished": "2026-11-30T08:35:34.316125Z"
+    "finished": "2026-11-30T08:35:34.316125Z",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/45",
+          "head": "450ac6c7d554066ef4a66cbfcb6b1d2f8e65748a",
+          "merge_commit": "bb6a3061488aaea83f97b2a871acaa5412e37a25"
+        },
+        {
+          "url": "https://github.com/fallrising/gatling/pull/47",
+          "head": "67fd4d4106330c9fb169bf9727c2c2e3699e4a66",
+          "merge_commit": "24a0411cdc3f4449848f712029d585d913794bf9"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/020-development/next.md"

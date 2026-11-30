@@ -5,10 +5,12 @@
 ## 重播
 
 1. 在兩台既有啟用 linger、gh 已登入的主機使用相同已核准 SHA，從 checkout 執行 `runs/019-offline/install`。單元與 SHA 固定的 checkout 路徑列在 `~/.local/share/gatling/offline-019.tsv`。de-1 可透過既有中控 SSH 傳入 Git bundle，免新增機器互信。
-2. 在 fallrising/gatling 建立新的 owner 工單。分別在 hzv 執行 `python3 -B runs/019-offline/offline.py enqueue authority ISSUE`、在 de-1 執行 `python3 -B runs/019-offline/offline.py enqueue successor ISSUE`。工單編號由派工決定。每台持久保存獲准的 ticket；同角色重送可安全讀回。
+2. 在 fallrising/gatling 建立新的 owner 工單。分別在 hzv 執行 `python3 -B runs/019-offline/offline.py enqueue authority ISSUE --inject-first-exit`、在 de-1 執行 `python3 -B runs/019-offline/offline.py enqueue successor ISSUE`。工單編號由派工決定。每台持久保存獲准的 ticket；同角色重送可安全讀回。
 3. 在 hzv 用 `systemd-run --user --on-active=20s --timer-property=AccuracySec=1s /usr/bin/gh issue comment ISSUE -R fallrising/gatling --body 'gatling 019 start'` 排程起跑，退出派送 SSH。後續訊息由兩個 VPS 的 timers 自行送出。每次 tick 只接收指定工單、符合固定格式的 owner 留言。
 4. hzv 首次 claim 後以 75 退出，systemd 再次啟動仲裁。de-1 提出 claim；hzv 於租約到期後授予較高世代。de-1 確認本機 gatling-005.path active 並回報帶 token 的結果。hzv 經 016 SQLite 仲裁核對與結案，兩台均記錄 finished.json。
 5. 從 hzv 執行 `python3 -B runs/016-lease/lease.py ~/.local/state/gatling/019/ISSUE/authority.sqlite ISSUE` 查看事件及收據。兩台皆可讀 `~/.local/state/gatling/019/ISSUE/ticket.json` 和 `finished.json`。暫停服務可執行 `systemctl --user disable --now gatling-019.timer`，保留票據與 SQLite；重新啟用可繼續對帳。
+
+重播故障須在 authority 工單明確指定 --inject-first-exit。正常模式直接等待 successor 請求。每張工單最多核發兩次 successor 租約；用盡時兩端記錄 BLOCKED，保留原始權威狀態供值班查詢。
 
 ## 邊界
 

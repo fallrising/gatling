@@ -146,5 +146,61 @@
     "issue": 44,
     "change": "019 常駐離線接手 timer，動態工單先於本機准入",
     "evidence": "https://github.com/fallrising/gatling/issues/44#issuecomment-7273001798"
+  },
+  {
+    "event": "changed",
+    "host": "hzv",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 17,
+    "change": "派工與 worker 同版；執行前核對票據與 verifier 程式摘要，收據保留實際 checkout。",
+    "evidence": "https://github.com/fallrising/gatling/issues/53"
+  },
+  {
+    "event": "changed",
+    "host": "de-1",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 20,
+    "change": "派工與 worker 同版；執行前核對票據與 verifier 程式摘要，收據保留實際 checkout。",
+    "evidence": "https://github.com/fallrising/gatling/issues/53"
+  },
+  {
+    "event": "changed",
+    "host": "hzd",
+    "role": "verification-worker",
+    "delivery": "github-issue",
+    "operations": [
+      "status",
+      "verify"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 22,
+    "change": "派工與 worker 同版；執行前核對票據與 verifier 程式摘要，收據保留實際 checkout。",
+    "evidence": "https://github.com/fallrising/gatling/issues/53"
+  },
+  {
+    "event": "changed",
+    "host": "hzv",
+    "role": "development-worker",
+    "delivery": "owner issue + package digest",
+    "operations": [
+      "develop",
+      "reconcile"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 51,
+    "change": "核定、隔離驗收、產物與來源工單收據可依 digest 串查。",
+    "evidence": "https://github.com/fallrising/gatling/issues/51#issuecomment-7273593373"
   }
 ]
