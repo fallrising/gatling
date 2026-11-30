@@ -1,0 +1,8 @@
+[Unit]
+Description=Drain approved Gatling read-only handoffs
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/gatling/015
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/python3 %h/.local/share/gatling/015/runs/015-handoff/handoff.py drain

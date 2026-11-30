@@ -1,0 +1,8 @@
+[Unit]
+Description=Wake Gatling when a local dispatch is pending
+
+[Path]
+DirectoryNotEmpty=%h/.local/state/gatling/015/pending
+
+[Install]
+WantedBy=default.target
