@@ -39,6 +39,18 @@ def run(root):
         assert call(port,'publish')=='OK' and call(port,'publish')=='EMPTY'
         with sqlite3.connect(db) as c: assert c.execute('select id,state,gen from jobs').fetchall()==[('one','succeeded',2)]
         with sqlite3.connect(str(db)+'.sink') as c: assert c.execute('select * from receipts').fetchall()==[('one',)]
+        assert call(port,'add conflict')=='OK'
+        with sqlite3.connect(db) as lock:
+            lock.execute('begin immediate')
+            assert call(port,'claim locked')=='BUSY'
+            lock.rollback()
+        lease=call(port,'claim C'); assert lease.startswith('conflict 1 ')
+        assert call(port,'done '+lease)=='OK'
+        assert call(port,'dropReply')=='UNKNOWN'
+        with sqlite3.connect(str(db)+'.sink') as sink:
+            sink.execute("update evidence set result='WRONG' where id='conflict'")
+        assert call(port,'publish')=='CONFLICT'
+        with sqlite3.connect(db) as c: assert c.execute("select state from jobs where id='conflict'").fetchone()==('quarantine',)
         assert call(port,'add poison')=='OK'
         for i in range(1,4):
             receipt=call(port,'claim F'); assert receipt.startswith(f'poison {i} ')

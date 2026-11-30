@@ -9,9 +9,39 @@ public class Lab {
     static int update(Connection c,String sql,Object... args) throws SQLException {
         try(var p=c.prepareStatement(sql)){for(int i=0;i<args.length;i++)p.setObject(i+1,args[i]);return p.executeUpdate();}
     }
+    // Snapshot an intent, perform the external effect without a jobs DB transaction,
+    // then acknowledge conditionally. Concurrent senders share one sink key.
+    static String publish(boolean drop) throws SQLException {
+        String id;
+        try(var c=DriverManager.getConnection(db);var s=c.createStatement();var rows=s.executeQuery("select id from outbox order by id limit 1")){
+            if(!rows.next())return "EMPTY";
+            id=rows.getString(1);
+        }
+        boolean consistent;
+        try(var sink=DriverManager.getConnection(db+".sink");var init=sink.createStatement()){
+            init.execute("create table if not exists receipts(id text primary key)");
+            init.execute("create table if not exists evidence(id text primary key, result text not null)");
+            init.execute("begin immediate");
+            int fresh=update(sink,"insert or ignore into receipts values(?)",id);
+            if(fresh==1)update(sink,"insert into evidence values(?,?)",id,"PASS:"+id);
+            try(var q=sink.prepareStatement("select result from evidence where id=?")){
+                q.setString(1,id);try(var row=q.executeQuery()){consistent=row.next() && ("PASS:"+id).equals(row.getString(1));}
+            }
+            init.execute("commit");
+        }
+        if(drop)return "UNKNOWN";
+        try(var c=DriverManager.getConnection(db)){
+            c.setAutoCommit(false);
+            update(c,"update jobs set state=? where id=? and state='publishing'",consistent?"succeeded":"quarantine",id);
+            update(c,"delete from outbox where id=?",id);c.commit();
+        }
+        return consistent?"OK":"CONFLICT";
+    }
     static String request(String line) throws SQLException {
         String[] a=line.split(" ");
+        if(a[0].equals("publish") || a[0].equals("dropReply"))return publish(a[0].equals("dropReply"));
         try(var c=DriverManager.getConnection(db); var s=c.createStatement()){
+            s.execute("pragma busy_timeout=150");
             s.execute("begin immediate"); // close without commit rolls back
             long now=System.currentTimeMillis(); String r="OK";
             String retry="state=case when gen>=3 then 'dead' else 'wait' end, due=?+1000*gen, token=null";
@@ -30,21 +60,6 @@ public class Lab {
                 int n=update(c,"update jobs set "+set+" where id=? and gen=? and owner=? and token=? and state='running' and due>?",a[0].equals("renew")?now+ttl:now,a[1],a[2],a[3],a[4],now);
                 if(n==0)r="STALE";else if(a[0].equals("done"))update(c,"insert into outbox values(?)",a[1]);
             }
-            case "publish","dropReply" -> {
-                // Independent durable sink: the remote commit survives a local rollback.
-                try(var pending=s.executeQuery("select id from outbox order by id limit 1")){
-                    if(!pending.next()){r="EMPTY";break;}
-                    String id=pending.getString(1);pending.close();
-                    try(var sink=DriverManager.getConnection(db+".sink");var init=sink.createStatement()){
-                        init.execute("create table if not exists receipts(id text primary key)");
-                        try(var read=sink.prepareStatement("select id from receipts where id=?")){
-                            read.setString(1,id);try(var found=read.executeQuery()){if(!found.next())update(sink,"insert into receipts values(?)",id);}
-                        }
-                    }
-                    if(a[0].equals("dropReply")){s.execute("rollback");return "UNKNOWN";}
-                    update(c,"update jobs set state='succeeded' where id=? and state='publishing'",id);update(c,"delete from outbox where id=?",id);
-                }
-            }
             default -> throw new IllegalArgumentException();
             }
             s.execute("commit");return r;
@@ -57,7 +72,7 @@ public class Lab {
         }
         try(var server=new ServerSocket(0,50,InetAddress.getByName("127.0.0.1"))){
             System.out.println(server.getLocalPort());System.out.flush();
-            while(true){var sock=server.accept();Thread.startVirtualThread(()->{try(sock;var in=new BufferedReader(new InputStreamReader(sock.getInputStream()));var out=new PrintWriter(sock.getOutputStream(),true)){out.println(request(in.readLine()));}catch(Exception e){e.printStackTrace();}});}
+            while(true){var sock=server.accept();Thread.startVirtualThread(()->{try(sock;var in=new BufferedReader(new InputStreamReader(sock.getInputStream()));var out=new PrintWriter(sock.getOutputStream(),true)){try{out.println(request(in.readLine()));}catch(SQLException e){if(e.getErrorCode()!=5)throw e;out.println("BUSY");}}catch(Exception e){e.printStackTrace();}});}
         }
     }
 }
