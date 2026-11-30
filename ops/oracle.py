@@ -14,7 +14,9 @@ MAX_BYTES = 128 * 1024
 # The only code that imports a submission runs in a fresh sandbox for one call.
 # The parent alone knows the expected result and decides whether it matches.
 ADAPTER = """
-import json, sys
+import json, resource, sys
+# Apply the process cap after bubblewrap has created its namespace.
+resource.setrlimit(resource.RLIMIT_NPROC, (1, 1))
 args = json.load(sys.stdin)
 sys.path.insert(0, "/case")
 import solution
@@ -70,7 +72,7 @@ def limits():
     # stdout goes to a real temporary file so the kernel enforces the bound
     # even if a submission prints continuously.
     for name, cap in [(resource.RLIMIT_FSIZE, MAX_BYTES), (resource.RLIMIT_CPU, 2),
-                      (resource.RLIMIT_AS, 192 * 1024 * 1024), (resource.RLIMIT_NPROC, 128)]:
+                      (resource.RLIMIT_AS, 192 * 1024 * 1024)]:
         _, hard = resource.getrlimit(name)
         value = cap if hard == resource.RLIM_INFINITY else min(cap, hard)
         resource.setrlimit(name, (value, value))
