@@ -32,3 +32,15 @@ python3 simulator/bot.py --say '幫我查 hzd 的服務狀態'
 ## 與真實 Bot 對照
 
 PR 留言自動喚醒有 [#13 實測回執](https://github.com/fallrising/gatling/pull/13#issuecomment-7258905288)。Issue 監聽限制與每小時巡查取自 [Bot 的 #17 回報](https://github.com/fallrising/gatling/issues/17#issuecomment-7258883512)；模擬巡查事件由測試注入。Grok 也在 [#15 回覆](https://github.com/fallrising/gatling/pull/15#issuecomment-7266622532) 真人單次批准的獨立查驗仍未證實。每次新增能力可先在此取得結果，再挑一個會影響設計的案例送到 PR 做實際校準。
+
+## PR 留言核定實驗 011
+
+在 repo 根目錄執行：
+
+```sh
+python3 simulator/approval.py --compare runs/011-operation-approval/transcript.json
+```
+
+案例中的 actor_id 是模擬 GitHub 提供的身分欄位，owner 與 Bot 使用不同 ID。actor_id 不從留言文字解析。工作包綁定 repo、PR、head、主機、服務、動作與健康檢查；每次改版產生新編號，人以「核定 op-…」批准具體版本。每筆事件重新連線到案例專屬 SQLite ledger，以交易核對當前版本並認領。收據記錄實際獲准的計畫與留言 ID。本輪的模擬效果止於建立收據，沒有服務執行器。
+
+[案例](approval-cases.json) · [結果、限制與下輪交接](../runs/011-operation-approval/README.md)
