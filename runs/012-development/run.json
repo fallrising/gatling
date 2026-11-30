@@ -1,0 +1,19 @@
+{
+  "run_id": "012-development",
+  "case_id": "C002",
+  "plan": "runs/012-development/README.md",
+  "source_sha": "a6903408a8232200fdc09a31c601b4da55904c96",
+  "branch": "lab/012-development",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T06:00:41.895Z",
+  "conditions": {
+    "host": "hzv",
+    "issue": 29,
+    "context": "coordinator inherited earlier experiments; builder receives fixed case and interface only"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/012-development/next.md"
+}
