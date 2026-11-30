@@ -40,8 +40,21 @@ public class Lab {
         }
         return consistent?"OK":"CONFLICT";
     }
+    // Single SELECT snapshot, max 50 events after cursor; output excludes the token.
+    static String history(String id,long after) throws SQLException {
+        try(var c=DriverManager.getConnection(db);var p=c.prepareStatement("select j.state,h.seq,h.gen,h.owner,h.event from jobs j left join history h on h.id=j.id and h.seq>? where j.id=? order by h.seq limit 50")){
+            p.setLong(1,after);p.setString(2,id);
+            try(var r=p.executeQuery()){
+                if(!r.next())return "NOT_FOUND";
+                var result=new StringBuilder(r.getString(1));
+                do {if(r.getObject(2)!=null)result.append(" ").append(r.getLong(2)).append(':').append(r.getLong(3)).append(':').append(r.getString(4)).append(':').append(r.getString(5));} while(r.next());
+                return result.toString();
+            }
+        }
+    }
     static String request(String line) throws SQLException {
         String[] a=line.split(" ");
+        if(a[0].equals("history"))return history(a[1],a.length==3?Long.parseLong(a[2]):0);
         if(a[0].equals("publish") || a[0].equals("dropReply"))return publish(a[0].equals("dropReply"));
         try(var c=DriverManager.getConnection(db); var s=c.createStatement()){
             s.execute("pragma busy_timeout=150");
@@ -51,6 +64,7 @@ public class Lab {
             switch(a[0]){
             case "add" -> update(c,"insert or ignore into jobs(id,state) values(?,'ready')",a[1]);
             case "claim" -> {
+                update(c,"insert into history(id,gen,owner,event) select id,gen,owner,'lease-expired' from jobs where state='running' and due<=?",now);
                 update(c,"update jobs set "+retry+" where state='running' and due<=?",now,now);
                 String token=UUID.randomUUID().toString();
                 try(var p=c.prepareStatement("update jobs set state='running',owner=?,token=?,gen=gen+1,due=? where id=(select id from jobs where state in ('wait','ready') and due<=? order by due,id limit 1) returning id,gen")){
@@ -61,9 +75,14 @@ public class Lab {
             case "done","renew","fail","release" -> {
                 String set=switch(a[0]){case "done" -> "state='publishing',token=null,due=?";case "renew" -> "due=?";default -> retry;};
                 int n=update(c,"update jobs set "+set+" where id=? and gen=? and owner=? and token=? and state='running' and due>?",a[0].equals("renew")?now+ttl:now,a[1],a[2],a[3],a[4],now);
-                if(n==0)r="STALE";else if(a[0].equals("done")){
+                if(n==0){
+                    r="STALE";
+                    update(c,"insert into history(id,gen,owner,event) select id,?,null,? from jobs where id=?",Long.parseLong(a[2]),"rejected-"+a[0]+"-lease-mismatch-or-expired",a[1]);
+                }else if(a[0].equals("done")){
                     checkpoint.accept("before-outbox");
                     update(c,"insert into outbox values(?)",a[1]);
+                }else if(a[0].equals("fail") || a[0].equals("release")){
+                    update(c,"insert into history(id,gen,owner,event) select id,gen,owner,? from jobs where id=?","worker-"+a[0],a[1]);
                 }
             }
             default -> throw new IllegalArgumentException();
@@ -77,6 +96,12 @@ public class Lab {
         db="jdbc:sqlite:"+args[0];ttl=Integer.parseInt(args[1]);
         try(var c=DriverManager.getConnection(db);var s=c.createStatement()){
             s.execute("pragma journal_mode=WAL");s.execute("create table if not exists jobs(id text primary key,state text,gen integer default 0,owner text,token text,due integer default 0)");s.execute("create table if not exists outbox(id text primary key)");
+        }
+        try(var c=DriverManager.getConnection(db);var s=c.createStatement()){
+            s.execute("create table if not exists history(seq integer primary key,id text not null,gen integer,owner text,event text not null)");
+            s.execute("create index if not exists history_task on history(id,seq)");
+            s.execute("create trigger if not exists job_created after insert on jobs begin insert into history(id,gen,event) values(new.id,new.gen,'created'); end");
+            s.execute("create trigger if not exists job_changed after update of state on jobs when old.state<>new.state begin insert into history(id,gen,owner,event) values(new.id,new.gen,new.owner,old.state||'->'||new.state); end");
         }
         try(var server=new ServerSocket(0,50,InetAddress.getByName("127.0.0.1"))){
             System.out.println(server.getLocalPort());System.out.flush();
