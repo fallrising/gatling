@@ -1,6 +1,6 @@
 import unittest
 
-from grok_ack import inspect
+from grok_ack import delivery_readback, inspect
 
 BASE = "https://github.com/fallrising/gatling/pull/13#issuecomment-"
 TRIGGER = 100
@@ -40,3 +40,19 @@ class PublicReply(unittest.TestCase):
     def test_incomplete_is_not_full_receipt(self):
         self.assertEqual(self.query(comment(101, self.body.rsplit("\n", 1)[0]))["public_status"],
                          "incomplete_public_reply")
+
+    def test_delivery_evidence_requires_one_correlated_coordination_reply(self):
+        issue = "https://github.com/fallrising/gatling/issues/66#issuecomment-"
+        outcome = dict(issue=66, approval=issue+"1", receipt=issue+"2",
+                       delivery_pr="https://github.com/fallrising/gatling/pull/67")
+
+        def read(*replies):
+            return delivery_readback([self.original, *replies], self.query(*replies), outcome)
+
+        self.assertEqual(read()["status"], "awaiting_unique_reply")
+        links = f"\n[批准]({outcome['approval']})、收據 {outcome['receipt']}。交付 {outcome['delivery_pr']}"
+        self.assertEqual(read(comment(101, self.body + links))["status"], "ack_only")
+        full = self.body.replace("收件確認", "協調回覆") + links
+        self.assertEqual(read(comment(101, full))["status"], "ready_for_content_review")
+        self.assertEqual(read(comment(101, full + "0"))["missing"], ["delivery_pr"])
+        self.assertEqual(read(comment(101, full), comment(102, full))["status"], "awaiting_unique_reply")
