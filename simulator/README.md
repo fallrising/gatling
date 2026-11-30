@@ -31,7 +31,11 @@ python3 simulator/bot.py --say '幫我查 hzd 的服務狀態'
 
 ## 與真實 Bot 對照
 
-PR 留言自動喚醒有 [#13 實測回執](https://github.com/fallrising/gatling/pull/13#issuecomment-7258905288)。Issue 監聽限制與每小時巡查取自 [Bot 的 #17 回報](https://github.com/fallrising/gatling/issues/17#issuecomment-7258883512)；模擬巡查事件由測試注入。Grok 也在 [#15 回覆](https://github.com/fallrising/gatling/pull/15#issuecomment-7266622532) 真人單次批准的獨立查驗仍未證實。每次新增能力可先在此取得結果，再挑一個會影響設計的案例送到 PR 做實際校準。
+Grok Bot 側更新（2026-11-30）：真實行為以 [docs/grok-bot.md](../docs/grok-bot.md) 為準。PR 留言自動喚醒有 [#13 實測回執](https://github.com/fallrising/gatling/pull/13#issuecomment-7258905288)。Issue 留言不會即時喚醒，要等 Bot 電腦上的輪詢（設定約每 5 分鐘；該電腦可能休眠，延遲可到數小時）。此限制取自 [Bot 的 #17 回報](https://github.com/fallrising/gatling/issues/17#issuecomment-7258883512)，輪詢間隔與休眠延遲其後由 [#15 校準](https://github.com/fallrising/gatling/pull/15#issuecomment-7270306687) 更正；模擬巡查事件仍由測試注入。Grok 也在 [#15 取證回覆](https://github.com/fallrising/gatling/pull/15#issuecomment-7266622532) 說明真人單次批准的獨立查驗仍未證實。
+
+與模擬器的主要差異：模擬器即時回覆，真實回執可能延遲或因背景批准卡過期而缺席；模擬器回覆是口語，真實回覆第一行為固定前綴「Grok Bot 收件確認」或「Grok Bot 協調回覆」；模擬器對 `owner_chat` 會立即產出 status／verify 派工，真實每筆派工都要 KC 在聊天中對該次操作明確核准。短時間沒有回執，不應判定為未喚醒。
+
+每次新增能力可先在此取得結果，再挑一個會影響設計的案例送到 PR 做實際校準。
 
 ## PR 留言核定實驗 011
 
