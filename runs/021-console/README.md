@@ -14,3 +14,5 @@
 ## 總體審查交接
 
 下一個步驟是把最新版架構、安裝與來源、操作台、開發工作包、租約與授權邊界交給指定 Claude Code Opus 5.5 跨切面審查，將採納修正保存在獨立里程碑。
+
+本輪將 challenge 發到 [PR #48](https://github.com/fallrising/gatling/pull/48#issuecomment-7273198576)。331 秒觀察窗結束時，PR 僅有原始測試留言，[#49](https://github.com/fallrising/gatling/issues/49) 尚無命令。端到端收件、派送、回貼及通知仍待確認，保留該 issue 以便後續補驗。[歷史 PR 自述](https://github.com/fallrising/gatling/pull/13#issuecomment-7258905288)與[#15 的能力描述](https://github.com/fallrising/gatling/pull/15#issuecomment-7270306687)可供對照。
