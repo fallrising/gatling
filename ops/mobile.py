@@ -32,7 +32,7 @@ def service_status():
                                    text=True).strip()
 
 
-def reconcile(host, issue, state, queue):
+def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=True):
     endpoint = f"repos/fallrising/gatling/issues/{issue}/comments"
     items = thread(endpoint)
     seen = {item["body"].split("\n", 1)[0]: item for item in items}
@@ -40,13 +40,25 @@ def reconcile(host, issue, state, queue):
     sent = state / "sent"
     for folder in [outbox, sent]:
         folder.mkdir(parents=True, exist_ok=True)
-    for item in items:
+    for item in items if accept else ():
+        if item.get("updated_at") != item.get("created_at"):
+            continue
         key = f"mobile-{item['id']}"
         if item["body"] == f"status {host}" and not (outbox / key).exists():
             dispatch.publish(state, outbox / key, service_status())
         if item["body"] == f"verify {host}":
+            if routes is not None:
+                dispatch.publish(routes, routes / key, issue)
+                if json.loads((routes / key).read_text()) != issue:
+                    raise ValueError("dispatch source mismatch")
             dispatch.enqueue(queue, {"id": key, "kind": dispatch.KIND, "sha": dispatch.worker.SHA})
     for path in (queue / "receipts").iterdir():
+        binding = routes / path.name if routes is not None else None
+        if binding and binding.exists():
+            if json.loads(binding.read_text()) != issue:
+                continue
+        elif not legacy:
+            continue
         key = "job-" + path.name
         if not (outbox / key).exists():
             receipt = json.loads(path.read_text())
@@ -65,12 +77,66 @@ def reconcile(host, issue, state, queue):
         dispatch.publish(state, sent / path.name, {"url": item["html_url"]})
 
 
+def discover(host):
+    label = "gatling:" + host
+    numbers = set()
+    for page in range(1, sys.maxsize):
+        batch = gh(f"repos/fallrising/gatling/issues?state=open&labels=gatling%3A{host}&per_page=100&page={page}")
+        for item in batch:
+            if ("pull_request" not in item and item["state"] == "open" and not item["locked"]
+                    and item["user"]["login"] == "fallrising" and label in {x["name"] for x in item["labels"]}):
+                numbers.add(item["number"])
+        if len(batch) < 100:
+            return numbers
+
+
+def tick(host, fixed, dynamic):
+    routes = STATE / (host + "-routes")
+    routes.mkdir(parents=True, exist_ok=True, mode=0o700)
+    errors = []
+    try:
+        active = discover(host) if dynamic else set()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        active = set()
+        errors.append(f"discovery: {type(exc).__name__}")
+    pending = set()
+    for binding in routes.iterdir():
+        if not binding.name.startswith("mobile-"):
+            continue
+        number = json.loads(binding.read_text())
+        # A durable binding is the admission record, including after a crash
+        # between source publication and queue publication.
+        if not (dispatch.ROOT / "jobs" / binding.name).exists():
+            dispatch.enqueue(dispatch.ROOT, {"id": binding.name, "kind": dispatch.KIND, "sha": dispatch.worker.SHA})
+        sent = STATE / f"{host}-{number}" / "sent" / ("job-" + binding.name)
+        if not sent.exists():
+            pending.add(number)
+    for instance in STATE.glob(f"{host}-*"):
+        suffix = instance.name[len(host) + 1:]
+        if suffix.isdecimal() and any(not (instance / "sent" / p.name).exists()
+                                      for p in (instance / "outbox").glob("*")):
+            pending.add(int(suffix))
+    for issue in sorted(active | pending | {fixed}):
+        instance = STATE / f"{host}-{issue}"
+        instance.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with (instance / "lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                reconcile(host, issue, instance, dispatch.ROOT, routes=routes,
+                          legacy=issue == fixed, accept=issue == fixed or issue in active)
+            except (OSError, subprocess.CalledProcessError) as exc:
+                errors.append(f"issue {issue}: {type(exc).__name__}")
+    if errors:
+        raise RuntimeError(", ".join(errors))
+
+
 if __name__ == "__main__":
-    host, issue = sys.argv[1:]
-    if not re.fullmatch("[a-z0-9-]{1,40}", host) or not issue.isdecimal():
-        sys.exit("invalid host or issue")
-    instance = STATE / f"{host}-{issue}"
-    instance.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with (instance / "lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        reconcile(host, issue, instance, dispatch.ROOT)
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("host")
+    parser.add_argument("issue", type=int)
+    parser.add_argument("--discover", action="store_true")
+    args = parser.parse_args()
+    if not re.fullmatch("[a-z0-9-]{1,40}", args.host) or args.issue <= 0:
+        parser.error("invalid host or issue")
+    tick(args.host, args.issue, args.discover)
