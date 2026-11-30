@@ -116,12 +116,16 @@ def admit(issue, host, comment, root=STATE):
     restore_admission(root, decision)
 
 
-def blob(repo, source, name):
+def blob_id(repo, source, name):
     entry = workspace.git(repo, "ls-tree", source, "--", name).split("\t")
     check(len(entry) == 2 and entry[1] == name and entry[0].startswith("100644 blob "), "expected regular file")
     oid = entry[0].split()[2]
     check(int(workspace.git(repo, "cat-file", "-s", oid)) <= 128 * 1024, "input too large")
-    return workspace.git(repo, "cat-file", "blob", oid)
+    return oid
+
+
+def blob(repo, source, name):
+    return workspace.git(repo, "cat-file", "blob", blob_id(repo, source, name))
 
 
 def target(package):
@@ -170,12 +174,30 @@ def build(job_path):
     workspace.git(cwd, "push", "origin", f"HEAD:refs/heads/{branch}")
 
 
+def approval_url(job):
+    key = job["id"]
+    path = STATE / "approvals" / key
+    check(path.is_file(), "missing durable approval")
+    approval = json.loads(path.read_text())
+    cid = approval["comment_id"]
+    check(type(cid) is int and cid > 0, "invalid approval id")
+    issue = job["package"]["issue"]
+    url = f"https://github.com/{job['package']['repo']}/issues/{issue}#issuecomment-{cid}"
+    decision = json.loads((STATE / "decisions" / str(cid)).read_text())
+    check(decision["status"] == "accepted" and decision["job"] == job and decision["issue"] == issue
+          and decision["comment_id"] == cid and approval["url"] == decision["url"] == url
+          and decision["login"] == "fallrising" and decision["association"] == "OWNER"
+          and decision["created_at"] == decision["updated_at"] and decision["package_sha256"] == key
+          and re.fullmatch("[0-9a-f]{40}", decision["launcher_sha"]), "approval binding mismatch")
+    return url
+
+
 def execute(job):
     validate_job(job)
-    approval = STATE / "approvals" / job["id"]
-    publish_local(STATE, "executions", job["id"],
-                  {"package": job["id"], "launcher_sha": workspace.git(ROOT, "rev-parse", "HEAD"), "started": dispatch.now(),
-                   "approval": json.loads(approval.read_text())["url"] if approval.exists() else None})
+    approved_by = approval_url(job)
+    execution = {"package": job["id"], "launcher_sha": workspace.git(ROOT, "rev-parse", "HEAD"),
+                 "started": dispatch.now(), "approval": approved_by}
+    check(publish_local(STATE, "executions", job["id"], execution) == execution, "attempt already started")
     p = job["package"]
     job_dir = STATE / "jobs" / job["id"]
     branch, _ = target(p)
@@ -183,7 +205,7 @@ def execute(job):
         "git@github.com:" + p["repo"] + ".git", "https://github.com/" + p["repo"] + ".git"},
           "source repo mismatch")
     workspace.git(ROOT, "fetch", "--quiet", "origin", "refs/heads/main")
-    subprocess.run(["git", "merge-base", "--is-ancestor", p["source_sha"], "FETCH_HEAD"], cwd=ROOT, check=True)
+    subprocess.run(["git", "merge-base", "--is-ancestor", p["source_sha"], "FETCH_HEAD"], cwd=ROOT, check=True, timeout=120)
     record = workspace.run(ROOT, STATE / "workspaces", job["id"], p["source_sha"], branch,
                            [sys.executable, "-B", str(Path(__file__).resolve()), "build", str(job_dir)], timeout=600)
     check(record["status"] == "removed", "build held: see workspace receipt")
@@ -191,18 +213,52 @@ def execute(job):
     return publish_result(job, head)
 
 
+def verify_acceptance(job, head):
+    p = job["package"]
+    approved_by = approval_url(job)
+    execution = json.loads((STATE / "executions" / job["id"]).read_text())
+    check(execution["package"] == job["id"] and execution["approval"] == approved_by
+          and re.fullmatch("[0-9a-f]{40}", execution["launcher_sha"]), "execution binding mismatch")
+    path = STATE / "acceptance" / job["id"]
+    check(path.is_file(), "missing independent acceptance evidence")
+    evidence = json.loads(path.read_text())
+    source = p["source_sha"]
+    check(workspace.git(ROOT, "rev-list", "--parents", "-n", "1", head) == head + " " + source,
+          "unexpected delivery parent")
+    _, folder = target(p)
+    outputs = sorted(str(folder / name) for name in deliver.FILES)
+    check(workspace.git(ROOT, "diff", "--name-only", source, head).splitlines() == outputs,
+          "unexpected delivery paths")
+    oracle_id = blob_id(ROOT, source, p["acceptance"])
+    cases = oracle.select(p, oracle_id, workspace.git(ROOT, "cat-file", "blob", oracle_id))
+    solution_id = blob_id(ROOT, head, str(folder / "solution.py"))
+    submitted = subprocess.check_output(["git", "cat-file", "blob", solution_id], cwd=ROOT, timeout=120)
+    expected = {"package": job["id"], "source": source, "entrypoint": p["entrypoint"], "oracle_blob": oracle_id,
+                "cases": len(cases), "solution_sha256": hashlib.sha256(submitted).hexdigest()}
+    check(type(evidence.get("cases")) is int and evidence == expected, "acceptance binding mismatch")
+    return approved_by
+
+
 def publish_result(job, head):
+    validate_job(job)
     p = job["package"]
     branch, _ = target(p)
-    execution = STATE / "executions" / job["id"]
-    approved_by = json.loads(execution.read_text()).get("approval") if execution.exists() else None
-    attribution = f"\nApproval {approved_by}" if approved_by else ""
-    check(re.fullmatch("[a-f0-9]{40}", head), "invalid delivered head")
+    check(isinstance(head, str) and re.fullmatch("[a-f0-9]{40}", head), "invalid delivered head")
     check(workspace.git(ROOT, "ls-remote", "--heads", "origin", "refs/heads/" + branch).split()[:1] == [head],
           "remote branch moved")
+    # Older runs kept only their exact PASS tuple. Only readback is possible for them.
+    legacy = not any((STATE / group / job["id"]).exists() for group in ("executions", "acceptance", "approvals"))
+    if legacy:
+        record = json.loads((STATE / "receipts" / job["id"]).read_text())
+        check(record["job"] == job and record["result"].startswith("PASS " + head + " "), "unverified legacy result")
+        attribution = ""
+    else:
+        workspace.git(ROOT, "fetch", "--quiet", "--no-tags", "origin", "refs/heads/" + branch)
+        attribution = "\nApproval " + verify_acceptance(job, head)
     prs = api(p, f"pulls?state=all&base=main&head=fallrising:{branch}")
     check(len(prs) <= 1, "ambiguous delivery PRs")
     if not prs:
+        check(not legacy, "legacy PR missing; operator inspection required")
         deliver.output("gh", "pr", "create", "-R", p["repo"], "--draft", "--base", "main", "--head", branch,
                        "--title", f"Deliver #{p['issue']} · {p['entrypoint']}",
                        "--body", f"Refs #{p['issue']}\nPackage {job['id']}\nSource {p['source_sha']}\nHead {head}{attribution}")
@@ -211,43 +267,95 @@ def publish_result(job, head):
     pr = prs[0]
     check(pr["head"]["sha"] == head and pr["head"]["repo"]["full_name"] == p["repo"]
           and (pr["state"] == "open" or pr.get("merged_at"))
-          and f"Package {job['id']}" in (pr["body"] or "").splitlines()
-          and (not approved_by or attribution.strip() in pr["body"].splitlines()), "PR readback mismatch")
+          and {f"Package {job['id']}", f"Refs #{p['issue']}", f"Source {p['source_sha']}", f"Head {head}"}
+          <= set((pr["body"] or "").splitlines()) and (legacy or attribution.strip() in pr["body"].splitlines()),
+          "PR readback mismatch")
     marker = "Gatling development " + job["id"]
     body = f"{marker}\nPASS · {head}\n{pr['html_url']}{attribution}"
-    url = publish_comment(p, marker, body)
-    return f"PASS {head} {pr['html_url']} {url}"
+    url = publish_comment(p, marker, body, create=not legacy)
+    result = f"PASS {head} {pr['html_url']} {url}"
+    if legacy:
+        check(record["result"] == result, "legacy PASS tuple mismatch")
+    return result
 
 
-def publish_comment(p, marker, body):
+def publish_comment(p, marker, body, *, create=True):
     endpoint = f"repos/{p['repo']}/issues/{p['issue']}/comments"
     lines = deliver.output("gh", "api", "--paginate", endpoint, "--jq", ".[] | @json").splitlines()
     existing = [c for c in map(json.loads, lines) if c["user"]["login"] == "fallrising"
                 and marker in c["body"].splitlines()]
     check(len(existing) <= 1, "ambiguous delivery receipts")
+    check(existing or create, "legacy receipt missing; operator inspection required")
     item = existing[0] if existing else api(p, f"issues/{p['issue']}/comments", "-f", "body=" + body)
     check(api(p, f"issues/comments/{item['id']}")["body"] == body, "receipt readback mismatch")
     return item["html_url"]
 
 
+def valid_ticket(value, key):
+    try:
+        validate_job(value)
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
+    return value if value["id"] == key else None
+
+
+def load_terminal(path):
+    try:
+        return json.loads(path.read_text())
+    except (ValueError, FileNotFoundError):
+        return None
+
+
+def admitted_ticket(root, key):
+    original = valid_ticket(load_terminal(root / "jobs" / key), key)
+    if original is not None:
+        return original
+    for path in (root / "decisions").glob("*"):
+        decision = load_terminal(path)
+        if not isinstance(decision, dict) or decision.get("status") != "accepted":
+            continue
+        job = valid_ticket(decision.get("job"), key)
+        if job is None:
+            continue
+        issue = job["package"]["issue"]
+        expected_url = f"https://github.com/{AUTHORIZED_REPO}/issues/{issue}#issuecomment-{path.name}"
+        if (path.name.isdecimal() and str(decision.get("comment_id")) == path.name
+                and decision.get("issue") == issue and decision.get("package_sha256") == key
+                and decision.get("login") == "fallrising" and decision.get("association") == "OWNER"
+                and decision.get("url") == expected_url):
+            return job
+    return None
+
+
 def report_blocked(root, path):
-    if (root / "reported" / path.name).exists() or (root / "reconciled" / path.name).exists():
+    key = path.name
+    if (root / "reported" / key).exists() or (root / "reconciled" / key).exists():
         return
-    receipt = json.loads(path.read_text())
-    if not receipt["result"].startswith("BLOCKED"):
-        return
-    job = receipt["job"]
-    validate_job(job)
-    key = job["id"]
-    check(key == path.name, "receipt does not match package")
+    receipt = load_terminal(path)
+    valid = isinstance(receipt, dict) and valid_ticket(receipt.get("job"), key) is not None
+    reason = receipt.get("result") if valid else None
+    if not isinstance(reason, str) or not reason.strip():
+        job = admitted_ticket(root, key)
+        check(job is not None, "terminal package has no valid admission evidence")
+        reason = "BLOCKED: inspect local receipt"
+    else:
+        if not reason.startswith("BLOCKED"):
+            return
+        job = receipt["job"]
     record_path = root / "workspaces" / key / "receipt.json"
-    state = json.loads(record_path.read_text())["status"] if record_path.exists() else "not-created"
-    if state not in {"starting", "running", "cleanup_pending", "held", "removed", "not-created"}:
+    workspace_record = load_terminal(record_path)
+    state = workspace_record.get("status") if isinstance(workspace_record, dict) else "unknown"
+    if not record_path.exists():
+        state = "not-created"
+    if state not in ("starting", "running", "cleanup_pending", "held", "removed", "not-created"):
         state = "unknown"
     marker = "Gatling development BLOCKED " + key
     approval = root / "approvals" / key
-    url = json.loads(approval.read_text())["url"] if approval.exists() else "legacy ticket"
-    reason = receipt["result"]
+    pointer = load_terminal(approval)
+    url = pointer.get("url") if isinstance(pointer, dict) else None
+    if not isinstance(url, str) or not re.fullmatch(
+            rf"https://github\.com/{AUTHORIZED_REPO}/issues/{job['package']['issue']}#issuecomment-[1-9][0-9]*", url):
+        url = "no verified approval link"
     if not re.fullmatch(r"BLOCKED: (?:[A-Za-z]{1,64}|previous execution outcome unknown)", reason):
         reason = "BLOCKED: inspect local receipt"
     body = publish_local(root, "blocked-outbox", key,
@@ -261,6 +369,9 @@ def maintenance(root=STATE):
     failures = 0
     for group in ("decisions", "receipts"):
         for path in (root / group).glob("*"):
+            quarantine = f"{group}-{path.name}"
+            if (root / "quarantine" / quarantine).exists():
+                continue
             try:
                 if group == "decisions":
                     decision = json.loads(path.read_text())
@@ -271,7 +382,10 @@ def maintenance(root=STATE):
                     restore_admission(root, decision)
                 else:
                     report_blocked(root, path)
-            except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError):
+            except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                publish_local(root, "quarantine", quarantine, {"status": "BLOCKED", "error": type(exc).__name__})
+                failures += 1
+            except (OSError, subprocess.SubprocessError):
                 failures += 1
     if failures:
         raise ValueError(f"{failures} development record(s) need reconciliation")

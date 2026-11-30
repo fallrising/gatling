@@ -90,8 +90,8 @@ class PackageTest(unittest.TestCase):
                 broken.write_text("{")
                 with self.assertRaises(ValueError):
                     package.maintenance(root)
-                with self.assertRaises(ValueError):
-                    package.maintenance(root)
+                package.maintenance(root)
+                self.assertTrue((root / "quarantine/decisions-3").is_file())
                 self.assertTrue((root / "reported" / key).is_file())
                 broken.unlink()
                 package.maintenance(root)
@@ -100,28 +100,84 @@ class PackageTest(unittest.TestCase):
             self.assertIn("workspace not-created", stored[0]["body"])
             self.assertTrue((root / "reported" / key).is_file())
 
-    def test_delivery_provenance_preserves_legacy_receipt(self):
-        key = package.digest(PKG)
-        job = {"id": key, "package": PKG}
+    def test_legacy_readback_only(self):
+        job = {"id": package.digest(PKG), "package": PKG}
         head = "f" * 40
-        owner_url = "https://github.com/fallrising/gatling/issues/73#issuecomment-41"
+        marker = "Gatling development " + job["id"]
+        pr = {"state": "open", "head": {"sha": head, "repo": {"full_name": PKG["repo"]}}, "html_url": "pr-url",
+              "body": f"Refs #73\nPackage {job['id']}\nSource {PKG['source_sha']}\nHead {head}"}
+        body = f"{marker}\nPASS · {head}\npr-url"
+        comment = {"user": {"login": "fallrising"}, "id": 1, "body": body, "html_url": "comment-url"}
         with tempfile.TemporaryDirectory() as tmp, patch.object(package, "STATE", Path(tmp)):
-            for new_job in [False, True]:
-                calls = []
-                if new_job:
-                    package.publish_local(Path(tmp), "executions", key, {"approval": owner_url})
-                pr = {"state": "open", "head": {"sha": head, "repo": {"full_name": PKG["repo"]}},
-                      "html_url": "https://example.invalid/47"}
-                def api(p, tail, *args):
-                    return [pr] if "body" in pr else []
-                def create(*args):
-                    pr["body"] = args[-1]
-                def comment(p, marker, body):
-                    calls.append(body)
-                    return "receipt-url"
+            record = {"job": job, "result": f"PASS {head} pr-url comment-url"}
+            package.publish_local(Path(tmp), "receipts", job["id"], record)
+            for pr_list, listing, ok in [([], "", False), ([pr], "", False), ([pr], json.dumps(comment), True)]:
+                def read_only_api(p, tail, *fields):
+                    self.assertFalse(fields)
+                    return pr_list if tail.startswith("pulls?") else comment
+                def read_only_cli(*args):
+                    self.assertEqual(args[:3], ("gh", "api", "--paginate"))
+                    return listing
                 with patch.object(package.workspace, "git", return_value=head + "\trefs/heads/work"), patch.object(
-                        package, "api", side_effect=api), patch.object(package.deliver, "output", side_effect=create
-                        ), patch.object(package, "publish_comment", side_effect=comment):
-                    package.publish_result(job, head)
-                self.assertEqual(owner_url in pr["body"], new_job)
-                self.assertEqual(owner_url in calls[0], new_job)
+                        package, "api", side_effect=read_only_api), patch.object(package.deliver, "output",
+                        side_effect=read_only_cli):
+                    if ok:
+                        self.assertEqual(package.publish_result(job, head), record["result"])
+                    else:
+                        with self.assertRaises(ValueError):
+                            package.publish_result(job, head)
+
+    def test_delivery_requires_matching_approval_and_committed_solution(self):
+        import hashlib
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo, state = root / "repo", root / "state"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            state.mkdir()
+            profile_path = repo / PKG["acceptance"]
+            profile_path.parent.mkdir(parents=True)
+            profile_path.write_text(json.dumps({"version": 1, "entrypoint": "answer",
+                                                "cases": [{"args": [], "expected": 1}]}))
+            def commit():
+                package.workspace.git(repo, "add", ".")
+                package.workspace.git(repo, "-c", "user.name=Test", "-c", "user.email=test@localhost",
+                                      "commit", "-m", "test")
+                return package.workspace.git(repo, "rev-parse", "HEAD")
+            source = commit()
+            p = dict(PKG, source_sha=source)
+            key = package.digest(p)
+            job = {"id": key, "package": p}
+            branch, folder = package.target(p)
+            dest = repo / folder
+            dest.mkdir(parents=True)
+            text = "def answer(): return 1\n"
+            (dest / "solution.py").write_text(text)
+            (dest / "test_solution.py").write_text("# fixture\n")
+            head = commit()
+            origin = root / "remote"
+            subprocess.run(["git", "init", "--bare", "-q", str(origin)], check=True)
+            package.workspace.git(repo, "remote", "add", "origin", str(origin))
+            package.workspace.git(repo, "push", "origin", "HEAD:refs/heads/" + branch)
+            url = "https://github.com/fallrising/gatling/issues/73#issuecomment-41"
+            with patch.object(package, "ROOT", repo), patch.object(package, "STATE", state):
+                with self.assertRaisesRegex(ValueError, "missing durable approval"):
+                    package.execute(job)
+                package.publish_local(state, "approvals", key, {"comment_id": 41, "url": url})
+                package.publish_local(state, "decisions", "41",
+                                      {"status": "accepted", "job": job, "comment_id": 41, "url": url, "issue": 73,
+                                       "login": "fallrising", "association": "OWNER", "created_at": "t", "updated_at": "t",
+                                       "package_sha256": key, "launcher_sha": source})
+                package.publish_local(state, "executions", key, {"package": key, "approval": url, "launcher_sha": source})
+                with patch.object(package, "api", side_effect=AssertionError("unexpected GitHub operation")):
+                    with self.assertRaisesRegex(ValueError, "missing independent acceptance"):
+                        package.publish_result(job, head)
+                evidence = {"package": key, "source": source, "oracle_blob": package.blob_id(repo,source,p["acceptance"]),
+                            "entrypoint": "answer", "cases": 1, "solution_sha256": hashlib.sha256(text.encode()).hexdigest()}
+                package.publish_local(state, "acceptance", key, evidence)
+                self.assertEqual(package.verify_acceptance(job, head), url)
+                for field in evidence:
+                    (state/"acceptance"/key).write_text(json.dumps(dict(evidence, **{field: "wrong"})))
+                    with patch.object(package, "api", side_effect=AssertionError("unexpected GitHub operation")):
+                        with self.subTest(field=field), self.assertRaisesRegex(ValueError, "acceptance binding mismatch"):
+                            package.publish_result(job, head)

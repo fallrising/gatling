@@ -68,13 +68,55 @@ def admit_verify(queue, routes, key, issue):
         return
     path = routes / key
     if not path.exists():
-        ticket = json.loads(original.read_text()) if original.exists() else dispatch.verifier_ticket(key)
-        dispatch.validate_identity(ticket)
-        dispatch.publish(routes, path, {"issue": issue, "job": ticket})
+        if (queue / "receipts" / key).exists():
+            # The historical GitHub command proves its issue, not its checkout.
+            dispatch.publish(routes, path, issue)
+        else:
+            ticket = json.loads(original.read_text()) if original.exists() else dispatch.verifier_ticket(key)
+            dispatch.validate_identity(ticket)
+            dispatch.publish(routes, path, {"issue": issue, "job": ticket})
     binding = json.loads(path.read_text())
     if binding_issue(binding) != issue:
         raise ValueError("dispatch source mismatch")
     wake_verifier(queue, key, binding)
+
+
+def read_terminal(path):
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        return None
+
+
+def damaged_payload(binding, key, original):
+    if binding is None:
+        raise ValueError("damaged receipt has no source binding")
+    binding_issue(binding)
+    ticket = binding.get("job") if isinstance(binding, dict) else original
+    sha = "unknown SHA"
+    try:
+        dispatch.validate_identity(ticket)
+        if ticket["id"] == key:
+            sha = ticket["sha"]
+    except ValueError:
+        pass
+    return f"BLOCKED · {sha} · invalid local receipt"
+
+
+def verifier_payload(receipt, binding, key, original):
+    try:
+        job = receipt["job"]
+        if (not isinstance(receipt["result"], str) or not receipt["result"].strip()
+                or not isinstance(receipt["finished"], str) or not receipt["finished"]
+                or not isinstance(job.get("sha"), str) or not job["sha"]
+                or (original is not None and original != job)
+                or (isinstance(binding, dict) and binding.get("job") != job)):
+            raise ValueError("inconsistent local receipt")
+        first = receipt["result"].splitlines()[0]
+        verdict = first if first in {"PASS", "FAIL"} else "BLOCKED"
+        return f"{verdict} · {job['sha']} · {receipt['finished']}"
+    except (TypeError, KeyError, ValueError, AttributeError):
+        return damaged_payload(binding, key, original)
 
 
 @contextmanager
@@ -103,6 +145,8 @@ def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=Tru
         folder.mkdir(parents=True, exist_ok=True)
     for item in items if accept else ():
         key = f"mobile-{item['id']}"
+        if (state / "blocked" / key).exists():
+            continue
         with isolate_record(state, key, errors):
             if not isinstance(item.get("body"), str):
                 raise ValueError("invalid comment body")
@@ -119,24 +163,24 @@ def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=Tru
             if item["body"] == f"verify {host}":
                 admit_verify(queue, routes, key, issue)
     for path in (queue / "receipts").iterdir():
+        if (state / "blocked" / ("receipt-" + path.name)).exists():
+            continue
         with isolate_record(state, "receipt-" + path.name, errors):
             binding = routes / path.name if routes is not None else None
+            record = None
             if binding and binding.exists():
-                if binding_issue(json.loads(binding.read_text())) != issue:
+                record = json.loads(binding.read_text())
+                if binding_issue(record) != issue:
                     continue
             elif not legacy:
                 continue
             key = "job-" + path.name
             if not (outbox / key).exists():
-                receipt = json.loads(path.read_text())
-                if not isinstance(receipt["result"], str) or not receipt["result"].strip():
-                    raise ValueError("empty or invalid worker result")
-                first = receipt["result"].splitlines()[0]
-                verdict = first if first in {"PASS", "FAIL"} else "BLOCKED"
-                dispatch.publish(state, outbox / key,
-                                 f"{verdict} · {receipt['job']['sha']} · {receipt['finished']}")
+                payload = verifier_payload(read_terminal(path), record, path.name,
+                                           read_terminal(queue / "jobs" / path.name))
+                dispatch.publish(state, outbox / key, payload)
     for path in sorted(outbox.iterdir()):
-        if (sent / path.name).exists():
+        if (sent / path.name).exists() or (state / "blocked" / ("outbox-" + path.name)).exists():
             continue
         with isolate_record(state, "outbox-" + path.name, errors):
             marker = f"Gatling {host} / {path.name}"
@@ -178,7 +222,7 @@ def tick(host, fixed, dynamic):
         errors.append(f"discovery: {type(exc).__name__}")
     pending = set()
     for binding in routes.iterdir():
-        if not binding.name.startswith("mobile-"):
+        if not binding.name.startswith("mobile-") or (routes / "blocked" / binding.name).exists():
             continue
         isolated = []
         with isolate_record(routes, binding.name, isolated):

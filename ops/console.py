@@ -54,17 +54,17 @@ def mobile_job(host, number, *, repair=False, queue=None, state=None):
         check(binding is None or binding == issue, "conflicting source binding")
         payload = load(report / "outbox" / name)
         sent = load(report / "sent" / name)
-        job = load(queue / "jobs" / key) if verification else None
-        if isinstance(route, dict):
-            check(route["job"] == job, "source route conflicts with queue ticket")
+        job = mobile.read_terminal(queue / "jobs" / key) if verification else None
         started = load(queue / "started" / key) if verification else None
-        receipt = load(queue / "receipts" / key) if verification else None
-        if receipt and payload is not None:
-            check(job is not None and receipt["job"] == job and job["id"] == key, "local receipt job mismatch")
-            first = receipt["result"].splitlines()[0]
-            verdict = first if first in {"PASS", "FAIL"} else "BLOCKED"
-            check(payload == f"{verdict} · {job['sha']} · {receipt['finished']}",
-                  "outbox conflicts with completed job")
+        terminal = verification and (queue / "receipts" / key).is_file()
+        receipt = mobile.read_terminal(queue / "receipts" / key) if terminal else None
+        damaged = False
+        if terminal and payload is not None:
+            expected = mobile.verifier_payload(receipt, route, key, job)
+            check(payload == expected, "outbox conflicts with completed job")
+            damaged = expected.endswith(" · invalid local receipt")
+            if not damaged:
+                check(job is not None and receipt["job"] == job and job["id"] == key, "local receipt job mismatch")
         marker = f"Gatling {host} / {name}"
         matches = [item for item in mobile.thread(f"repos/{REPO}/issues/{issue}/comments")
                    if item["body"].split("\n", 1)[0] == marker]
@@ -83,16 +83,16 @@ def mobile_job(host, number, *, repair=False, queue=None, state=None):
         if repair and sent is None:
             check(url is not None, "no exact GitHub receipt to adopt")
             if verification:
-                check(binding == issue and job is not None and receipt is not None
-                      and receipt["job"] == job and job["id"] == key, "incomplete local job identity")
+                check(binding == issue and terminal and (damaged or (job is not None and receipt is not None
+                      and receipt["job"] == job and job["id"] == key)), "incomplete local job identity")
             mobile.dispatch.publish(report, report / "sent" / name, {"url": url})
             check(load(report / "sent" / name) == {"url": url}, "sent readback failed")
             changed = True
         return dict(host=host, issue=issue, command_comment=number, command=command["body"],
                     bound_issue=binding, job_id=key if verification else None,
                     pending=(queue / "pending" / key).exists() if verification else None,
-                    started=started, finished=receipt["finished"] if receipt else None,
-                    verdict=receipt["result"].splitlines()[0].split(":")[0] if receipt else None,
+                    started=started, finished=receipt.get("finished") if isinstance(receipt, dict) else None,
+                    verdict=payload.split(" · ", 1)[0] if verification and isinstance(payload, str) else None,
                     outbox=payload is not None, local_delivery=sent is not None or changed,
                     github_receipt=url, repaired=changed)
 
