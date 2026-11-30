@@ -1,0 +1,1 @@
+從最新 main 閱讀 docs/architecture.md、runs/022-review/README.md 及 run.json。先按 #48 的挑戰識別碼與 #49 核對 Grok 是否有遲到回覆，分別記錄觀察、派工、通知。需要拓展開發工作的自動重試、跨機接手或更高權限操作時，先由 owner 核定工作包可執行次數與外部效果的寫入權限，再針對一個故障點設計下一輪。既有合法效果可先由 console 回讀。
