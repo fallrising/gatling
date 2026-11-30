@@ -41,6 +41,19 @@ flowchart LR
 
 兩個 worker 在不同主機競爭；017 中控需在線轉送。這條實驗路徑尚待接入常駐隊列。中控也可以另經 SSH 安裝、更新及排障。[跨機驗收](../runs/017-cross-host/steps.md)
 
+## 中控離線的跨機接手
+
+```mermaid
+flowchart LR
+  H["中控預先准入動態 issue，排程後離線"] --> I["GitHub 工單與固定格式訊息"]
+  A["hzv user timer：首代 claim 後退出，再啟動仲裁"] <--> I
+  B["de-1 user timer：申請接手、讀本機服務狀態"] <--> I
+  A --> D["hzv SQLite：世代核對、效果與唯一收據"]
+  D --> A
+```
+
+019 的兩個 timer 已部署在固定 SHA 的 checkout，安裝紀錄為 `~/.local/share/gatling/offline-019.tsv`。兩機各自維護本機已准入的工單，並按工單回讀結果。兩機共有同一 GitHub owner 身分；本輪限定的工種為唯讀服務狀態。hzv 是單一仲裁端。[離線驗收](../runs/019-offline/README.md)
+
 ## 哪些交給程式，哪些交給 agent
 
 | 工作 | 執行方式 | 完成證據 |
