@@ -5,8 +5,8 @@
   "source_sha": "3b451ede4cb3cc460fd09141eed2c65f3855743e",
   "branch": "lab/009-hzd",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-29T17:01:33.460Z",
+  "status": "accepted",
+  "updated_at": "2026-11-30T01:34:03+00:00",
   "conditions": {
     "host": "hzd",
     "issue": 22,
@@ -14,7 +14,7 @@
     "codex": "0.172.0",
     "gh": "2.101.0",
     "python": "3.13.5",
-    "linger": false
+    "linger": true
   },
   "evidence": [
     {
@@ -32,6 +32,14 @@
       "paths": [
         "runs/009-hzd/README.md"
       ]
+    },
+    {
+      "command": "loginctl show-user ckc -p Linger; systemctl --user is-enabled gatling-005.path gatling-mobile.timer; systemctl --user is-active gatling-005.path gatling-mobile.timer",
+      "exit_code": 0,
+      "summary": "2026-11-30T01:34:03Z: Linger=yes; enabled/enabled; active/active",
+      "paths": [
+        "runs/009-hzd/README.md"
+      ]
     }
   ],
   "outcome": {
@@ -42,8 +50,17 @@
     "checkout": "~/.local/share/gatling/mobile-ops",
     "status_receipt": "https://github.com/fallrising/gatling/issues/22#issuecomment-7259343441",
     "verify_receipt": "https://github.com/fallrising/gatling/issues/22#issuecomment-7259357396",
-    "logout_persistence": "pending; checked Linger=no; access denied"
+    "logout_persistence": "Linger=yes; both units enabled and active. No reboot performed.",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/23",
+          "head": "10972b5d606fac01a99acfde14c061363b460b36",
+          "merge_commit": "bc83a6e9f44befb6fbc83d07d8cf25d83f69eb07"
+        }
+      ]
+    }
   },
-  "human_decision": "hzd administrator to enable Linger for ckc; verify before claiming logout/boot persistence",
+  "human_decision": null,
   "next_prompt": "runs/009-hzd/next.md"
 }
