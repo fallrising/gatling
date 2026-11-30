@@ -5,14 +5,44 @@
   "source_sha": "355fed14744a47de59f8e518202f1387e505cd6f",
   "branch": "lab/023-grok",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T10:19:28.545237+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T10:22:19.590292+00:00",
   "conditions": {
     "contract": "docs/grok-bot.md",
     "operation": "observe only"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops (hzv, 27 tests)",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_grok_ack.py"
+      ]
+    },
+    {
+      "command": "grok_ack.py (PRs 13, 48 and 56)",
+      "exit_code": 0,
+      "paths": [
+        "ops/grok_ack.py",
+        "runs/023-grok/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/56",
+    "implementation_sha": "5aa8e3646f23d4433b9d299e4c3a0a0458a6e5e3",
+    "contract_pr": 55,
+    "positive_control": "https://github.com/fallrising/gatling/pull/13#issuecomment-7258905288",
+    "previous_probe_public_status": "not_observed",
+    "trigger": "https://github.com/fallrising/gatling/pull/56#issuecomment-7275448987",
+    "probe": "gatling-023-ack-01",
+    "trigger_utc": "2026-11-30T10:20:05Z",
+    "observed_utc": "2026-11-30T10:21:52Z",
+    "public_status": "not_observed",
+    "wake": "unknown",
+    "approval_card": "unknown",
+    "requested_dispatches": 0
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/023-grok/next.md"
 }
