@@ -73,6 +73,22 @@ def restore_admission(root, decision):
             dispatch.enqueue(root, job, validate_job)
 
 
+def issue_package(issue, host):
+    item = api({"repo": AUTHORIZED_REPO}, f"issues/{issue}")
+    check(item["user"]["login"] == "fallrising" and item["state"] == "open" and not item["locked"]
+          and "pull_request" not in item and
+          {x["name"] for x in item["labels"] if x["name"].startswith("gatling:")} == {"gatling:" + host},
+          "invalid development issue")
+    check(isinstance(item["body"], str) and len(item["body"]) <= 8192, "invalid issue body")
+    try:
+        package = json.loads(item["body"])
+    except json.JSONDecodeError:
+        raise ValueError("invalid issue JSON") from None
+    validate(package)
+    check(package["issue"] == issue, "package references another issue")
+    return package
+
+
 def admit(issue, host, comment, root=STATE):
     words = comment["body"].split()
     if len(words) < 2 or words[:2] != ["develop", host]:
@@ -93,18 +109,8 @@ def admit(issue, host, comment, root=STATE):
             record["package_sha256"] = key
             check(record["login"] == "fallrising" and record["association"] == "OWNER"
                   and record["updated_at"] == record["created_at"], "invalid approval identity or edited comment")
-            item = api({"repo": AUTHORIZED_REPO}, f"issues/{issue}")
-            check(item["user"]["login"] == "fallrising" and item["state"] == "open" and not item["locked"]
-                  and "pull_request" not in item and
-                  {x["name"] for x in item["labels"] if x["name"].startswith("gatling:")} == {"gatling:" + host},
-                  "invalid development issue")
-            check(isinstance(item["body"], str) and len(item["body"]) <= 8192, "invalid issue body")
-            try:
-                package = json.loads(item["body"])
-            except json.JSONDecodeError:
-                raise ValueError("invalid issue JSON") from None
+            package = issue_package(issue, host)
             observed = digest(package)
-            check(package["issue"] == issue, "package references another issue")
             if observed != key:
                 record["observed_package_sha256"] = observed
                 raise ValueError(
@@ -168,10 +174,30 @@ def inputs(repo, p):
 def preflight(p):
     key = digest(p)
     head = verify_source(ROOT, p)
-    _, oid, cases = inputs(ROOT, p)
+    spec, oid, cases = inputs(ROOT, p)
     return {"package": key, "issue": p["issue"], "repo": p["repo"], "source_sha": p["source_sha"],
             "observed_main": head, "spec": p["spec"], "entrypoint": p["entrypoint"],
-            "acceptance": p["acceptance"], "oracle_blob": oid, "cases": len(cases)}
+            "acceptance": p["acceptance"], "oracle_blob": oid, "cases": len(cases),
+            "purpose": spec.strip().splitlines()[0].lstrip("# ").strip()[:180]}
+
+
+def mobile_preflight(issue, host):
+    url = f"https://github.com/{AUTHORIZED_REPO}/issues/{issue}"
+    try:
+        p = issue_package(issue, host)
+        result = preflight(p)
+    except (ValueError, RecursionError) as exc:
+        return (f"預檢 BLOCKED · {host} · {url}\n{str(exc)[:400]}\n"
+                f"請修正工單內容後新增一則 `preflight {host}` 留言重新檢查。這次沒有入列。")
+    source = f"https://github.com/{AUTHORIZED_REPO}/blob/{p['source_sha']}"
+    return (f"預檢完成 · {host} · {url}\n\n"
+            f"規格標題：{result['purpose']}\n"
+            f"若批准，{host} 會依[固定版本規格]({source}/{p['spec']}) 實作 `{p['entrypoint']}`，"
+            f"並執行[驗收檔]({source}/{p['acceptance']}) 的 {result['cases']} 個案例。\n"
+            f"來源版本：`{p['source_sha']}`。本次僅預檢。\n\n"
+            f"若同意，請在本工單新增一則留言，完整複製下列一行：\n"
+            f"```text\ndevelop {host} {result['package']}\n```\n"
+            "worker 完成後會在這裡回貼 Draft PR 與驗收收據，遇阻則回貼 BLOCKED。")
 
 
 def build(job_path):
