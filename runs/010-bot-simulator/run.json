@@ -1,0 +1,18 @@
+{
+  "run_id": "010-bot-simulator",
+  "case_id": "local-coordinator-replay",
+  "plan": "runs/010-bot-simulator/README.md",
+  "source_sha": "f94fdbae7c7b587083567c23bb56d626fc4116e1",
+  "branch": "lab/010-bot-simulator",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T05:12:19.614Z",
+  "conditions": {
+    "provider": "Codex CLI",
+    "effects": "local transcript only"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/010-bot-simulator/next.md"
+}
