@@ -6,7 +6,7 @@
 
 1. 在已啟用標籤路由的 hzv 從可信 checkout 執行 `ops/enable-development hzv 17`。安裝器將 mobile 與 development 指向同一個固定版本；部署位置寫入 `~/.local/share/gatling/mobile-routing.tsv`。需要停止新開發時，取消 mobile 的 `GATLING_DEVELOPMENT` drop-in，再 daemon-reload；已入列工作先排空。
 2. 以 owner 在允許的 repo 建立新工單、套用唯一的主機標籤，例如 `gatling:hzv`。內文使用以下 JSON，將 issue 換成新工單號。來源 SHA 必須位於該 repo 的 main 歷史，spec 與 acceptance 都從該 SHA 讀取。此版本支持無網路、標準庫的純 Python 函式。
-3. 將相同 JSON 存為 package.json，執行 `python3 -B ops/package.py digest package.json`，用 owner 身分新增完整留言 `develop hzv <digest>`。共用 owner 認證的協調者也能提交，本輪即屬此情形。修改工作包內容需要新的 digest 與核定。
+3. 將相同 JSON 存為 package.json，在 Gatling checkout 執行 `python3 -B ops/package.py preflight package.json` 讀取該 SHA 的規格、驗收 profile 與案例數，確認符合預期後，使用輸出的 package 摘要，用 owner 身分新增完整留言 `develop hzv <digest>`。共用 owner 認證的協調者也能提交，本輪即屬此情形。修改工作包內容需要新的 digest 與核定。
 4. 標籤 listener 持久保存整份工作包；systemd.path 喚醒開發隊列。Codex 只生成 solution.py 與 test_solution.py。主程式在唯讀、無網路的 bwrap 內驗證至少一個實際測試與獨立 oracle，限定 git 可寫入的路徑，推送、回讀、清理 worktree、開 Draft PR 與回貼原工單。
 5. 核對 PR 和收據的完整 head SHA。若 GitHub 已寫入但回應中斷，先查看 `~/.local/state/gatling/development/workspaces/<digest>/receipt.json`。對已有成功交付紀錄執行 `python3 -B ops/package.py reconcile <digest>`；主程式持有同一 worker 鎖，驗證遠端 head，找回原 PR／收據或補寫，保留先前 BLOCKED 記錄。
 
