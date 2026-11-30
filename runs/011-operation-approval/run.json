@@ -1,0 +1,19 @@
+{
+  "run_id": "011-operation-approval",
+  "case_id": "immutable-operation-approval",
+  "plan": "runs/011-operation-approval/README.md",
+  "source_sha": "81480afb86afb8c76fe3a3b16c039318353a48e7",
+  "branch": "lab/011-operation-approval",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T05:24:31.350Z",
+  "conditions": {
+    "provider": "deterministic simulator",
+    "identity": "synthetic GitHub actors",
+    "context": "existing conversation and prior run 010 reviewed"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/011-operation-approval/next.md"
+}
