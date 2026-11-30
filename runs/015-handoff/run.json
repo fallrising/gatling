@@ -1,0 +1,18 @@
+{
+  "run_id": "015-handoff",
+  "case_id": "C002",
+  "plan": "runs/015-handoff/README.md",
+  "source_sha": "be3cbef48ad208fe2061aed073fd60dd8836d00e",
+  "branch": "lab/015-handoff",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T07:04:13.066453+00:00",
+  "conditions": {
+    "host": "hzv",
+    "concurrency": 1
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
