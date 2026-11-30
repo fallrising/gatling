@@ -1,17 +1,19 @@
 """Ephemeral test CA; both transport and worker authentication are real, local only."""
 import hashlib, os, secrets, socket, ssl, subprocess, tempfile
+import argparse
 from pathlib import Path
 from test_windows import line
 from test_lab import call
 
 
-def run(d):
+def run(d, explicit=False, dns_only=False):
+    endpoint=['127.0.0.1'] if explicit else []
     pw=secrets.token_hex(16)
     def cmd(*args): subprocess.run(args,cwd=d,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     cmd('openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=fixture','-addext','basicConstraints=critical,CA:TRUE','-addext','keyUsage=critical,keyCertSign,cRLSign','-keyout','ca.key','-out','ca.crt')
     for n in ('server','a','b','other'):
         cmd('openssl','req','-new','-newkey','rsa:2048','-nodes','-subj','/CN='+n,'-keyout',n+'.key','-out',n+'.csr')
-        (d/'ext').write_text('subjectAltName=DNS:localhost\nextendedKeyUsage='+('serverAuth' if n=='server' else 'clientAuth')+'\n')
+        (d/'ext').write_text(('subjectAltName=DNS:localhost,IP:127.0.0.1' if explicit and not dns_only else 'subjectAltName=DNS:localhost')+'\nextendedKeyUsage='+('serverAuth' if n=='server' else 'clientAuth')+'\n')
         cmd('openssl','x509','-req','-in',n+'.csr','-CA','ca.crt','-CAkey','ca.key','-CAcreateserial','-days','1','-extfile','ext','-out',n+'.crt')
     cmd('openssl','pkcs12','-export','-inkey','server.key','-in','server.crt','-certfile','ca.crt','-out','server.p12','-passout','pass:'+pw)
     cmd('keytool','-importcert','-noprompt','-storetype','PKCS12','-keystore','trust.p12','-storepass',pw,'-file','ca.crt')
@@ -26,9 +28,10 @@ def run(d):
         try:
             port=int(line(backend)); assert call(port,keys['CONTROL']+' add dev:x')=='OK'
             gate_env={**os.environ,**isolated,**pins,'LAB_KEY_DEV':keys['DEV'],'LAB_KEY_DEV_PEER':keys['DEV_PEER'],'LAB_STORE_PASS':pw}
-            with subprocess.Popen([launcher,'NodeGate',str(port),str(d/'server.p12'),str(d/'trust.p12')],env=gate_env,stdout=subprocess.PIPE,text=True) as gate:
+            with subprocess.Popen([launcher,'NodeGate',str(port),str(d/'server.p12'),str(d/'trust.p12'),*endpoint],env=gate_env,stdout=subprocess.PIPE,text=True) as gate:
                 try:
                     entry=int(line(gate))
+                    if explicit: assert entry==18443
                     def ask(n,msg):
                         ctx=ssl.create_default_context(cafile=str(d/'ca.crt'))
                         if n: ctx.load_cert_chain(d/(n+'.crt'),d/(n+'.key'))
@@ -57,8 +60,13 @@ def run(d):
                     if bundle:
                         cmd('openssl','pkcs12','-export','-inkey','b.key','-in','b.crt','-certfile','ca.crt','-out','b.p12','-passout','pass:'+pw)
                         assert call(port,keys['CONTROL']+' add dev:runtime-smoke')=='OK'
-                        subprocess.run([launcher,'SmokeWorker',str(entry),str(d/'b.p12'),str(d/'trust.p12')],timeout=15,check=True,
+                        completed=subprocess.run([launcher,'SmokeWorker',str(entry),str(d/'b.p12'),str(d/'trust.p12'),*endpoint],timeout=15,capture_output=True,text=True,
                                        env={**isolated,'LAB_STORE_PASS':pw,'LAB_KEY_DEV_PEER':keys['DEV_PEER']})
+                        if dns_only:
+                            assert completed.returncode!=0 and 'SSLHandshakeException' in completed.stderr
+                            assert call(port,keys['READER']+' history dev:runtime-smoke').startswith('ready ')
+                            print('PASS wrong IP SAN rejected before claim');return
+                        completed.check_returncode();print(completed.stdout.strip())
                         assert call(port,keys['CONTROL']+' publish')=='OK'
                         assert call(port,keys['READER']+' history dev:runtime-smoke').startswith('succeeded ')
                     print('PASS authenticated TLS peer + bearer binding, unknown peer, worker-only ingress, valid completion')
@@ -66,4 +74,6 @@ def run(d):
         finally: backend.kill()
 
 if __name__=='__main__':
-    with tempfile.TemporaryDirectory() as d: run(Path(d))
+    p=argparse.ArgumentParser();p.add_argument('--explicit',action='store_true');p.add_argument('--dns-only',action='store_true');args=p.parse_args()
+    if (args.explicit and not os.environ.get('PILOT_BUNDLE')) or (args.dns_only and not args.explicit): p.error('endpoint tests require bundle and explicit mode')
+    with tempfile.TemporaryDirectory() as d: run(Path(d),args.explicit,args.dns_only)
