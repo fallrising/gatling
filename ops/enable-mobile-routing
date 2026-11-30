@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Enable issue discovery on an already initialized host. Keep the legacy inbox.
+set -euo pipefail
+host=${1:?host ID required}
+issue=${2:?legacy issue number required}
+[[ "$host" =~ ^[a-z0-9-]{1,40}$ && "$issue" =~ ^[1-9][0-9]*$ ]]
+src=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+sha=$(git -C "$src" rev-parse HEAD)
+checkout="$HOME/.local/share/gatling/mobile-routing-$sha"
+if [[ ! -d "$checkout" ]]; then
+    git -C "$src" worktree add --detach "$checkout" "$sha"
+fi
+[[ "$(git -C "$checkout" rev-parse HEAD)" == "$sha" ]]
+[[ -z "$(git -C "$checkout" status --porcelain)" ]]
+systemctl --user is-active --quiet gatling-mobile.timer
+read -r installed_host installed_issue _ < "$HOME/.local/share/gatling/mobile-install.tsv"
+[[ "$installed_host" == "$host" && "$installed_issue" == "$issue" ]]
+dir="$HOME/.config/systemd/user/gatling-mobile.service.d"
+mkdir -p "$dir"
+tmp=$(mktemp "$dir/.routing.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp" <<UNIT
+[Service]
+ExecStart=
+ExecStart=/usr/bin/python3 -B "$checkout/ops/mobile.py" $host $issue --discover
+UNIT
+mv "$tmp" "$dir/20-gatling-routing.conf"
+systemctl --user daemon-reload
+printf '%s\t%s\t%s\t%s\n' "$host" "$issue" "$sha" "$checkout" > "$HOME/.local/share/gatling/mobile-routing.tsv"

@@ -106,7 +106,7 @@ def tick(host, fixed, dynamic):
         number = json.loads(binding.read_text())
         # A durable binding is the admission record, including after a crash
         # between source publication and queue publication.
-        if not (dispatch.ROOT / "jobs" / binding.name).exists():
+        if not (dispatch.ROOT / "receipts" / binding.name).exists():
             dispatch.enqueue(dispatch.ROOT, {"id": binding.name, "kind": dispatch.KIND, "sha": dispatch.worker.SHA})
         sent = STATE / f"{host}-{number}" / "sent" / ("job-" + binding.name)
         if not sent.exists():
