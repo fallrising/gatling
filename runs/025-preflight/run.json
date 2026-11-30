@@ -5,16 +5,44 @@
   "source_sha": "1e5014adc20880cbbf8d1a50c072eba14995a182",
   "branch": "lab/025-preflight",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T11:17:17.518294+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T11:19:45.780982+00:00",
   "conditions": {
     "controls": [
       51,
       52
     ]
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "unittest discover -s ops (32 tests on hzv)",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_preflight.py"
+      ]
+    },
+    {
+      "command": "package.py preflight - (issue 51)",
+      "exit_code": 0,
+      "paths": [
+        "ops/package.py"
+      ]
+    },
+    {
+      "command": "package.py preflight - (issue 52; expected missing spec)",
+      "exit_code": 1,
+      "paths": [
+        "ops/package.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/60",
+    "implementation_sha": "024df727d92cdafc5c92b5095d57eef9c3ab96c7",
+    "cases_previewed": 83,
+    "missing_path": "cases/022-intentionally-missing-spec.md",
+    "new_jobs": 0
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/025-preflight/next.md"
 }

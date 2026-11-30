@@ -5,8 +5,8 @@
   "source_sha": "ecc90a09a7c90af2dd8884035daa80212cad8c1d",
   "branch": "lab/024-diagnosis",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T10:26:22.363264+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T11:19:45.780982+00:00",
   "conditions": {
     "target": 49,
     "control": 39
@@ -35,8 +35,27 @@
     "target_stage": "command_not_observed",
     "target_checked_at": "2026-11-30T10:25:50Z",
     "pr56_public_reply": "not_observed",
-    "posted_dispatches": 0
+    "posted_dispatches": 0,
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/57",
+          "head": "77e72e65a0898d80f2e7facac6174767eb03057e",
+          "merge_commit": "65c295ebb6c1cdd7ee99de80f620a43b8a9e18eb"
+        }
+      ]
+    },
+    "later_observation": {
+      "command": "https://github.com/fallrising/gatling/issues/49#issuecomment-7276128412",
+      "receipt": "https://github.com/fallrising/gatling/issues/49#issuecomment-7276153930",
+      "seconds": 63,
+      "result": "success",
+      "active": "active",
+      "substate": "waiting",
+      "client_attribution": "shared owner",
+      "private_notification": "unverified"
+    }
   },
-  "human_decision": "KC can authorize one status hzv dispatch in Grok chat for issue #49.",
+  "human_decision": null,
   "next_prompt": "runs/024-diagnosis/next.md"
 }
