@@ -51,3 +51,5 @@ Grok Bot 在 GitHub 上與 Codex 及其他 agent 共用 `fallrising` 身分，�
 - 模擬器在 `owner_chat` 明確要求時立即產生 `status`／`verify` 派工效果；真實每筆派工都要 KC 在聊天中對該次操作核准。
 
 #17 較早回報曾寫「每小時巡查」，後續以 #15 的約 5 分鐘輪詢與可能長休眠為準。
+
+發布端在建立審查卡前可使用 Gatling 的[單次送審程序](../runs/039-review-gate/README.md)。目前驗證範圍為同一持久發布主機上的替身 adapter。正式 routine 的接入、平台卡片回讀與回滾另行驗收。
