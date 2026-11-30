@@ -19,18 +19,37 @@ RUN = Path("runs/012-development")
 MODEL = "gpt-6.2-sol"
 FILES = ("solution.py", "test_solution.py")
 
+TEST_OUTPUT_BYTES = 128 * 1024
+TEST_ADDRESS_SPACE = 192 * 1024 * 1024
+TEST_CPU_SECONDS = 5
+TEST_WALL_SECONDS = 30
+TEST_TMP_BYTES = 16 * 1024 * 1024
+
 
 def output(*args, cwd=None):
     return subprocess.check_output(args, cwd=cwd, text=True, timeout=90).strip()
 
 
 def sandbox(folder, *args):
-    return output("timeout", "30", "bwrap", "--die-with-parent", "--unshare-all",
-                  "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr",
-                  "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
-                  "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
-                  "--ro-bind", str(folder), "/case", "--chdir", "/case",
-                  "/usr/bin/python3", "-B", *args)
+    # Set process limits inside the namespace, after bwrap has created its supervisor.
+    cmd = ["bwrap", "--die-with-parent", "--unshare-all", "--cap-drop", "ALL",
+           "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr",
+           "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+           "--proc", "/proc", "--dev", "/dev", "--size", str(TEST_TMP_BYTES), "--tmpfs", "/tmp",
+           "--ro-bind", str(folder), "/case", "--chdir", "/case",
+           "/usr/bin/prlimit", f"--as={TEST_ADDRESS_SPACE}", f"--cpu={TEST_CPU_SECONDS}",
+           "--nproc=1", f"--fsize={TEST_OUTPUT_BYTES + 1}", "--", "/usr/bin/python3", "-B", *args]
+    with tempfile.TemporaryFile() as capture:
+        completed = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=capture,
+                                   stderr=subprocess.STDOUT, timeout=TEST_WALL_SECONDS)
+        capture.seek(0)
+        data = capture.read(TEST_OUTPUT_BYTES + 1)
+    if len(data) > TEST_OUTPUT_BYTES:
+        raise ValueError("sandbox output limit exceeded")
+    if completed.returncode:
+        sys.stderr.write(data.decode(errors="replace"))
+        completed.check_returncode()
+    return data.decode(errors="replace").strip()
 
 
 def generate(prompt=None, destination=RUN):
