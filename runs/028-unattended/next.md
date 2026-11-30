@@ -1,0 +1,1 @@
+請對 fallrising/gatling 做整體設計 review。從 main 的 docs/architecture.md 與 runs/028-unattended/run.json 開始，沿 issue #66 和兩個 PR 找回一次完整交付。使用已授權的 Claude Code Opus 5.5 獨立檢查人與 agent 的決策邊界、哪些工單／主機／工種固定、哪些由資料決定、GitHub 收據與 VPS 執行證據、重試與補償、跨機接手及工作區清理。分清已實測和僅有設計的部分。把發現按影響列為可獨立驗收的改動，再依優先序開下一輪實驗。Grok 整合排在整體 review 後。
