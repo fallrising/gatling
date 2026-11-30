@@ -1,0 +1,61 @@
+{
+  "run_id": "019-offline",
+  "case_id": "C002",
+  "plan": "runs/019-offline/README.md",
+  "source_sha": "ad0fea6591343eeef25417e9d9bb35762c3638b0",
+  "branch": "lab/019-offline",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T08:31:54.954771+00:00",
+  "conditions": {
+    "authority": "hzv",
+    "successor": "de-1",
+    "mailbox": "admitted owner issue",
+    "scope": "fixed read-only check; shared GitHub identity; one SQLite authority"
+  },
+  "evidence": [
+    {
+      "command": "unittest discover -s runs/019-offline",
+      "exit_code": 0,
+      "paths": [
+        "runs/019-offline/test_offline.py"
+      ]
+    },
+    {
+      "command": "issue 44 and local lease inspection on both hosts",
+      "exit_code": 0,
+      "paths": [
+        "runs/019-offline/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "issue": 44,
+    "draft_pr": "https://github.com/fallrising/gatling/pull/43",
+    "installed_sha": "91b15752ad89490ff817b61ea72548f3629654b3",
+    "dispatch_exit_utc": "2026-11-30T08:29:48Z",
+    "start_utc": "2026-11-30T08:30:10Z",
+    "first_claim": {
+      "owner": "hzv",
+      "token": 1,
+      "at": 1796027414,
+      "expires_at": 1796027426
+    },
+    "successor_claim": {
+      "owner": "de-1",
+      "token": 2,
+      "at": 1796027430
+    },
+    "effects": 1,
+    "receipts": 1,
+    "finished_tokens": [
+      2,
+      2
+    ],
+    "receipt": "https://github.com/fallrising/gatling/issues/44#issuecomment-7273001798",
+    "laptop_relays_after_dispatch": 0,
+    "scope_note": "First process terminated. Resumed stale worker before completion covered in 017; 019 regression separately rejects a stale mailbox result."
+  },
+  "human_decision": null,
+  "next_prompt": "runs/019-offline/next.md"
+}

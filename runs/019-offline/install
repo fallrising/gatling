@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+src=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+sha=$(git -C "$src" rev-parse HEAD)
+home="$HOME/.local/share/gatling/offline-$sha"
+if [[ ! -e "$home" ]]; then git -C "$src" worktree add --detach "$home" "$sha"; fi
+[[ "$(git -C "$home" rev-parse HEAD)" == "$sha" && -z "$(git -C "$home" status --porcelain)" ]]
+units="$HOME/.config/systemd/user"
+mkdir -p "$units"
+cat > "$units/gatling-019.service" <<UNIT
+[Unit]
+Description=Reconcile approved cross-host handoffs
+[Service]
+Type=oneshot
+SuccessExitStatus=75
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/python3 -B "$home/runs/019-offline/offline.py" tick
+UNIT
+cat > "$units/gatling-019.timer" <<UNIT
+[Unit]
+Description=Check locally admitted cross-host handoffs
+[Timer]
+OnStartupSec=3
+OnUnitInactiveSec=7
+AccuracySec=1
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl --user daemon-reload
+systemctl --user enable --now gatling-019.timer
+printf '%s\t%s\n' "$sha" "$home" > "$HOME/.local/share/gatling/offline-019.tsv"

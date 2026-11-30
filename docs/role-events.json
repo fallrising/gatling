@@ -120,5 +120,31 @@
     "issue": 22,
     "change": "已啟用標籤探索、來源綁定與固定頻道相容。",
     "evidence": "https://github.com/fallrising/gatling/issues/42#issuecomment-7272480659"
+  },
+  {
+    "event": "added",
+    "host": "hzv",
+    "role": "lease-authority",
+    "delivery": "github-issue-mailbox",
+    "operations": [
+      "verify-005-active"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 44,
+    "change": "019 常駐離線接手 timer，動態工單先於本機准入",
+    "evidence": "https://github.com/fallrising/gatling/issues/44#issuecomment-7273001798"
+  },
+  {
+    "event": "added",
+    "host": "de-1",
+    "role": "lease-successor",
+    "delivery": "github-issue-mailbox",
+    "operations": [
+      "verify-005-active"
+    ],
+    "operator": "Codex coordinator",
+    "issue": 44,
+    "change": "019 常駐離線接手 timer，動態工單先於本機准入",
+    "evidence": "https://github.com/fallrising/gatling/issues/44#issuecomment-7273001798"
   }
 ]
