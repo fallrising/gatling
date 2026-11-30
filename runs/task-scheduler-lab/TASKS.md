@@ -7,6 +7,7 @@
 |M3 崩潰窗口|完成，PR #75|完成交易前後殺 JVM；發布暫停不妨礙新任務|
 |M4 唯讀任務歷史|本輪實作與驗收|`history TASK [AFTER_SEQ]`：狀態、世代、領取者、失效／拒絕及死因，最多 50 事件，不回傳租約 token|
 |M5a 單機身分|已實作並本機驗證|IdentityLab 專用入口：control 入列／發布、reader 查歷史、dev 與 verify 各領固定工種；冒用對方租約被拒。|
+|M5b 本機接手預演|已實作並本機驗證|兩個不同身分同領 dev 工種，租約不可交換；過期接手與重啟換 key。|
 |M5b 第一台遠端 worker|待規劃／部署另需批准|Tailscale、主機身分、授權工種、斷線重連，仍只有一個權威服務|
 |GitHub 看板入口|未開始整合|批准版本入列、去重、同單回報；沿用 Gatling 已有實驗，不把 PR 建立本身當核准|
 |真實 agent 與 gateway|未開始整合|先確認可重用的 repo、API、授權，再接 pi/Codex 與驗收|
@@ -16,4 +17,4 @@ M4 查詢是本機協定，不是 GitHub 留言命令。歷史從啟用新版起
 
 重跑 M5a：沿用 README 的 Java 21／JDBC 環境，額外編譯 IdentityLab.java，執行 `python3 test_identity.py`。測試啟動隔離的新資料庫與一次性 bearer key；每種 worker 僅一個身分，尚無輪替或同工種多身分。原始 Lab 是無認證基準，不能與 IdentityLab 共用資料庫對外服務。
 
-下次任務：提出 M5b 雙 VPS 試點方案，列出 Tailscale 節點映射、憑證輪替、允許的連線、斷線復原、停機與回滾；實際部署前另行核准。
+M5b 本機預演：沿用 M5a 環境執行 `python3 test_peers.py`。[雙 VPS 試點方案與下一次任務](PILOT.md)；實際部署前另行核准。

@@ -1,4 +1,5 @@
 {
+  "M5b_local":{"stage":"tested","test":"test_peers.py PASS; M1-M5a regression PASS","base":"652040cf84d35852fa43dfcaeaf5f798da7d04ec","branch":"lab/scheduler-peers"},
   "M5a": {"base":"81732bab8a1a5dcf268e84902961077a3a27993c","branch":"lab/scheduler-identities","stage":"tested","test":"test_identity.py, test_lab.py, test_windows.py PASS"},
   "M4": {"base":"f5bb8a03f37eca041bab637d932a5864048dfce8","branch":"lab/scheduler-history","stage":"tested","test":"test_lab.py + test_windows.py PASS","board":"runs/task-scheduler-lab/TASKS.md"},
   "M3": {"base":"77e3ccf6c32f70e5253b455e71be59c852820239","branch":"lab/scheduler-crash","pr":75,"test":"test_windows.py PASS before-outbox, after-commit, before-sink"},

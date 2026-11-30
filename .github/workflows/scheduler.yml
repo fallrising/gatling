@@ -20,3 +20,4 @@ jobs:
           python3 test_lab.py
           python3 test_windows.py
           python3 test_identity.py
+          python3 test_peers.py
