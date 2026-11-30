@@ -9,6 +9,7 @@
 |M5a 單機身分|已實作並本機驗證|IdentityLab 專用入口：control 入列／發布、reader 查歷史、dev 與 verify 各領固定工種；冒用對方租約被拒。|
 |M5b 本機接手預演|已實作並本機驗證|兩個不同身分同領 dev 工種，租約不可交換；過期接手與重啟換 key。|
 |M5c 本機入口綁定|本機驗證|NodeGate：mTLS peer 憑證指紋須和 worker bearer 匹配；不轉送控制與查詢。|
+|M5d 入口容量|已實作並本機驗證|兩個活動 handler；超額不碰隊列、閒置槽回收後恢復領取。|
 |第一台遠端 worker|待規劃／部署另需批准|Tailscale、主機身分、授權工種、斷線重連，仍只有一個權威服務|
 |GitHub 看板入口|未開始整合|批准版本入列、去重、同單回報；沿用 Gatling 已有實驗，不把 PR 建立本身當核准|
 |真實 agent 與 gateway|未開始整合|先確認可重用的 repo、API、授權，再接 pi/Codex 與驗收|

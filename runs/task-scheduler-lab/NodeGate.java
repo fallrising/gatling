@@ -4,6 +4,7 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
+import java.util.concurrent.*;
 
 /** Loopback pilot gate. Peer identity comes from TLS, never a client field. */
 public class NodeGate {
@@ -17,14 +18,24 @@ public class NodeGate {
     private static KeyStore store(String path,char[] pass)throws Exception{
         var ks=KeyStore.getInstance("PKCS12");try(var in=new FileInputStream(path)){ks.load(in,pass);}return ks;
     }
-    private static void handle(SSLSocket client,int port,Map<String,String> keys){
+    // Pilot has exactly two workers. This bounds active handlers, not the OS backlog.
+    static final int MAX_ACTIVE=2;
+    static final int ADMISSION_MS=5000;
+    private static void handle(SSLSocket client,int port,Map<String,String> keys,long deadline){
         try(client){
-            client.setSoTimeout(5000);client.startHandshake();
+            client.setSoTimeout(ADMISSION_MS);client.startHandshake();
             byte[] cert=client.getSession().getPeerCertificates()[0].getEncoded();
             String key=keys.get(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(cert)));
             var in=client.getInputStream();var out=client.getOutputStream();
             var buf=new ByteArrayOutputStream();int ch=-1;
-            while(buf.size()<513 && (ch=in.read())>=32 && ch<127)buf.write(ch);
+            while(buf.size()<513){
+                long remaining=deadline-System.nanoTime();
+                if(remaining<=0)return;
+                client.setSoTimeout((int)Math.max(1,TimeUnit.NANOSECONDS.toMillis(remaining)));
+                ch=in.read();if(ch<32 || ch>=127)break;
+                buf.write(ch);
+            }
+            if(System.nanoTime()-deadline>=0)return;
             // Require exactly one terminated ASCII command; never log request bytes.
             String[] fields=buf.toString(StandardCharsets.US_ASCII).split(" ",-1);
             if(ch!='\n' || buf.size()>512 || key==null || fields.length<2 || !MessageDigest.isEqual(key.getBytes(StandardCharsets.US_ASCII),fields[0].getBytes(StandardCharsets.US_ASCII)) ||
@@ -48,7 +59,19 @@ public class NodeGate {
         var tls=SSLContext.getInstance("TLSv1.3");tls.init(km.getKeyManagers(),tm.getTrustManagers(),null);
         try(var server=(SSLServerSocket)tls.getServerSocketFactory().createServerSocket(0,32,InetAddress.getByName("127.0.0.1"))){
             server.setNeedClientAuth(true);System.out.println(server.getLocalPort());System.out.flush();
-            while(true){var c=(SSLSocket)server.accept();Thread.startVirtualThread(()->handle(c,backend,keys));}
+            var slots=new Semaphore(MAX_ACTIVE);
+            var timer=new ScheduledThreadPoolExecutor(1);
+            timer.setRemoveOnCancelPolicy(true);
+            while(true){
+                var c=(SSLSocket)server.accept();
+                if(!slots.tryAcquire()){c.close();continue;}
+                long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(ADMISSION_MS);
+                Thread.startVirtualThread(()->{
+                    // Interruptible virtual-thread socket I/O: bound the whole handler as well.
+                    var alarm=timer.schedule(Thread.currentThread()::interrupt,ADMISSION_MS+7000,TimeUnit.MILLISECONDS);
+                    try{handle(c,backend,keys,deadline);}finally{alarm.cancel(false);slots.release();}
+                });
+            }
         }
     }
 }

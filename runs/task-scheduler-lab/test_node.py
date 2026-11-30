@@ -30,6 +30,19 @@ def run(d):
                         if n: ctx.load_cert_chain(d/(n+'.crt'),d/(n+'.key'))
                         with socket.create_connection(('127.0.0.1',entry),timeout=5) as tcp,ctx.wrap_socket(tcp,server_hostname='localhost') as s:
                             s.sendall((msg+'\n').encode());return s.makefile().readline().strip()
+                    # Two authenticated idle sessions occupy the pilot budget. Excess work
+                    # is rejected before TLS/forwarding; no retry or load generator here.
+                    ctx=ssl.create_default_context(cafile=str(d/'ca.crt'))
+                    ctx.load_cert_chain(d/'a.crt',d/'a.key')
+                    def idle():
+                        return ctx.wrap_socket(socket.create_connection(('127.0.0.1',entry),timeout=9),server_hostname='localhost')
+                    with idle() as first, idle() as second:
+                        try: ask('a',keys['DEV']+' claim')
+                        except (ssl.SSLError,ConnectionResetError): pass
+                        else: raise AssertionError('excess session admitted')
+                        for held in (first,second): assert held.recv(1)==b''
+                    assert call(port,keys['READER']+' history dev:x').startswith('ready ')
+                    print('PASS two-slot admission, excess rejected, idle slots reclaimed without queue mutation')
                     try: assert not ask(None,keys['DEV']+' claim')
                     except (ssl.SSLError,ConnectionResetError): pass
                     for n,k in [('a','DEV_PEER'),('b','DEV'),('other','DEV'),('a','CONTROL')]: assert ask(n,keys[k]+' claim')=='DENIED'

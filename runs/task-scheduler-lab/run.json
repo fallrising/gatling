@@ -1,4 +1,5 @@
 {
+  "M5d":{"stage":"tested","test":"test_node.py bounded admission PASS; four regression scripts PASS","base":"6a31bc2f44b41b8d1e6bce70c6d1a0271ce2480a","branch":"lab/scheduler-ingress-cap"},
   "M5c":{"stage":"tested","test":"test_node.py PASS, all four previous scripts PASS","base":"d0835b64c22692e5ec463cc4515e5aca2806c283","branch":"lab/scheduler-node-binding"},
   "M5b_local":{"stage":"tested","test":"test_peers.py PASS; M1-M5a regression PASS","base":"652040cf84d35852fa43dfcaeaf5f798da7d04ec","branch":"lab/scheduler-peers"},
   "M5a": {"base":"81732bab8a1a5dcf268e84902961077a3a27993c","branch":"lab/scheduler-identities","stage":"tested","test":"test_identity.py, test_lab.py, test_windows.py PASS"},
