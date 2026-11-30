@@ -4,7 +4,8 @@ import json
 import sys
 from pathlib import Path
 
-ROLES = ('hzv', 'de-1')
+# These are deployment functions, not hostnames. Never infer stable IDs from names.
+ROLES = ('scheduler', 'remote-worker')
 
 
 def inspect(status, bindings):
