@@ -84,8 +84,11 @@ def issue_package(issue, host):
     check(isinstance(item["body"], str) and len(item["body"]) <= 8192, "invalid issue body")
     try:
         package = json.loads(item["body"])
-    except json.JSONDecodeError:
-        raise ValueError("invalid issue JSON") from None
+    except (ValueError, RecursionError):
+        raise ValueError(
+            f"工單 #{issue} 的正文無法解析成工作包 JSON。"
+            f"請改成 v1 工作包的單層 JSON 物件，再新增 `preflight {host}` 留言取得新的批准指令。"
+        ) from None
     validate(package)
     check(package["issue"] == issue, "package references another issue")
     return package
