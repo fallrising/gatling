@@ -17,5 +17,8 @@
 - 候選封存 SHA-256：`183254676c9fde966f91ef82c1b543d5a550ddbb96ac0577db0870c0c99c7acd`。本機保留於 `$XDG_STATE_HOME/gatling/scheduler-pilot/artifacts/<來源commit>/pilot.tar.gz`（預設 `~/.local/state`）。沒有公開上傳二進位或密鑰。
 - **部署紀錄：NOT_DEPLOYED。** 環境僅本機；無部署批准、無遠端包傳輸、無服務啟停、無 ACL 變更、無遠端回滾。候選包是否准入與供應鏈簽章／授權仍須獨立審核。
 
+## M5k · 分階段核准案，NOT_DEPLOYED
+本機用 M5j 的確切封存重驗 digest、解壓、無系統 Java PATH 的 JDBC 寫讀與清理。另測錯包於解壓前拒絕。設計決策：現包只支援 loopback；先提請兩台各自的短暫相容性驗收，不把它當作跨機或 ACL 驗收。[範圍、窗口、回滾與待決策](APPROVAL.md)。本輪沒有 SSH 傳輸、遠端啟停、改 ACL 或部署批准。
+
 ## 後續紀錄規則
 每次嘗試新增事件，不覆寫失敗紀錄：UTC 起訖、owner／批准連結、目標角色、來源 SHA 與包 digest、實際改動、驗收證據、結果（未部署／失敗／已部署／已回滾）、回滾負責人與復原查證。沒有做的操作明記「未執行」，不把預案寫成實績。主機 ID、位址、憑證和 ACL 全文只放私有位置。

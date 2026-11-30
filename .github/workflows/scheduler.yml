@@ -31,6 +31,7 @@ jobs:
           mkdir "$RUNNER_TEMP/unpacked"
           tar -xzf "$RUNNER_TEMP/pilot.tar.gz" -C "$RUNNER_TEMP/unpacked"
           (cd "$RUNNER_TEMP/unpacked"; sha256sum -c SHA256SUMS --quiet)
+          python3 test_host_smoke.py "$RUNNER_TEMP/pilot.tar.gz"
           python3 test_runtime_abi.py
           python3 runtime_abi.py probe "$(jq -c . "$RUNNER_TEMP/unpacked/ABI.json")"
           PILOT_BUNDLE="$RUNNER_TEMP/unpacked" python3 test_node.py
