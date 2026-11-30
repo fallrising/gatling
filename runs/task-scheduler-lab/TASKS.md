@@ -15,6 +15,7 @@
 |M5g 指定 port 預檢|完成，未部署|[TCP/18443 無監聽、連線 refused，兩台 SSH PATH 無 java；交接與核准門檻](PORT.md)|
 |M5h Java 執行包|本機驗收完成|[驗證封存檔、解壓後無系統 Java 完成 mTLS 假任務](RUNTIME.md)|
 |M5i 原生 ABI 預檢|兩台靜態核對完成|Debian 13 x86_64；受測包需求均可見，尚未遠端執行。|
+|M5j 輸入鎖定與候選包|本機驗收；未部署|[產品決策、失敗／修正、成品 digest 與部署帳本](REVIEW.md)|
 |第一台遠端 worker|待規劃／部署另需批准|Tailscale、主機身分、授權工種、斷線重連，仍只有一個權威服務|
 |GitHub 看板入口|未開始整合|批准版本入列、去重、同單回報；沿用 Gatling 已有實驗，不把 PR 建立本身當核准|
 |真實 agent 與 gateway|未開始整合|先確認可重用的 repo、API、授權，再接 pi/Codex 與驗收|
