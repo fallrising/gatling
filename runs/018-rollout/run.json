@@ -1,0 +1,20 @@
+{
+  "run_id": "018-rollout",
+  "case_id": "C002",
+  "plan": "runs/018-rollout/README.md",
+  "source_sha": "86c3ba4537ac0212dbc37e78b746665a4291604f",
+  "branch": "lab/018-rollout",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T08:03:12.500735+00:00",
+  "conditions": {
+    "hosts": [
+      "de-1",
+      "hzd"
+    ]
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
