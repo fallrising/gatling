@@ -22,3 +22,4 @@ jobs:
           python3 test_identity.py
           python3 test_peers.py
           python3 test_node.py
+          python3 test_pilot_preflight.py
