@@ -158,6 +158,11 @@ def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=Tru
                     dispatch.publish(state, outbox / key, f"BLOCKED · {exc}")
             if item.get("updated_at") != item.get("created_at"):
                 continue
+            if (development and item["body"] == f"preflight {host}"
+                    and item["user"]["login"] == "fallrising" and item.get("author_association") == "OWNER"
+                    and item.get("created_at") and not (outbox / key).exists()):
+                import package
+                dispatch.publish(state, outbox / key, package.mobile_preflight(issue, host))
             if item["body"] == f"status {host}" and not (outbox / key).exists():
                 dispatch.publish(state, outbox / key, service_status())
             if item["body"] == f"verify {host}":
