@@ -4,6 +4,7 @@ host=${1:?host ID required}
 legacy=${2:?existing fixed inbox required}
 src=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 command -v bwrap >/dev/null
+test -x /usr/bin/prlimit
 command -v timeout >/dev/null
 temp=$(mktemp -d)
 resume_development=false
