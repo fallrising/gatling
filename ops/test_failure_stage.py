@@ -1,4 +1,5 @@
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stdout
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ class FailedBuild(unittest.TestCase):
         for stage in ("generate", "unittest", "oracle", "push", "commit"):
             with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
                 root = Path(tmp)
+                stack.enter_context(redirect_stdout(StringIO()))
                 state = root / "state"
                 package.dispatch.initialize(state)
                 key = package.digest(PKG)
@@ -28,7 +30,9 @@ class FailedBuild(unittest.TestCase):
 
                 def check_stage(current):
                     if current == stage:
-                        raise RuntimeError("private model or command output")
+                        if current == "commit":
+                            raise ValueError("unclassified commit failed")
+                        raise ValueError("PrivateDiagnostic")
 
                 def generate(prompt, destination):
                     check_stage("generate")
@@ -37,7 +41,7 @@ class FailedBuild(unittest.TestCase):
 
                 def verify(*args):
                     check_stage("oracle")
-                    return {"package":key, "entrypoint":PKG["entrypoint"], "cases":1}
+                    return {"package": key, "entrypoint": PKG["entrypoint"], "cases": 1}
 
                 def git(cwd, *args):
                     if args[0] == "rev-parse":
@@ -67,4 +71,5 @@ class FailedBuild(unittest.TestCase):
                 else:
                     self.assertEqual(stage, observed)
                     self.assertIn(f"failure_stage={stage}", body)
-                self.assertNotIn("private", body)
+                    self.assertIn("PrivateDiagnostic", (state / "receipts" / key).read_text())
+                self.assertNotIn("PrivateDiagnostic", body)

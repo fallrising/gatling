@@ -144,15 +144,14 @@ def development_job(digest, root=None):
               and re.fullmatch("[0-9a-f]{40}", acceptance.get("oracle_blob", ""))
               and re.fullmatch("[0-9a-f]{64}", acceptance.get("solution_sha256", "")),
               "acceptance evidence mismatch")
+    blocked = bool(receipt and str(receipt.get("result")).startswith("BLOCKED"))
     return dict(digest=digest, approval=approval, execution=execution, acceptance=acceptance,
                 repo=package["repo"], issue=package["issue"],
                 source_sha=package["source_sha"], pending=(root / "pending" / digest).exists(),
                 started=load(root / "started" / digest), finished=receipt.get("finished") if receipt else None,
                 result=receipt.get("result") if receipt else None, reconciled=reconciliation,
-                failure_stage=development.failure_stage(root, digest) if receipt and
-                str(receipt.get("result")).startswith("BLOCKED") else None,
-                readback_pending=bool(receipt and str(receipt.get("result")).startswith("BLOCKED")
-                                      and workspace and workspace.get("status") == "removed" and not reconciliation),
+                failure_stage=development.failure_stage(root, digest) if blocked else None,
+                readback_pending=bool(blocked and workspace and workspace.get("status") == "removed" and not reconciliation),
                 quarantine=load(root / "quarantine" / ("receipts-" + digest)),
                 workspace={k: workspace.get(k) for k in ("attempt", "source", "branch", "status", "head")}
                 if workspace else None)
