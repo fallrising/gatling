@@ -6,6 +6,8 @@ import java.util.*;
 /** Local fixture only. One request per socket; one transaction per request. */
 public class Lab {
     static String db; static int ttl;
+    // In-process observer for the fault harness; never selected by socket requests.
+    static java.util.function.Consumer<String> checkpoint = ignored -> {}; 
     static int update(Connection c,String sql,Object... args) throws SQLException {
         try(var p=c.prepareStatement(sql)){for(int i=0;i<args.length;i++)p.setObject(i+1,args[i]);return p.executeUpdate();}
     }
@@ -17,6 +19,7 @@ public class Lab {
             if(!rows.next())return "EMPTY";
             id=rows.getString(1);
         }
+        checkpoint.accept("before-sink");
         boolean consistent;
         try(var sink=DriverManager.getConnection(db+".sink");var init=sink.createStatement()){
             init.execute("create table if not exists receipts(id text primary key)");
@@ -58,11 +61,16 @@ public class Lab {
             case "done","renew","fail","release" -> {
                 String set=switch(a[0]){case "done" -> "state='publishing',token=null,due=?";case "renew" -> "due=?";default -> retry;};
                 int n=update(c,"update jobs set "+set+" where id=? and gen=? and owner=? and token=? and state='running' and due>?",a[0].equals("renew")?now+ttl:now,a[1],a[2],a[3],a[4],now);
-                if(n==0)r="STALE";else if(a[0].equals("done"))update(c,"insert into outbox values(?)",a[1]);
+                if(n==0)r="STALE";else if(a[0].equals("done")){
+                    checkpoint.accept("before-outbox");
+                    update(c,"insert into outbox values(?)",a[1]);
+                }
             }
             default -> throw new IllegalArgumentException();
             }
-            s.execute("commit");return r;
+            s.execute("commit");
+            if(a[0].equals("done") && r.equals("OK"))checkpoint.accept("after-commit");
+            return r;
         }
     }
     public static void main(String[] args)throws Exception{
