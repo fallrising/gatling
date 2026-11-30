@@ -1,0 +1,63 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import console
+
+
+class MobileConsoleTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.report = self.root / "hzv-39"
+        self.queue = self.root / "queue"
+        for folder in ["outbox", "sent"]:
+            (self.report / folder).mkdir(parents=True)
+        (self.report / "lock").touch()
+        (self.root / "hzv-routes").mkdir()
+        (self.root / "hzv-routes/mobile-44").write_text("39")
+        console.mobile.dispatch.initialize(self.queue)
+        job = {"id": "mobile-44", "sha": "fixed"}
+        (self.queue / "jobs/mobile-44").write_text(json.dumps(job))
+        (self.queue / "receipts/mobile-44").write_text(json.dumps(
+            {"result": "PASS\nprivate detail", "job": job, "finished": "now"}))
+        self.payload = "PASS · fixed · now"
+        (self.report / "outbox/job-mobile-44").write_text(json.dumps(self.payload))
+        self.command = {"id": 44, "user": {"login": "fallrising"}, "updated_at": "t", "created_at": "t",
+                        "issue_url": "https://api.github.com/repos/fallrising/gatling/issues/39",
+                        "body": "verify hzv"}
+        self.item = {"id": 55, "body": "Gatling hzv / job-mobile-44\n\n" + self.payload,
+                     "html_url": "https://github.com/fallrising/gatling/issues/39#issuecomment-55"}
+        self.items = [self.item]
+        for call in (patch.object(console.mobile, "gh", return_value=self.command),
+                     patch.object(console.mobile, "thread", side_effect=lambda _: self.items)):
+            call.start()
+            self.addCleanup(call.stop)
+
+    def invoke(self, repair=False):
+        return console.mobile_job("hzv", 44, repair=repair, queue=self.queue, state=self.root)
+
+    def test_loss_of_sent_pointer_and_idempotent_repair(self):
+        self.assertFalse(self.invoke()["local_delivery"])
+        self.assertTrue(self.invoke(True)["repaired"])
+        self.assertFalse(self.invoke(True)["repaired"])
+        self.assertEqual(self.invoke()["github_receipt"], self.item["html_url"])
+
+    def test_conflicting_or_absent_remote_evidence(self):
+        for items in [[], [self.item, self.item], [dict(self.item, body=self.item["body"] + "!")]]:
+            self.items = items
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                self.invoke(True)
+            self.assertFalse((self.report / "sent/job-mobile-44").exists())
+
+    def test_broken_binding_and_changed_local_outbox(self):
+        (self.root / "hzv-routes/mobile-44").write_text("17")
+        with self.assertRaises(ValueError):
+            self.invoke(True)
+        (self.root / "hzv-routes/mobile-44").write_text("39")
+        (self.report / "outbox/job-mobile-44").write_text('"other"')
+        with self.assertRaises(ValueError):
+            self.invoke(True)
