@@ -1,0 +1,43 @@
+{
+  "run_id": "034-failure-stage",
+  "case_id": "C002",
+  "plan": "runs/034-failure-stage/README.md",
+  "source_sha": "9cd79b5f3caf8dad226bfe5535fdf66fe41291f9",
+  "branch": "lab/034-failure-stage",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T16:00:17.567106+00:00",
+  "conditions": {
+    "host": "hzv",
+    "variable": "failed build stage"
+  },
+  "evidence": [
+    {
+      "command": "PYTHONPATH=ops python3 -B -m unittest test_failure_stage",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_failure_stage.py"
+      ]
+    },
+    {
+      "command": "python3 -B -m unittest discover -s ops (40) and -s runs/005-queue-01 (6) on hzv",
+      "exit_code": 0,
+      "paths": [
+        "runs/034-failure-stage/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/74",
+    "implementation_sha": "00a25abfd34b4884d3b42798c6073959e637e03c",
+    "stages": [
+      "generate",
+      "unittest",
+      "oracle",
+      "push"
+    ],
+    "unclassified": "commit"
+  },
+  "human_decision": null,
+  "next_prompt": "runs/034-failure-stage/next.md"
+}
