@@ -1,0 +1,70 @@
+{
+  "run_id": "021-console",
+  "case_id": "C002",
+  "plan": "runs/021-console/README.md",
+  "source_sha": "bb6a3061488aaea83f97b2a871acaa5412e37a25",
+  "branch": "lab/021-console",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T08:46:20.256246+00:00",
+  "conditions": {
+    "host": "hzv",
+    "compensation": "one missing local sent pointer, disposable copy",
+    "grok": "live Draft PR challenge, read-only status if bot policy permits",
+    "identity": "shared fallrising GitHub login"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_console.py"
+      ]
+    },
+    {
+      "command": "console.py mobile hzv 7272177957; replay.py hzv 7272177957",
+      "exit_code": 0,
+      "paths": [
+        "ops/console.py",
+        "runs/021-console/replay.py"
+      ]
+    },
+    {
+      "command": "console.py development DIGEST; console.py lease DATABASE 44",
+      "exit_code": 0,
+      "paths": [
+        "ops/console.py",
+        "runs/021-console/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/48",
+    "console_commit": "86a24ae94e492514093d9e97f3a7dd1f79e7da82",
+    "mobile_receipt": "https://github.com/fallrising/gatling/issues/39#issuecomment-7272200343",
+    "isolated_sent_pointer_repair": [
+      true,
+      false
+    ],
+    "lease_job": "44",
+    "lease_receipt_token": 2,
+    "lease_events": 4,
+    "package_digest": "4119f81b4503c942185f875a4cf17b783081137684402a1907b082a2fe5f9f29",
+    "development_receipt": "https://github.com/fallrising/gatling/issues/46#issuecomment-7273097080",
+    "grok_probe": {
+      "challenge": "https://github.com/fallrising/gatling/pull/48#issuecomment-7273198576",
+      "issue": "https://github.com/fallrising/gatling/issues/49",
+      "sent_at": "2026-11-30T08:40:21Z",
+      "observed_at": "2026-11-30T08:45:52Z",
+      "elapsed_seconds": 331,
+      "pr_comments": 1,
+      "destination_comments": 0,
+      "ack": "unobserved",
+      "dispatch": "unobserved",
+      "notification": "unobserved",
+      "status": "end-to-end unverified; issue left open for late arrival"
+    }
+  },
+  "human_decision": null,
+  "next_prompt": "runs/021-console/next.md"
+}

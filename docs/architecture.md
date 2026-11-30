@@ -72,3 +72,14 @@ flowchart LR
 - SSH 別名屬於發起連線那台裝置的設定。新裝置用已驗證的 tailnet 名稱或 IP，核對 SSH 主機金鑰。操作文件與角色紀錄使用邏輯主機 ID；實際端點與憑證留在受管理的主機設定。
 - Linger 讓服務帳號的 user manager 可隨開機啟動、登出後繼續執行。作用範圍包含該帳號的其他已啟用 user units；須盤點既有服務及 agent 用量。
 - 現有工單根據 GitHub 作者辨識來源。能以 owner 身分發文的 Bot 同樣能派送已開放操作。加入重啟、部署或跨主機寫入前，需驗證能區分本人核定與 Bot 轉交，並按主機限制執行權限。
+
+
+## 值班操作台
+
+| 要查的問題 | 讀取的證據 | 補償入口 |
+| --- | --- | --- |
+| mobile 命令卡在哪一段 | 工單原留言、來源綁定、入列與執行時間、outbox、sent、GitHub 回貼全文 | `ops/console.py mobile HOST COMMENT_ID --repair-sent`，在同一工單鎖內採用已存在的唯一完整收據 |
+| 哪台曾持有租約 | `ops/console.py lease DATABASE JOB`，一次 SQLite 快照讀取 claim、到期、世代、效果與收據 | 重播或接手採既有仲裁流程 |
+| 開發工作包有沒有交付 | `ops/console.py development DIGEST`，讀取已驗證套件、worker 結案與工作區收據 | `ops/package.py reconcile DIGEST` 依已保存交付 head 及遠端 PR 完成後段對帳 |
+
+CLI 在保存該筆狀態的主機執行，hzv 的本輪 checkout 是 `~/.local/share/gatling/021`。工作包的結果與獨立補登分列保存，方便追查先前的 BLOCKED。[021 實驗與重播](../runs/021-console/README.md)
