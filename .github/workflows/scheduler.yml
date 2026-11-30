@@ -39,6 +39,7 @@ jobs:
           python3 test_node.py
           python3 test_node.py --explicit
           python3 test_node.py --explicit --dns-only
+          python3 test_node.py --explicit --handoff
           python3 test_pilot_preflight.py
           python3 test_port_precheck.py
           python3 test_phase_a_account.py
