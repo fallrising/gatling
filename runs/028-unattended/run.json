@@ -1,0 +1,18 @@
+{
+  "run_id": "028-unattended",
+  "case_id": "C002",
+  "plan": "runs/028-unattended/README.md",
+  "source_sha": "14cb7fbb386ec36f66ac3f8aec69b56070c59535",
+  "branch": "lab/028-unattended",
+  "owner": "Codex",
+  "status": "claimed",
+  "updated_at": "2026-11-30T11:59:13.303626+00:00",
+  "conditions": {
+    "host": "hzv",
+    "variable": "unattended delivery after approval"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": "runs/028-unattended/next.md"
+}
