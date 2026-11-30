@@ -1,0 +1,45 @@
+"""Ephemeral test CA; both transport and worker authentication are real, local only."""
+import hashlib, os, secrets, socket, ssl, subprocess, tempfile
+from pathlib import Path
+from test_windows import line
+from test_lab import call
+
+
+def run(d):
+    pw=secrets.token_hex(16)
+    def cmd(*args): subprocess.run(args,cwd=d,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    cmd('openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=fixture','-addext','basicConstraints=critical,CA:TRUE','-addext','keyUsage=critical,keyCertSign,cRLSign','-keyout','ca.key','-out','ca.crt')
+    for n in ('server','a','b','other'):
+        cmd('openssl','req','-new','-newkey','rsa:2048','-nodes','-subj','/CN='+n,'-keyout',n+'.key','-out',n+'.csr')
+        (d/'ext').write_text('subjectAltName=DNS:localhost\nextendedKeyUsage='+('serverAuth' if n=='server' else 'clientAuth')+'\n')
+        cmd('openssl','x509','-req','-in',n+'.csr','-CA','ca.crt','-CAkey','ca.key','-CAcreateserial','-days','1','-extfile','ext','-out',n+'.crt')
+    cmd('openssl','pkcs12','-export','-inkey','server.key','-in','server.crt','-certfile','ca.crt','-out','server.p12','-passout','pass:'+pw)
+    cmd('keytool','-importcert','-noprompt','-storetype','PKCS12','-keystore','trust.p12','-storepass',pw,'-file','ca.crt')
+    keys={k:secrets.token_hex(32) for k in ('CONTROL','DEV','DEV_PEER','READER','VERIFY')}
+    env={**os.environ,**{'LAB_KEY_'+k:v for k,v in keys.items()}}
+    pins={'LAB_PIN_'+k:hashlib.sha256(ssl.PEM_cert_to_DER_cert((d/(n+'.crt')).read_text())).hexdigest() for k,n in [('DEV','a'),('DEV_PEER','b')]}
+    with subprocess.Popen(['java','IdentityLab',str(d/'jobs'),'60000'],env=env,stdout=subprocess.PIPE,text=True) as backend:
+        try:
+            port=int(line(backend)); assert call(port,keys['CONTROL']+' add dev:x')=='OK'
+            gate_env={**os.environ,**pins,'LAB_KEY_DEV':keys['DEV'],'LAB_KEY_DEV_PEER':keys['DEV_PEER'],'LAB_STORE_PASS':pw}
+            with subprocess.Popen(['java','NodeGate',str(port),str(d/'server.p12'),str(d/'trust.p12')],env=gate_env,stdout=subprocess.PIPE,text=True) as gate:
+                try:
+                    entry=int(line(gate))
+                    def ask(n,msg):
+                        ctx=ssl.create_default_context(cafile=str(d/'ca.crt'))
+                        if n: ctx.load_cert_chain(d/(n+'.crt'),d/(n+'.key'))
+                        with socket.create_connection(('127.0.0.1',entry),timeout=5) as tcp,ctx.wrap_socket(tcp,server_hostname='localhost') as s:
+                            s.sendall((msg+'\n').encode());return s.makefile().readline().strip()
+                    try: assert not ask(None,keys['DEV']+' claim')
+                    except (ssl.SSLError,ConnectionResetError): pass
+                    for n,k in [('a','DEV_PEER'),('b','DEV'),('other','DEV'),('a','CONTROL')]: assert ask(n,keys[k]+' claim')=='DENIED'
+                    assert ask('a',keys['DEV']+' publish')=='DENIED'
+                    lease=ask('b',keys['DEV_PEER']+' claim').split();assert lease[:3]==['dev:x','1','worker-dev-peer']
+                    assert ask('b',keys['DEV_PEER']+' done dev:x 1 '+lease[3])=='OK'
+                    assert call(port,keys['CONTROL']+' publish')=='OK'
+                    print('PASS authenticated TLS peer + bearer binding, unknown peer, worker-only ingress, valid completion')
+                finally: gate.kill()
+        finally: backend.kill()
+
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory() as d: run(Path(d))
