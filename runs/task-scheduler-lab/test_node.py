@@ -18,11 +18,15 @@ def run(d):
     keys={k:secrets.token_hex(32) for k in ('CONTROL','DEV','DEV_PEER','READER','VERIFY')}
     env={**os.environ,**{'LAB_KEY_'+k:v for k,v in keys.items()}}
     pins={'LAB_PIN_'+k:hashlib.sha256(ssl.PEM_cert_to_DER_cert((d/(n+'.crt')).read_text())).hexdigest() for k,n in [('DEV','a'),('DEV_PEER','b')]}
-    with subprocess.Popen(['java','IdentityLab',str(d/'jobs'),'60000'],env=env,stdout=subprocess.PIPE,text=True) as backend:
+    bundle=os.environ.get('PILOT_BUNDLE')
+    launcher=str(Path(bundle).resolve()/'launch') if bundle else 'java'
+    isolated={'PATH':'/nonexistent','LD_LIBRARY_PATH':'','CLASSPATH':'','JAVA_HOME':''} if bundle else {}
+    env.update(isolated)
+    with subprocess.Popen([launcher,'IdentityLab',str(d/'jobs'),'60000'],env=env,stdout=subprocess.PIPE,text=True) as backend:
         try:
             port=int(line(backend)); assert call(port,keys['CONTROL']+' add dev:x')=='OK'
-            gate_env={**os.environ,**pins,'LAB_KEY_DEV':keys['DEV'],'LAB_KEY_DEV_PEER':keys['DEV_PEER'],'LAB_STORE_PASS':pw}
-            with subprocess.Popen(['java','NodeGate',str(port),str(d/'server.p12'),str(d/'trust.p12')],env=gate_env,stdout=subprocess.PIPE,text=True) as gate:
+            gate_env={**os.environ,**isolated,**pins,'LAB_KEY_DEV':keys['DEV'],'LAB_KEY_DEV_PEER':keys['DEV_PEER'],'LAB_STORE_PASS':pw}
+            with subprocess.Popen([launcher,'NodeGate',str(port),str(d/'server.p12'),str(d/'trust.p12')],env=gate_env,stdout=subprocess.PIPE,text=True) as gate:
                 try:
                     entry=int(line(gate))
                     def ask(n,msg):
@@ -50,6 +54,13 @@ def run(d):
                     lease=ask('b',keys['DEV_PEER']+' claim').split();assert lease[:3]==['dev:x','1','worker-dev-peer']
                     assert ask('b',keys['DEV_PEER']+' done dev:x 1 '+lease[3])=='OK'
                     assert call(port,keys['CONTROL']+' publish')=='OK'
+                    if bundle:
+                        cmd('openssl','pkcs12','-export','-inkey','b.key','-in','b.crt','-certfile','ca.crt','-out','b.p12','-passout','pass:'+pw)
+                        assert call(port,keys['CONTROL']+' add dev:runtime-smoke')=='OK'
+                        subprocess.run([launcher,'SmokeWorker',str(entry),str(d/'b.p12'),str(d/'trust.p12')],timeout=15,check=True,
+                                       env={**isolated,'LAB_STORE_PASS':pw,'LAB_KEY_DEV_PEER':keys['DEV_PEER']})
+                        assert call(port,keys['CONTROL']+' publish')=='OK'
+                        assert call(port,keys['READER']+' history dev:runtime-smoke').startswith('succeeded ')
                     print('PASS authenticated TLS peer + bearer binding, unknown peer, worker-only ingress, valid completion')
                 finally: gate.kill()
         finally: backend.kill()

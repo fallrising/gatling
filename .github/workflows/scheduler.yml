@@ -21,6 +21,12 @@ jobs:
           python3 test_windows.py
           python3 test_identity.py
           python3 test_peers.py
-          python3 test_node.py
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          bash build-runtime.sh "$RUNNER_TEMP/pilot"
+          (cd "$RUNNER_TEMP"; sha256sum -c pilot.tar.gz.sha256)
+          mkdir "$RUNNER_TEMP/unpacked"
+          tar -xzf "$RUNNER_TEMP/pilot.tar.gz" -C "$RUNNER_TEMP/unpacked"
+          (cd "$RUNNER_TEMP/unpacked"; sha256sum -c SHA256SUMS --quiet)
+          PILOT_BUNDLE="$RUNNER_TEMP/unpacked" python3 test_node.py
           python3 test_pilot_preflight.py
           python3 test_port_precheck.py

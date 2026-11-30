@@ -1,5 +1,5 @@
 {
-  "M5h":{"stage":"claimed","base":"e034f42777a5e90614ab8c509df730ed1eb31da6","branch":"lab/scheduler-runtime"},
+  "M5h":{"stage":"tested","test":"archive + file SHA256 verified; unpacked isolated PATH mTLS smoke job succeeded","base":"e034f42777a5e90614ab8c509df730ed1eb31da6","branch":"lab/scheduler-runtime"},
   "M5g":{"stage":"tested-deployment-blocked","test":"two unit tests PASS; TCP/18443 refused; no scheduler listener at check; java absent from both SSH PATHs","base":"a13f93ad4f24d1715e43b5de8a0c55bb88d18517","branch":"lab/pilot-port-precheck"},
   "M5f":{"stage":"inventory-verified-acl-pending","test":"5 preflight tests pass; both SSH Self IDs bound_online; worker to scheduler tailnet ping successful","base":"2c68e77373ea80e64e22c9057b09cf0d325ba17a","branch":"lab/disposable-pilot-roles"},
   "M5e":{"stage":"preflight-tested-pilot-blocked","test":"4 tests PASS; actual local inventory exit 2, both role names not visible; ACL unverified","base":"323efd4bf6c0d37cc43953e9ece10f3d7aa09449","branch":"lab/pilot-preflight"},
