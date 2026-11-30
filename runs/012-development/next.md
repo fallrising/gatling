@@ -1,1 +1,1 @@
-從 fallrising/gatling 的 lab/012-development 讀本輪 run.json，從零上下文核對工單、PR、SHA 與 C002 測試。失敗先查看 attempt 收據與保留路徑。
+接手 fallrising/gatling 工單 #29 與 PR #30，固定規格來源 a6903408a8232200fdc09a31c601b4da55904c96，實作 013ad001766824e11ec29a9082ae3608d97d7d57。先回讀 run.json 的證據，從全新 checkout 重跑七個子案例和 83 個 oracle 檢查；由 PR 與遠端 head 核對交付。下一輪若做故障接手，只改變 PR 已開而收據尚未回填的中斷條件。

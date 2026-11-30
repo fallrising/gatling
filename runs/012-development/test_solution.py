@@ -1,7 +1,6 @@
 """Run with `python -m unittest -v test_solution`.
 
 Expected result is one passing test with seven subtests.
-The suite was not executed for this delivery.
 """
 
 import unittest
