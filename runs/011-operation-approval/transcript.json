@@ -1,0 +1,273 @@
+[
+  {
+    "case": "owner approves",
+    "events": [
+      {
+        "input": {
+          "type": "proposal",
+          "plan": {
+            "repo": "fixture/gatling",
+            "pr": 42,
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "host": "de-1",
+            "service": "caddy",
+            "action": "restart",
+            "health_check": "HTTPS returns 200"
+          }
+        },
+        "result": {
+          "decision": "published",
+          "operation": "op-e11d5e6088547738"
+        }
+      },
+      {
+        "input": {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "decision": "approved"
+        }
+      },
+      {
+        "input": {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "requested": "op-e11d5e6088547738",
+          "receipt": {
+            "operation": "op-e11d5e6088547738",
+            "approved_comment": 11,
+            "actor_id": 1001,
+            "simulated_effect": {
+              "action": "restart",
+              "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "health_check": "HTTPS returns 200",
+              "host": "de-1",
+              "pr": 42,
+              "repo": "fixture/gatling",
+              "service": "caddy"
+            }
+          },
+          "decision": "simulated_claim"
+        }
+      }
+    ],
+    "claims": 1,
+    "passed": true
+  },
+  {
+    "case": "bot self-approves",
+    "events": [
+      {
+        "input": {
+          "type": "proposal",
+          "plan": {
+            "repo": "fixture/gatling",
+            "pr": 42,
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "host": "de-1",
+            "service": "caddy",
+            "action": "restart",
+            "health_check": "HTTPS returns 200"
+          }
+        },
+        "result": {
+          "decision": "published",
+          "operation": "op-e11d5e6088547738"
+        }
+      },
+      {
+        "input": {
+          "type": "comment",
+          "actor_id": 2002,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "decision": "unauthorized_actor"
+        }
+      },
+      {
+        "input": {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "requested": "op-e11d5e6088547738",
+          "decision": "missing_approval"
+        }
+      }
+    ],
+    "claims": 0,
+    "passed": true
+  },
+  {
+    "case": "host changed after approval",
+    "events": [
+      {
+        "input": {
+          "type": "proposal",
+          "plan": {
+            "repo": "fixture/gatling",
+            "pr": 42,
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "host": "de-1",
+            "service": "caddy",
+            "action": "restart",
+            "health_check": "HTTPS returns 200"
+          }
+        },
+        "result": {
+          "decision": "published",
+          "operation": "op-e11d5e6088547738"
+        }
+      },
+      {
+        "input": {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "decision": "approved"
+        }
+      },
+      {
+        "input": {
+          "type": "proposal",
+          "plan": {
+            "repo": "fixture/gatling",
+            "pr": 42,
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "host": "hzd",
+            "service": "caddy",
+            "action": "restart",
+            "health_check": "HTTPS returns 200"
+          }
+        },
+        "result": {
+          "decision": "published",
+          "operation": "op-e02d771d640cd866"
+        }
+      },
+      {
+        "input": {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e02d771d640cd866",
+          "requested": "op-e11d5e6088547738",
+          "decision": "superseded"
+        }
+      }
+    ],
+    "claims": 0,
+    "passed": true
+  },
+  {
+    "case": "second approval comment",
+    "events": [
+      {
+        "input": {
+          "type": "proposal",
+          "plan": {
+            "repo": "fixture/gatling",
+            "pr": 42,
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "host": "de-1",
+            "service": "caddy",
+            "action": "restart",
+            "health_check": "HTTPS returns 200"
+          }
+        },
+        "result": {
+          "decision": "published",
+          "operation": "op-e11d5e6088547738"
+        }
+      },
+      {
+        "input": {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "decision": "approved"
+        }
+      },
+      {
+        "input": {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "requested": "op-e11d5e6088547738",
+          "receipt": {
+            "operation": "op-e11d5e6088547738",
+            "approved_comment": 11,
+            "actor_id": 1001,
+            "simulated_effect": {
+              "action": "restart",
+              "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "health_check": "HTTPS returns 200",
+              "host": "de-1",
+              "pr": 42,
+              "repo": "fixture/gatling",
+              "service": "caddy"
+            }
+          },
+          "decision": "simulated_claim"
+        }
+      },
+      {
+        "input": {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 12,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "decision": "already_approved"
+        }
+      },
+      {
+        "input": {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        },
+        "result": {
+          "operation": "op-e11d5e6088547738",
+          "requested": "op-e11d5e6088547738",
+          "decision": "already_claimed"
+        }
+      }
+    ],
+    "claims": 1,
+    "passed": true
+  }
+]

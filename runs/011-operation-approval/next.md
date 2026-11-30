@@ -1,0 +1,1 @@
+請在 fallrising/gatling 讀 runs/011-operation-approval/run.json 與 transcript.json，從 repo 根目錄執行 python3 simulator/approval.py --compare runs/011-operation-approval/transcript.json，核對每一筆決策與四案 1/0/0/1 的認領數。下一輪實測獨立 GitHub 身分前，先確認 Bot/worker 的實際帳號邊界與可用憑證來源，不沿用合成身分。

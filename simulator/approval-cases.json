@@ -1,0 +1,142 @@
+{
+  "policy": {
+    "owner_id": 1001,
+    "allow": [
+      [
+        "de-1",
+        "restart",
+        "caddy"
+      ]
+    ]
+  },
+  "plan": {
+    "repo": "fixture/gatling",
+    "pr": 42,
+    "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "host": "de-1",
+    "service": "caddy",
+    "action": "restart",
+    "health_check": "HTTPS returns 200"
+  },
+  "cases": [
+    {
+      "name": "owner approves",
+      "events": [
+        {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        }
+      ],
+      "decisions": [
+        "published",
+        "approved",
+        "simulated_claim"
+      ],
+      "claims": 1
+    },
+    {
+      "name": "bot self-approves",
+      "events": [
+        {
+          "type": "comment",
+          "actor_id": 2002,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        }
+      ],
+      "decisions": [
+        "published",
+        "unauthorized_actor",
+        "missing_approval"
+      ],
+      "claims": 0
+    },
+    {
+      "name": "host changed after approval",
+      "events": [
+        {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        {
+          "type": "proposal",
+          "plan": {
+            "repo": "fixture/gatling",
+            "pr": 42,
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "host": "hzd",
+            "service": "caddy",
+            "action": "restart",
+            "health_check": "HTTPS returns 200"
+          }
+        },
+        {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        }
+      ],
+      "decisions": [
+        "published",
+        "approved",
+        "published",
+        "superseded"
+      ],
+      "claims": 0
+    },
+    {
+      "name": "second approval comment",
+      "events": [
+        {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 11,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        },
+        {
+          "type": "comment",
+          "actor_id": 1001,
+          "repo": "fixture/gatling",
+          "pr": 42,
+          "comment_id": 12,
+          "body": "核定 op-e11d5e6088547738"
+        },
+        {
+          "type": "claim",
+          "operation": "op-e11d5e6088547738"
+        }
+      ],
+      "decisions": [
+        "published",
+        "approved",
+        "simulated_claim",
+        "already_approved",
+        "already_claimed"
+      ],
+      "claims": 1
+    }
+  ]
+}
