@@ -1,0 +1,39 @@
+{
+  "run_id": "035-grok-handoff",
+  "case_id": "C002",
+  "plan": "runs/035-grok-handoff/README.md",
+  "source_sha": "f5bb8a03f37eca041bab637d932a5864048dfce8",
+  "branch": "lab/035-grok-handoff",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T16:10:23.587247+00:00",
+  "conditions": {
+    "variable": "PR event to existing delivery handoff",
+    "probe": "gatling-035-handoff-01"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops on hzv (41 passed)",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_grok_ack.py"
+      ]
+    },
+    {
+      "command": "read issue #66 approval and PASS; compare #67 head, package digest and merge state",
+      "exit_code": 0,
+      "paths": [
+        "runs/028-unattended/run.json"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/76",
+    "trigger": "https://github.com/fallrising/gatling/pull/76#issuecomment-7284181758",
+    "source_issue": 66,
+    "initial_public_status": "not_observed",
+    "initial_checked_at": "2026-11-30T16:09:38.922230+00:00"
+  },
+  "human_decision": null,
+  "next_prompt": "runs/035-grok-handoff/next.md"
+}

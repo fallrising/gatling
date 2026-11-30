@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import json
+from pathlib import Path
 import re
 import subprocess
 
@@ -50,19 +51,48 @@ def inspect(comments, pr, trigger, probe):
                 incomplete=incomplete, checked_at=datetime.now(timezone.utc).isoformat())
 
 
+def delivery_readback(comments, observation, outcome):
+    """Compare a correlated coordination reply with a recorded successful delivery."""
+    issue = outcome["issue"]
+    source = f"https://github.com/{REPO}/issues/{issue}#issuecomment-"
+    expected = {key: outcome[key] for key in ("approval", "receipt", "delivery_pr")}
+    for field in ("approval", "receipt"):
+        if not re.fullmatch(re.escape(source) + r"[1-9][0-9]*", expected[field]):
+            raise ValueError(f"invalid delivery evidence: {field}")
+    if expected["approval"] == expected["receipt"] or not re.fullmatch(
+            rf"https://github\.com/{REPO}/pull/[1-9][0-9]*", expected["delivery_pr"]):
+        raise ValueError("invalid delivery evidence")
+
+    if observation["public_status"] != "public_reply_observed" or observation["incomplete"]:
+        return {"status": "awaiting_unique_reply"}
+    url = observation["replies"][0]["url"]
+    body = next(c["body"] for c in comments if c["html_url"] == url)
+    if body.splitlines()[0] != "Grok Bot 協調回覆":
+        return {"status": "ack_only", "reply": url}
+    links = {link.rstrip(".,;") for link in re.findall(r"https?://[^\s<>\[\]()`，。；、]+", body)}
+    missing = [key for key, link in expected.items() if link not in links]
+    return {"status": "missing_links" if missing else "ready_for_content_review",
+            "reply": url, "missing": missing}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", type=int)
     parser.add_argument("trigger", type=int, help="original GitHub comment ID")
     parser.add_argument("probe")
+    parser.add_argument("--delivery-run", type=Path, help="run.json of a known successful development job")
     args = parser.parse_args()
     if min(args.pr, args.trigger) < 1 or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", args.probe):
         parser.error("invalid PR, comment or probe ID")
     data = subprocess.check_output(["gh", "api", "--paginate",
                                     f"repos/{REPO}/issues/{args.pr}/comments?per_page=100",
                                     "--jq", ".[] | @json"], text=True, timeout=90)
-    print(json.dumps(inspect([json.loads(line) for line in data.splitlines()],
-                             args.pr, args.trigger, args.probe), ensure_ascii=False))
+    comments = [json.loads(line) for line in data.splitlines()]
+    result = inspect(comments, args.pr, args.trigger, args.probe)
+    if args.delivery_run:
+        outcome = json.loads(args.delivery_run.read_text())["outcome"]
+        result["delivery"] = delivery_readback(comments, result, outcome)
+    print(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == "__main__":
