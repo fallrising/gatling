@@ -42,5 +42,11 @@ Owner 在本輪會話指定沿用兩台既有非 root SSH 帳號並指示執行�
 - 本機解壓成品：原模式、指定 loopback:18443 + 正確 IP SAN 完成 mTLS claim/done；同一 CA 但只有 DNS SAN 時 Java worker 在握手中拒絕，任務仍 ready。測過 wildcard、公網／非候選位址、格式錯誤等拒絕。沒有在 VPS 或 tailnet 上綁定、送包、調 ACL、配發憑證或啟停服務。無遠端回滾項目。
 - 下一輪：讓合成 worker 支援有界的接手預演（暫停首代續租、二代接手、舊結果拒絕），先跑完整本機流程。B 的有效 ACL 與私有 pin 配發仍需核實並另行呈准。
 
+## M5o · 指定 mTLS 入口的完整接手預演，NOT_DEPLOYED
+- 產品決策：只驗換代不足以證明交付唯一；同時驗舊持有人不能產生待發布意圖、權威端接受哪一代完成，以及效果端究竟收了幾份。不將只含 task ID 的收據單獨當作 worker 身分證明。
+- 使用 M5n 原封存（SHA-256 `345062ec3974ede80a25284e1f1bbc070db27c5a11465e7249b8bc1968acc0c3`），重新核對摘要、解壓與逐檔清單；不修改 Java 程式或候選包。`PILOT_BUNDLE=/path/to/unpacked python3 test_node.py --explicit --handoff` 在暫存資料庫與私有測試 CA 上執行。兩個合成 client 使用不同 cert、bearer，均經 IP SAN 驗證連入 127.0.0.1:18443；只有控制端能入列／發布。
+- A/gen1 有效時 B 領不到；A 停止續租，B 在有界窗口取得 gen2。B 持有期間 A 的 renew/release/fail/done 全部 STALE，這時 publish 無工作。B 完成後發布一次，重播 EMPTY。讀回歷史、權威端終態及替身 sink：gen2 持有人一致、唯一 PASS、outbox 空。這不是實際網路斷線、模型執行或兩 VPS 間的可用性證明。
+- 部署紀錄：本次僅本機與 CI，未連 VPS、未送包／發證、未變更 ACL 或服務。B 未核准。下一步：整理 B 執行窗口的私有證書配發、實際 ACL 證據、不同節點上的操作分工與逾時回收，列明 blocker 後另提批准。
+
 ## 後續紀錄規則
 每次嘗試新增事件，不覆寫失敗紀錄：UTC 起訖、owner／批准連結、目標角色、來源 SHA 與包 digest、實際改動、驗收證據、結果（未部署／失敗／已部署／已回滾）、回滾負責人與復原查證。沒有做的操作明記「未執行」，不把預案寫成實績。主機 ID、位址、憑證和 ACL 全文只放私有位置。
