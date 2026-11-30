@@ -5,8 +5,8 @@
   "source_sha": "b3fbe6ea135b6e9cbedb3200e3c60d193643490d",
   "branch": "lab/037-grok-preclaim",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T16:38:58.831240+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T16:51:00.782538+00:00",
   "conditions": {
     "variable": "claim before addIssueComment",
     "probe": "gatling-037-preclaim-01"
@@ -29,7 +29,16 @@
     "public_reply": 7284989192,
     "observed_matching_replies": 1,
     "reported_claim_winner": "B",
-    "reported_post_requests": 1
+    "reported_post_requests": 1,
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/82",
+          "head": "e6191ad9e47dc92594c580f65a365979c96d5ecf",
+          "merge_commit": "6a31bc2f44b41b8d1e6bce70c6d1a0271ce2480a"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/037-grok-preclaim/next.md"

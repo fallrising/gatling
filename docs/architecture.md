@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
   H["Owner 確定問題、規格與驗收"] --> I["GitHub 工單與指定版本"]
-  G["Grok 的 PR 事件觀察／協調"] -.->|"依 Grok 設定與授權"| I
+  G["Grok 讀 PR 與收據，向 KC 摘要"] -.->|"KC 聊天逐次批准後轉交工單命令"| I
   I --> T["三台 VPS 的標籤與固定工單對帳"]
   T -->|"status／verify"| V["本機狀態或固定 verifier"]
   T -->|"preflight hzv"| PF["在原工單列出規格、來源 SHA、驗收案例數及批准指令"]
