@@ -5,14 +5,37 @@
   "source_sha": "652040cf84d35852fa43dfcaeaf5f798da7d04ec",
   "branch": "lab/036-reply-dedup",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T16:24:35.294708+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T16:27:19.467268+00:00",
   "conditions": {
     "variable": "persistent publication claim shared by repeat approvals",
     "scope": "one local database and simulated publisher"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -v -s simulator -p test_reply_publish.py",
+      "exit_code": 0,
+      "paths": [
+        "simulator/test_reply_publish.py"
+      ]
+    },
+    {
+      "command": "python3 -B -m unittest discover -s simulator (11) and -s ops (40), hzv",
+      "exit_code": 0,
+      "paths": [
+        "runs/036-reply-dedup/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/80",
+    "observed_pr": "https://github.com/fallrising/gatling/pull/76",
+    "owner_reported_clicks": 3,
+    "public_replies_observed": 3,
+    "simulated_concurrent_approvals": 3,
+    "simulated_posts": 1,
+    "real_sender_integration": "unverified"
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/036-reply-dedup/next.md"
 }
