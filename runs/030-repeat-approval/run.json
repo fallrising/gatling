@@ -5,8 +5,8 @@
   "source_sha": "fab3b32b60a144977fce321ea1663a33e350afc0",
   "branch": "lab/030-repeat-approval",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-11-30T14:54:53.125050+00:00",
+  "status": "accepted",
+  "updated_at": "2026-11-30T15:22:25.241442+00:00",
   "conditions": {
     "host": "hzv",
     "variable": "repeat approval receipt"
@@ -34,7 +34,16 @@
     "request": "https://github.com/fallrising/gatling/issues/66#issuecomment-7282111947",
     "receipt": "https://github.com/fallrising/gatling/issues/66#issuecomment-7282113329",
     "additional_executions": 0,
-    "additional_deliveries": 0
+    "additional_deliveries": 0,
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/69",
+          "head": "eedd844205db4bc869fe9cf071cdfd1c44af62b1",
+          "merge_commit": "c33d375f4b0ec781f23b2fc95e496e1fb24db3c9"
+        }
+      ]
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/030-repeat-approval/next.md"

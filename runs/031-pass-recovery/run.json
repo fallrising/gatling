@@ -1,0 +1,38 @@
+{
+  "run_id": "031-pass-recovery",
+  "case_id": "C002",
+  "plan": "runs/031-pass-recovery/README.md",
+  "source_sha": "c33d375f4b0ec781f23b2fc95e496e1fb24db3c9",
+  "branch": "lab/031-pass-recovery",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T15:22:25.250091+00:00",
+  "conditions": {
+    "variable": "PASS POST followed by readback timeout"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops (36); python3 -B -m unittest discover -s runs/005-queue-01 (6)",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_pass_recovery.py"
+      ]
+    },
+    {
+      "command": "two maintenance passes against isolated copy of #66 state, real read-only GitHub API, exact PASS tuple and acceptance evidence",
+      "exit_code": 0,
+      "paths": [
+        "runs/031-pass-recovery/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/70",
+    "runtime_sha": "b46407b752ac183261fd1966333c2f698a184e36",
+    "public_receipt": "https://github.com/fallrising/gatling/issues/66#issuecomment-7277846087",
+    "delivery_head": "436b2d2c1970b0cfa4f7f6c9bff2e13333c08f22",
+    "new_github_writes_during_readback": 0
+  },
+  "human_decision": null,
+  "next_prompt": "runs/031-pass-recovery/next.md"
+}
