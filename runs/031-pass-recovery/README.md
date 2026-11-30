@@ -1,0 +1,1 @@
+請從 fallrising/gatling 最新 main 開 031。029 整體審查的第二項指出，交付 PASS 留言寫入 GitHub 後若回讀逾時，本機會先記 BLOCKED，下一輪可能又在同單貼出矛盾的失敗。用暫存 state 和可重播的 GitHub 替身驗證這個時間點；沿用現有 verify_acceptance、原批准、已保存 head 與 worker 鎖完成後段對帳。驗收一個 PR、一則 PASS、零則矛盾的 BLOCKED、沒有新生成；對證據不相符的情況留下可定位的待處理狀態。完成後更新可重跑步驟及證據。

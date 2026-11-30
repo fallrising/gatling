@@ -1,0 +1,17 @@
+{
+  "run_id": "031-pass-recovery",
+  "case_id": "C002",
+  "plan": "runs/031-pass-recovery/README.md",
+  "source_sha": "c33d375f4b0ec781f23b2fc95e496e1fb24db3c9",
+  "branch": "lab/031-pass-recovery",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-11-30T15:18:21.563517+00:00",
+  "conditions": {
+    "variable": "PASS POST followed by readback timeout"
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
