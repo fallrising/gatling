@@ -1,4 +1,5 @@
 """Reconcile the host operations issue with the existing Gatling queue."""
+from contextlib import contextmanager
 import fcntl
 import json
 import os
@@ -14,7 +15,7 @@ STATE = Path.home() / ".local/state/gatling/mobile"
 
 
 def gh(*args):
-    return json.loads(subprocess.check_output(["gh", "api", *args], text=True))
+    return json.loads(subprocess.check_output(["gh", "api", *args], text=True, timeout=45))
 
 
 def thread(endpoint):
@@ -32,55 +33,125 @@ def service_status():
                                    text=True).strip()
 
 
+def binding_issue(binding):
+    number = binding.get("issue") if isinstance(binding, dict) else binding
+    if type(number) is not int or number < 1:
+        raise ValueError("invalid source issue")
+    return number
+
+
+def wake_verifier(queue, key, binding):
+    if (queue / "receipts" / key).exists():
+        return
+    if isinstance(binding, dict):
+        ticket = binding["job"]
+    else:
+        original = queue / "jobs" / key
+        if not original.exists():
+            raise ValueError("legacy source binding has no original verifier ticket")
+        ticket = json.loads(original.read_text())
+    dispatch.validate_identity(ticket)
+    if ticket["id"] != key:
+        raise ValueError("verifier ticket ID conflict")
+    # Admission accepts the pinned identity. The execution host checks its
+    # installed version immediately before it claims or starts the work.
+    dispatch.enqueue(queue, ticket, dispatch.validate_identity)
+
+
+def admit_verify(queue, routes, key, issue):
+    original = queue / "jobs" / key
+    if routes is None:
+        if original.exists():
+            wake_verifier(queue, key, issue)
+        else:
+            dispatch.enqueue(queue, dispatch.verifier_ticket(key))
+        return
+    path = routes / key
+    if not path.exists():
+        ticket = json.loads(original.read_text()) if original.exists() else dispatch.verifier_ticket(key)
+        dispatch.validate_identity(ticket)
+        dispatch.publish(routes, path, {"issue": issue, "job": ticket})
+    binding = json.loads(path.read_text())
+    if binding_issue(binding) != issue:
+        raise ValueError("dispatch source mismatch")
+    wake_verifier(queue, key, binding)
+
+
+@contextmanager
+def isolate_record(state, key, errors):
+    try:
+        yield
+    except (OSError, ValueError, TypeError, IndexError, KeyError, subprocess.SubprocessError) as exc:
+        errors.append((key, exc))
+        if isinstance(exc, (ValueError, TypeError, IndexError, KeyError)):
+            blocked = state / "blocked"
+            blocked.mkdir(exist_ok=True)
+            dispatch.publish(state, blocked / key, {"status": "BLOCKED", "error": type(exc).__name__})
+
+
 def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=True, development=False):
+    errors = []
     endpoint = f"repos/fallrising/gatling/issues/{issue}/comments"
     items = thread(endpoint)
-    seen = {item["body"].split("\n", 1)[0]: item for item in items}
+    seen = {}
+    for comment in items:
+        if isinstance(comment.get("body"), str):
+            seen.setdefault(comment["body"].split("\n", 1)[0], []).append(comment)
     outbox = state / "outbox"
     sent = state / "sent"
     for folder in [outbox, sent]:
         folder.mkdir(parents=True, exist_ok=True)
     for item in items if accept else ():
-        if item.get("updated_at") != item.get("created_at"):
-            continue
         key = f"mobile-{item['id']}"
-        if development and item["body"].startswith("develop "):
-            import package
-            try:
-                package.admit(issue, host, item)
-            except ValueError as exc:
-                dispatch.publish(state, outbox / key, f"BLOCKED · {exc}")
-        if item["body"] == f"status {host}" and not (outbox / key).exists():
-            dispatch.publish(state, outbox / key, service_status())
-        if item["body"] == f"verify {host}":
-            if routes is not None:
-                dispatch.publish(routes, routes / key, issue)
-                if json.loads((routes / key).read_text()) != issue:
-                    raise ValueError("dispatch source mismatch")
-            dispatch.enqueue(queue, {"id": key, "kind": dispatch.KIND, "sha": dispatch.worker.SHA})
-    for path in (queue / "receipts").iterdir():
-        binding = routes / path.name if routes is not None else None
-        if binding and binding.exists():
-            if json.loads(binding.read_text()) != issue:
+        with isolate_record(state, key, errors):
+            if not isinstance(item.get("body"), str):
+                raise ValueError("invalid comment body")
+            if development and item["body"].startswith("develop "):
+                import package
+                try:
+                    package.admit(issue, host, item)
+                except ValueError as exc:
+                    dispatch.publish(state, outbox / key, f"BLOCKED · {exc}")
+            if item.get("updated_at") != item.get("created_at"):
                 continue
-        elif not legacy:
-            continue
-        key = "job-" + path.name
-        if not (outbox / key).exists():
-            receipt = json.loads(path.read_text())
-            first = receipt["result"].splitlines()[0]
-            verdict = first if first in {"PASS", "FAIL"} else "BLOCKED"
-            dispatch.publish(state, outbox / key,
-                             f"{verdict} · {receipt['job']['sha']} · {receipt['finished']}")
+            if item["body"] == f"status {host}" and not (outbox / key).exists():
+                dispatch.publish(state, outbox / key, service_status())
+            if item["body"] == f"verify {host}":
+                admit_verify(queue, routes, key, issue)
+    for path in (queue / "receipts").iterdir():
+        with isolate_record(state, "receipt-" + path.name, errors):
+            binding = routes / path.name if routes is not None else None
+            if binding and binding.exists():
+                if binding_issue(json.loads(binding.read_text())) != issue:
+                    continue
+            elif not legacy:
+                continue
+            key = "job-" + path.name
+            if not (outbox / key).exists():
+                receipt = json.loads(path.read_text())
+                if not isinstance(receipt["result"], str) or not receipt["result"].strip():
+                    raise ValueError("empty or invalid worker result")
+                first = receipt["result"].splitlines()[0]
+                verdict = first if first in {"PASS", "FAIL"} else "BLOCKED"
+                dispatch.publish(state, outbox / key,
+                                 f"{verdict} · {receipt['job']['sha']} · {receipt['finished']}")
     for path in sorted(outbox.iterdir()):
         if (sent / path.name).exists():
             continue
-        marker = f"Gatling {host} / {path.name}"
-        body = marker + "\n\n" + json.loads(path.read_text())
-        item = seen.get(marker)
-        if item is None or item["body"] != body:
-            item = gh(endpoint, "-f", "body=" + body)
-        dispatch.publish(state, sent / path.name, {"url": item["html_url"]})
+        with isolate_record(state, "outbox-" + path.name, errors):
+            marker = f"Gatling {host} / {path.name}"
+            body = marker + "\n\n" + json.loads(path.read_text())
+            matches = seen.get(marker, [])
+            if len(matches) > 1:
+                raise ValueError("ambiguous remote receipt")
+            item = matches[0] if matches else None
+            if item is not None and item["body"] != body:
+                raise ValueError("existing receipt conflicts with outbox")
+            if item is None:
+                item = gh(endpoint, "-f", "body=" + body)
+            dispatch.publish(state, sent / path.name, {"url": item["html_url"]})
+    if errors:
+        raise errors[0][1]
 
 
 def discover(host):
@@ -102,21 +173,22 @@ def tick(host, fixed, dynamic):
     errors = []
     try:
         active = discover(host) if dynamic else set()
-    except (OSError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, IndexError, subprocess.SubprocessError) as exc:
         active = set()
         errors.append(f"discovery: {type(exc).__name__}")
     pending = set()
     for binding in routes.iterdir():
         if not binding.name.startswith("mobile-"):
             continue
-        number = json.loads(binding.read_text())
-        # A durable binding is the admission record, including after a crash
-        # between source publication and queue publication.
-        if not (dispatch.ROOT / "receipts" / binding.name).exists():
-            dispatch.enqueue(dispatch.ROOT, {"id": binding.name, "kind": dispatch.KIND, "sha": dispatch.worker.SHA})
-        sent = STATE / f"{host}-{number}" / "sent" / ("job-" + binding.name)
-        if not sent.exists():
-            pending.add(number)
+        isolated = []
+        with isolate_record(routes, binding.name, isolated):
+            record = json.loads(binding.read_text())
+            number = binding_issue(record)
+            wake_verifier(dispatch.ROOT, binding.name, record)
+            sent = STATE / f"{host}-{number}" / "sent" / ("job-" + binding.name)
+            if not sent.exists():
+                pending.add(number)
+        errors.extend(f"{key}: {type(exc).__name__}" for key, exc in isolated)
     for instance in STATE.glob(f"{host}-*"):
         suffix = instance.name[len(host) + 1:]
         if suffix.isdecimal() and any(not (instance / "sent" / p.name).exists()
@@ -131,8 +203,14 @@ def tick(host, fixed, dynamic):
                 reconcile(host, issue, instance, dispatch.ROOT, routes=routes,
                           legacy=issue == fixed, accept=issue == fixed or issue in active,
                           development=issue in active and os.getenv("GATLING_DEVELOPMENT") == "1")
-            except (OSError, subprocess.CalledProcessError) as exc:
+            except (OSError, ValueError, TypeError, KeyError, IndexError, subprocess.SubprocessError) as exc:
                 errors.append(f"issue {issue}: {type(exc).__name__}")
+    if os.getenv("GATLING_DEVELOPMENT") == "1":
+        import package
+        try:
+            package.maintenance()
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            errors.append(f"development: {type(exc).__name__}")
     if errors:
         raise RuntimeError(", ".join(errors))
 
