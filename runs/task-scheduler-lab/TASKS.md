@@ -21,6 +21,7 @@
 |M5m A 階段雙主機驗收|已完成並清理|[兩台各自 JVM／SQLite 成功，沒有跨機流量或常駐服務](REVIEW.md)|
 |M5n B 指定端點候選|本機驗收，未部署|固定 port、嚴格 IPv4 與 TLS IP SAN；見 REVIEW.md。|
 |M5o mTLS 接手與唯一效果|本機驗收完成|同一 M5n 包，雙憑證、舊世代四種操作被拒、二代一筆 PASS；未部署。|
+|M5p 雙程序與 B 作業單|本機驗收，ACL 證據待補|[兩台分工、憑證配發、停止與回滾](PHASE-B.md)|
 |第一台遠端 worker|待規劃／部署另需批准|Tailscale、主機身分、授權工種、斷線重連，仍只有一個權威服務|
 |GitHub 看板入口|未開始整合|批准版本入列、去重、同單回報；沿用 Gatling 已有實驗，不把 PR 建立本身當核准|
 |真實 agent 與 gateway|未開始整合|先確認可重用的 repo、API、授權，再接 pi/Codex 與驗收|
