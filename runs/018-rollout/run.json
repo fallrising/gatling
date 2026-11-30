@@ -5,16 +5,47 @@
   "source_sha": "86c3ba4537ac0212dbc37e78b746665a4291604f",
   "branch": "lab/018-rollout",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T08:03:12.500735+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T08:27:08.425444+00:00",
   "conditions": {
     "hosts": [
       "de-1",
       "hzd"
     ]
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "check.py (de-1 and hzd; 5 issues per host)",
+      "exit_code": 0,
+      "paths": [
+        "runs/018-rollout/check.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/40",
+    "deployment_sha": "d49b8435e2beb4b4332b8f4e6b2fc92d1c5f39e4",
+    "hosts": {
+      "de-1": [
+        41,
+        7272442989,
+        7272457757,
+        7272442489
+      ],
+      "hzd": [
+        42,
+        7272459146,
+        7272480659,
+        7272444532
+      ]
+    },
+    "fields": [
+      "new_issue",
+      "status_receipt",
+      "verify_receipt",
+      "legacy_status_receipt"
+    ]
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/018-rollout/next.md"
 }
