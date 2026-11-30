@@ -6,7 +6,7 @@ from test_windows import line
 from test_lab import call
 
 
-def run(d, explicit=False, dns_only=False, handoff=False):
+def run(d, explicit=False, dns_only=False, handoff=False, split=False):
     endpoint=['127.0.0.1'] if explicit else []
     pw=secrets.token_hex(16)
     def cmd(*args): subprocess.run(args,cwd=d,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
@@ -24,7 +24,7 @@ def run(d, explicit=False, dns_only=False, handoff=False):
     launcher=str(Path(bundle).resolve()/'launch') if bundle else 'java'
     isolated={'PATH':'/nonexistent','LD_LIBRARY_PATH':'','CLASSPATH':'','JAVA_HOME':''} if bundle else {}
     env.update(isolated)
-    with subprocess.Popen([launcher,'IdentityLab',str(d/'jobs'),'3000' if handoff else '60000'],env=env,stdout=subprocess.PIPE,text=True) as backend:
+    with subprocess.Popen([launcher,'IdentityLab',str(d/'jobs'),'6000' if split else ('3000' if handoff else '60000')],env=env,stdout=subprocess.PIPE,text=True) as backend:
         try:
             port=int(line(backend)); assert call(port,keys['CONTROL']+' add dev:x')=='OK'
             gate_env={**os.environ,**isolated,**pins,'LAB_KEY_DEV':keys['DEV'],'LAB_KEY_DEV_PEER':keys['DEV_PEER'],'LAB_STORE_PASS':pw}
@@ -37,6 +37,11 @@ def run(d, explicit=False, dns_only=False, handoff=False):
                         if n: ctx.load_cert_chain(d/(n+'.crt'),d/(n+'.key'))
                         with socket.create_connection(('127.0.0.1',entry),timeout=5) as tcp,ctx.wrap_socket(tcp,server_hostname='127.0.0.1' if handoff else 'localhost') as s:
                             s.sendall((msg+'\n').encode());return s.makefile().readline().strip()
+                    if split:
+                        from split_check import check
+                        check(d,keys,lambda cmd: call(port,keys['CONTROL']+' '+cmd),
+                              lambda: call(port,keys['READER']+' history dev:x'))
+                        return
                     if handoff:
                         from handoff_check import rehearse
                         rehearse(lambda cmd: ask('a',keys['DEV']+' '+cmd),
@@ -81,7 +86,8 @@ def run(d, explicit=False, dns_only=False, handoff=False):
         finally: backend.kill()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--explicit',action='store_true');p.add_argument('--dns-only',action='store_true');p.add_argument('--handoff',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--explicit',action='store_true');p.add_argument('--dns-only',action='store_true');p.add_argument('--handoff',action='store_true');p.add_argument('--split',action='store_true');args=p.parse_args()
+    if args.split and (not args.explicit or args.dns_only or args.handoff): p.error('split requires explicit mode alone')
     if args.handoff and (not args.explicit or args.dns_only): p.error('handoff requires explicit IP with matching SAN')
     if (args.explicit and not os.environ.get('PILOT_BUNDLE')) or (args.dns_only and not args.explicit): p.error('endpoint tests require bundle and explicit mode')
-    with tempfile.TemporaryDirectory() as d: run(Path(d),args.explicit,args.dns_only,args.handoff)
+    with tempfile.TemporaryDirectory() as d: run(Path(d),args.explicit,args.dns_only,args.handoff,args.split)
