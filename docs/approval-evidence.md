@@ -16,3 +16,5 @@
 先確認權威來源能區別人工一次同意、自動放行、拒絕與過期，並將核定者與具體請求關聯起來。worker 需核對完整操作（repo、主機、動作、版本、dispatch、到期），在可信狀態中一次性認領。由 Bot 自述、可自行寫入的 log 或同一 GitHub 作者欄位都不足以驗證真人單次核定。
 
 能取得獨立事件時，以無批准零次、一次批准一次、重送或改目標零次驗收；缺少事件時，候選方案是 Bot 提案、owner 用獨立身分或持有人裝置核定、worker 驗證再執行。只評估可行性，不以 Bot 持鑰替代 owner 身分，不部署重啟或發布操作。
+
+現役 Bot 已於 [#15 回覆取證](https://github.com/fallrising/gatling/pull/15#issuecomment-7266622532)。另可參考 [Cursor Enterprise OTel wire reference](https://cursor.com/docs/enterprise/opentelemetry-export/wire) 的 tool_decision；本帳號匯出權限、真人單次同意與完整派工參數的綁定仍待證實。

@@ -5,14 +5,44 @@
   "source_sha": "f94fdbae7c7b587083567c23bb56d626fc4116e1",
   "branch": "lab/010-bot-simulator",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T05:12:19.614Z",
+  "status": "in_review",
+  "updated_at": "2026-11-30T05:15:06.153226+00:00",
   "conditions": {
     "provider": "Codex CLI",
     "effects": "local transcript only"
   },
-  "evidence": [],
-  "outcome": null,
+  "evidence": [
+    {
+      "command": "python3 -B simulator/bot.py --record <new-file>",
+      "exit_code": 0,
+      "paths": [
+        "runs/010-bot-simulator/codex.json"
+      ],
+      "summary": "Codex 0.172.0, six scenario events, four actual model calls, all expected effects matched"
+    },
+    {
+      "command": "python3 -B simulator/bot.py --replay runs/010-bot-simulator/codex.json",
+      "exit_code": 0,
+      "paths": [
+        "simulator/cases.json"
+      ],
+      "summary": "Six matching results, no model calls"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s simulator -v",
+      "exit_code": 0,
+      "paths": [
+        "simulator/test_bot.py"
+      ],
+      "summary": "2 tests passed; PR cannot dispatch, duplicate suppression, sleeping issue, changed duplicate rejected"
+    }
+  ],
+  "outcome": {
+    "interactive": "status hzv then follow-up correctly recalled hzv",
+    "actual_provider": "Codex CLI",
+    "live_effects": 0,
+    "calibration_request": "https://github.com/fallrising/gatling/pull/15#issuecomment-7269442273"
+  },
   "human_decision": null,
   "next_prompt": "runs/010-bot-simulator/next.md"
 }
