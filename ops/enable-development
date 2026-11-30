@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+host=${1:?host ID required}
+legacy=${2:?existing fixed inbox required}
+src=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+"$src/ops/enable-mobile-routing" "$host" "$legacy"
+pinned="$HOME/.local/share/gatling/mobile-routing-$(git -C "$src" rev-parse HEAD)"
+command -v bwrap >/dev/null
+command -v timeout >/dev/null
+python3 -B "$pinned/ops/package.py" init
+unit_dir="$HOME/.config/systemd/user"
+temp=$(mktemp -d)
+trap 'rm -r "$temp"' EXIT
+cat > "$temp/gatling-development.service" <<UNIT
+[Unit]
+Description=Build approved Gatling Python development packages
+[Service]
+Type=oneshot
+WorkingDirectory=$pinned
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -B "$pinned/ops/package.py" drain
+UNIT
+cat > "$temp/gatling-development.path" <<'UNIT'
+[Unit]
+Description=Wake Gatling on pending development packages
+[Path]
+DirectoryNotEmpty=%h/.local/state/gatling/development/pending
+[Install]
+WantedBy=default.target
+UNIT
+install -m 0644 "$temp"/gatling-development.{service,path} "$unit_dir/"
+cat > "$temp/30-gatling-development.conf" <<'UNIT'
+[Service]
+Environment=GATLING_DEVELOPMENT=1
+UNIT
+install -m 0644 "$temp/30-gatling-development.conf" "$unit_dir/gatling-mobile.service.d/"
+systemctl --user daemon-reload
+systemctl --user enable --now gatling-development.path

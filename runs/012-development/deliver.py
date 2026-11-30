@@ -32,17 +32,19 @@ def sandbox(folder, *args):
                   "/usr/bin/python3", "-B", *args)
 
 
-def generate():
-    schema = dict(type="object", additionalProperties=False, required=list(FILES),
-                  properties={key: {"type": "string"} for key in FILES})
-    with tempfile.TemporaryDirectory() as tmp:
-        folder = Path(tmp)
-        (folder / "schema").write_text(json.dumps(schema))
+def generate(prompt=None, destination=RUN):
+    if prompt is None:
         prompt = (ROOT / "cases/C002-mkfk-committed-fetch.md").read_text() + """
 Produce two Python files as JSON. solution.py exports committed_fetch(local, hw, offset).
 Success is a dictionary with keys records and next_offset; failure is the exact string
 OFFSET_OUT_OF_RANGE. test_solution.py uses unittest and imports from solution. Cover the seven
 examples and check input preservation. No external dependencies. No tools, no delegation."""
+
+    schema = dict(type="object", additionalProperties=False, required=list(FILES),
+                  properties={key: {"type": "string"} for key in FILES})
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "schema").write_text(json.dumps(schema))
         cmd = ["timeout", "-k", "5", "180", "codex", "exec", "--ignore-user-config",
                "--ignore-rules", "--ephemeral", "--sandbox", "read-only", "--skip-git-repo-check",
                "--model", MODEL, "--output-schema", str(folder / "schema"), "-o", str(folder / "answer")]
@@ -53,17 +55,20 @@ examples and check input preservation. No external dependencies. No tools, no de
     if set(answer) != set(FILES) or not all(isinstance(s, str) and 0 < len(s) < 32000 for s in answer.values()):
         raise ValueError("unexpected output")
     for name in FILES:
-        with (RUN / name).open("x") as f:
+        with (destination / name).open("x") as f:
             f.write(answer[name].rstrip() + "\n")
+
+
+UNITTEST = ("import unittest,sys; suite=unittest.defaultTestLoader.discover('.', 'test_solution.py'); "
+                       "assert suite.countTestCases() > 0; r=unittest.TextTestRunner(verbosity=2).run(suite); "
+                       "sys.exit(0 if r.wasSuccessful() and not r.skipped else 1)")
 
 
 def build(source):
     if workspace.git(Path.cwd(), "rev-parse", "HEAD") != source:
         raise ValueError("builder HEAD mismatch")
     generate()
-    for args in [("-c", "import unittest,sys; suite=unittest.defaultTestLoader.discover('.', 'test_solution.py'); "
-                       "assert suite.countTestCases() > 0; r=unittest.TextTestRunner(verbosity=2).run(suite); "
-                       "sys.exit(0 if r.wasSuccessful() and not r.skipped else 1)"), ("acceptance.py",)]:
+    for args in [("-c", UNITTEST), ("acceptance.py",)]:
         print(sandbox((Path.cwd() / RUN), *args), flush=True)
     output("git", "add", "--", *(str(RUN / name) for name in FILES))
     staged = output("git", "diff", "--cached", "--name-only").splitlines()

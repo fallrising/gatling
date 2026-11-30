@@ -1,0 +1,51 @@
+{
+  "run_id": "020-development",
+  "case_id": "C002",
+  "plan": "runs/020-development/README.md",
+  "source_sha": "3f79ddd8fa4e2f0f077d37dc781886c7d7cfcc16",
+  "branch": "lab/020-development",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T08:38:04.697219+00:00",
+  "conditions": {
+    "host": "hzv",
+    "kind": "python-function",
+    "version": 1
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s ops",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_package.py"
+      ]
+    },
+    {
+      "command": "live work package 46 and locked reconcile",
+      "exit_code": 0,
+      "paths": [
+        "ops/package.py",
+        "runs/020-development/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/45",
+    "deployed_sha": "d11a0e7f159af799995e046514b25fae59d36436",
+    "source_issue": 46,
+    "approval": "https://github.com/fallrising/gatling/issues/46#issuecomment-7273087955",
+    "package_sha256": "4119f81b4503c942185f875a4cf17b783081137684402a1907b082a2fe5f9f29",
+    "generated_tests": 2,
+    "oracle_checks": 83,
+    "delivery_pr": "https://github.com/fallrising/gatling/pull/47",
+    "delivered_head": "67fd4d4106330c9fb169bf9727c2c2e3699e4a66",
+    "delivery_merge": "24a0411cdc3f4449848f712029d585d913794bf9",
+    "receipt": "https://github.com/fallrising/gatling/issues/46#issuecomment-7273097080",
+    "reconciled_comment_id": 7273097080,
+    "workspace": "removed",
+    "started": "2026-11-30T08:35:08.710455Z",
+    "finished": "2026-11-30T08:35:34.316125Z"
+  },
+  "human_decision": null,
+  "next_prompt": "runs/020-development/next.md"
+}

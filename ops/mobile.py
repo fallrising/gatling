@@ -32,7 +32,7 @@ def service_status():
                                    text=True).strip()
 
 
-def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=True):
+def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=True, development=False):
     endpoint = f"repos/fallrising/gatling/issues/{issue}/comments"
     items = thread(endpoint)
     seen = {item["body"].split("\n", 1)[0]: item for item in items}
@@ -44,6 +44,12 @@ def reconcile(host, issue, state, queue, *, routes=None, legacy=True, accept=Tru
         if item.get("updated_at") != item.get("created_at"):
             continue
         key = f"mobile-{item['id']}"
+        if development and item["body"].startswith("develop "):
+            import package
+            try:
+                package.admit(issue, host, item)
+            except ValueError as exc:
+                dispatch.publish(state, outbox / key, f"BLOCKED · {exc}")
         if item["body"] == f"status {host}" and not (outbox / key).exists():
             dispatch.publish(state, outbox / key, service_status())
         if item["body"] == f"verify {host}":
@@ -123,7 +129,8 @@ def tick(host, fixed, dynamic):
             fcntl.flock(lock, fcntl.LOCK_EX)
             try:
                 reconcile(host, issue, instance, dispatch.ROOT, routes=routes,
-                          legacy=issue == fixed, accept=issue == fixed or issue in active)
+                          legacy=issue == fixed, accept=issue == fixed or issue in active,
+                          development=issue in active and os.getenv("GATLING_DEVELOPMENT") == "1")
             except (OSError, subprocess.CalledProcessError) as exc:
                 errors.append(f"issue {issue}: {type(exc).__name__}")
     if errors:
