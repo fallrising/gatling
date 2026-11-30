@@ -5,13 +5,25 @@
   "source_sha": "d045cb6b50a9aa4a9f9edb9912a8307b5c52254b",
   "branch": "lab/041-retirement",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-11-30T17:33:51.757813+00:00",
+  "status": "in_review",
+  "updated_at": "2026-11-30T17:35:15.478938+00:00",
   "conditions": {
     "variable": "retire experimental VPS activation"
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "systemctl --user list-units --all gatling-* and list-unit-files on all three hosts",
+      "exit_code": 0,
+      "paths": [
+        "runs/041-retirement/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "draft_pr": "https://github.com/fallrising/gatling/pull/91",
+    "disabled_entries": 11,
+    "loaded_units": 0
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/041-retirement/next.md"
 }

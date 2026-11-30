@@ -202,5 +202,59 @@
     "issue": 51,
     "change": "核定、隔離驗收、產物與來源工單收據可依 digest 串查。",
     "evidence": "https://github.com/fallrising/gatling/issues/51#issuecomment-7273593373"
+  },
+  {
+    "event": "disabled",
+    "host": "de-1",
+    "role": "lease-successor",
+    "operations": [],
+    "operator": "Codex coordinator",
+    "change": "041 實驗退場，VPS Gatling user units 已停用，保留狀態與安裝快照。",
+    "evidence": "https://github.com/fallrising/gatling/pull/91"
+  },
+  {
+    "event": "disabled",
+    "host": "de-1",
+    "role": "verification-worker",
+    "operations": [],
+    "operator": "Codex coordinator",
+    "change": "041 實驗退場，VPS Gatling user units 已停用，保留狀態與安裝快照。",
+    "evidence": "https://github.com/fallrising/gatling/pull/91"
+  },
+  {
+    "event": "disabled",
+    "host": "hzd",
+    "role": "verification-worker",
+    "operations": [],
+    "operator": "Codex coordinator",
+    "change": "041 實驗退場，VPS Gatling user units 已停用，保留狀態與安裝快照。",
+    "evidence": "https://github.com/fallrising/gatling/pull/91"
+  },
+  {
+    "event": "disabled",
+    "host": "hzv",
+    "role": "development-worker",
+    "operations": [],
+    "operator": "Codex coordinator",
+    "change": "041 實驗退場，VPS Gatling user units 已停用，保留狀態與安裝快照。",
+    "evidence": "https://github.com/fallrising/gatling/pull/91"
+  },
+  {
+    "event": "disabled",
+    "host": "hzv",
+    "role": "lease-authority",
+    "operations": [],
+    "operator": "Codex coordinator",
+    "change": "041 實驗退場，VPS Gatling user units 已停用，保留狀態與安裝快照。",
+    "evidence": "https://github.com/fallrising/gatling/pull/91"
+  },
+  {
+    "event": "disabled",
+    "host": "hzv",
+    "role": "verification-worker",
+    "operations": [],
+    "operator": "Codex coordinator",
+    "change": "041 實驗退場，VPS Gatling user units 已停用，保留狀態與安裝快照。",
+    "evidence": "https://github.com/fallrising/gatling/pull/91"
   }
 ]
