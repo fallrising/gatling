@@ -1,4 +1,5 @@
 {
+  "M6":{"stage":"claimed","base":"eb18555bfcaf3afa4e4722bb1326271a8524edf0","branch":"lab/proposal-to-receipt"},
   "M5p":{"stage":"split-actors-tested","deployment":"NOT_DEPLOYED","test":"test_node.py --explicit --split PASS on M5n archive","decision":"runs/task-scheduler-lab/PHASE-B.md","base":"e2fae11c95a006fd3f466d3a34ebd08c73ce4f14","branch":"lab/pilot-b-runbook"},
   "M5o":{"stage":"mtls-handoff-tested","deployment":"NOT_DEPLOYED","test":"test_node.py --explicit --handoff PASS: same M5n archive, gen2 completion, four stale operations, one sink receipt","base":"3152bf323a1c20ad5ea4548397d6b251199a576d","branch":"lab/pilot-mtls-handoff"},
   "M5n":{"stage":"endpoint-candidate-tested","deployment":"NOT_DEPLOYED","test":"default + explicit IP SAN success; DNS-only SAN rejected before claim","artifact_sha256":"345062ec3974ede80a25284e1f1bbc070db27c5a11465e7249b8bc1968acc0c3","base":"7560f978706462e6385a4f76d1ee61e5eee7d56c","branch":"lab/pilot-b-endpoints"},
