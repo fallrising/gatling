@@ -1,4 +1,5 @@
 {
+  "M5g":{"stage":"claimed","base":"a13f93ad4f24d1715e43b5de8a0c55bb88d18517","branch":"lab/pilot-port-precheck"},
   "M5f":{"stage":"inventory-verified-acl-pending","test":"5 preflight tests pass; both SSH Self IDs bound_online; worker to scheduler tailnet ping successful","base":"2c68e77373ea80e64e22c9057b09cf0d325ba17a","branch":"lab/disposable-pilot-roles"},
   "M5e":{"stage":"preflight-tested-pilot-blocked","test":"4 tests PASS; actual local inventory exit 2, both role names not visible; ACL unverified","base":"323efd4bf6c0d37cc43953e9ece10f3d7aa09449","branch":"lab/pilot-preflight"},
   "M5d":{"stage":"tested","test":"test_node.py bounded admission PASS; four regression scripts PASS","base":"6a31bc2f44b41b8d1e6bce70c6d1a0271ce2480a","branch":"lab/scheduler-ingress-cap"},
