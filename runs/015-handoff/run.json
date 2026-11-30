@@ -1,0 +1,48 @@
+{
+  "run_id": "015-handoff",
+  "case_id": "C002",
+  "plan": "runs/015-handoff/README.md",
+  "source_sha": "be3cbef48ad208fe2061aed073fd60dd8836d00e",
+  "branch": "lab/015-handoff",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-11-30T07:07:54.590436+00:00",
+  "conditions": {
+    "host": "hzv",
+    "concurrency": 1,
+    "kind": "read-handoff",
+    "dispatch": "one delayed enqueue; systemd user path",
+    "review": "Pi opencode-go/glm-5.3: distinguish pinned scripted handoff from general recovery"
+  },
+  "evidence": [
+    {
+      "command": "systemd-run enqueue --id disconnected-01; systemd path drain",
+      "exit_code": 0,
+      "paths": [
+        "runs/015-handoff/handoff.py"
+      ]
+    },
+    {
+      "command": "unittest discover (005, 015)",
+      "exit_code": 0,
+      "paths": [
+        "runs/005-queue-01/test_dispatch.py",
+        "runs/015-handoff/test_handoff.py"
+      ]
+    }
+  ],
+  "outcome": {
+    "issue": 35,
+    "draft_pr": "https://github.com/fallrising/gatling/pull/36",
+    "worker_sha": "3c1651733bafa8911617e0b43594fab32a64843c",
+    "attempt": "disconnected-01",
+    "sender_last_timestamp": "2026-11-30T07:06:26Z",
+    "started": "2026-11-30T07:06:47.432033Z",
+    "finished": "2026-11-30T07:06:59.409324Z",
+    "result": "PASS",
+    "receipt": "https://github.com/fallrising/gatling/issues/35#issuecomment-7271372536",
+    "manual_relays": 0
+  },
+  "human_decision": null,
+  "next_prompt": "runs/015-handoff/next.md"
+}

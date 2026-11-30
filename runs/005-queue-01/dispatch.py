@@ -47,11 +47,15 @@ def initialize(root):
     sync_dir(root)
 
 
-def enqueue(root, job):
+def validate(job):
     if (not isinstance(job, dict) or set(job) != {"id", "kind", "sha"}
             or not isinstance(job["id"], str) or not re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", job["id"])
             or job["kind"] != KIND or job["sha"] != worker.SHA):
         raise ValueError("invalid dispatch or unsupported workload")
+
+
+def enqueue(root, job, validator=validate):
+    validator(job)
     key = job["id"]
     ticket = root / "jobs" / key
     publish(root, ticket, job)
@@ -61,7 +65,7 @@ def enqueue(root, job):
         publish(root, root / "pending" / key, job)
 
 
-def drain(root):
+def drain(root, execute=None):
     with (root / "worker.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         while True:
@@ -78,7 +82,7 @@ def drain(root):
                     else:
                         publish(root, started, {"at": now()})
                         try:
-                            result = worker.execute()
+                            result = worker.execute() if execute is None else execute(job)
                         except Exception as exc:
                             result = "BLOCKED: " + type(exc).__name__
                     publish(root, receipt, {"job": job, "started": json.loads(started.read_text())["at"],
