@@ -47,7 +47,7 @@ def receipt(comments, marker, body):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["publish-interrupt", "recover"])
+    parser.add_argument("mode", choices=["publish-interrupt", "publish-receipt-interrupt", "recover"])
     parser.add_argument("issue", type=int)
     args = parser.parse_args()
     issue = args.issue
@@ -60,21 +60,26 @@ def main():
     require(gh("api", "user", "--jq", ".login") == OWNER, "wrong account")
     branch = job["branch"]
     endpoint = f"pulls?state=all&base=main&head={OWNER}:{branch}"
-    if args.mode == "publish-interrupt":
+    if args.mode.startswith("publish-"):
         require(not pages(endpoint), "branch already used")
         require(gh("api", f"repos/{REPO}/git/ref/heads/{branch}", "--jq", ".object.sha")
                 == job["sha"], "branch moved")
         gh("pr", "create", "-R", REPO, "--head", branch, "--base", "main", "--draft",
            "--title", f"Experiment delivery · {branch}", "--body", f"Refs #{issue}")
-        os._exit(75)
+        if args.mode == "publish-interrupt":
+            os._exit(75)
 
     pr = select(pages(endpoint), job, issue)
     marker = f"<!-- gatling-recovery-v1 issue={issue} -->"
     body = f"{marker}\nDraft PR {pr['html_url']}\nDelivery commit {job['sha']}"
     endpoint = f"issues/{issue}/comments"
     existing = receipt(pages(endpoint), marker, body)
+    if args.mode == "publish-receipt-interrupt":
+        require(not existing, "expected a new receipt")
     if not existing:
         gh("api", f"repos/{REPO}/{endpoint}", "-f", f"body={body}")
+        if args.mode == "publish-receipt-interrupt":
+            os._exit(75)
     url = receipt(pages(endpoint), marker, body)
     require(url, "missing receipt after readback")
     print("existing" if existing else "posted", url)
