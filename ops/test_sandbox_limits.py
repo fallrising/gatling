@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import shutil
 import tempfile
@@ -44,13 +46,18 @@ class GeneratedTestLimits(unittest.TestCase):
                     "import unittest\nclass Generated(unittest.TestCase):\n    def test_case(self):\n" + lines + "\n")
                 package.dispatch.enqueue(queue, {"id": key}, lambda job: None)
 
+            diagnostics = {}
+
             def execute(job):
                 wall = 1 if job["id"] == "04-wall" else 8
-                with patch.object(deliver, "TEST_WALL_SECONDS", wall):
+                output_cap = 1024 if job["id"] == "01-output" else 8192
+                diagnostics[job["id"]] = io.StringIO()
+                with contextlib.redirect_stderr(diagnostics[job["id"]]), patch.object(
+                        deliver, "TEST_OUTPUT_BYTES", output_cap), patch.object(deliver, "TEST_WALL_SECONDS", wall):
                     deliver.sandbox(root / job["id"], "-c", deliver.UNITTEST)
                 return "PASS"
 
-            with patch.object(deliver, "TEST_OUTPUT_BYTES", 1024), patch.object(deliver, "TEST_CPU_SECONDS", 1), patch.object(
+            with patch.object(deliver, "TEST_CPU_SECONDS", 1), patch.object(
                     deliver, "TEST_ADDRESS_SPACE", 32 * 1024 * 1024):
                 package.dispatch.drain(queue, execute)
             results = {key: json.loads((queue / "receipts" / key).read_text())["result"] for key in bodies}
@@ -62,4 +69,6 @@ class GeneratedTestLimits(unittest.TestCase):
                 "05-cpu": "BLOCKED: CalledProcessError",
                 "06-normal": "PASS",
             })
+            self.assertIn("MemoryError", diagnostics["02-memory"].getvalue())
+            self.assertIn("BlockingIOError: [Errno 11]", diagnostics["03-process"].getvalue())
             self.assertFalse(any((queue / "pending").iterdir()))
