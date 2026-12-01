@@ -5,14 +5,15 @@
   "source_sha": "101ff313dc398cf4e33faf48f72c14135219579b",
   "branch": "lab/03-ensemble-model-review",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T19:37:16.817101+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:43:49.894003+00:00",
   "conditions": {
     "variable": "同模型一次或兩次獨立評審",
     "fixed": "三題，每題共用同一候選集及第一票",
     "tools": "Anthropic Claude Code，無工具的一次性文字評審；本機 Python 計分",
     "context": "題目取材自 016-lease、039-review-gate、04-dag 的規格及歷史證據。候選設計為本次重建。",
-    "authorization": "三題，每案同模型獨立評兩次，最多六次，總額 US$5。owner 明確准許透過 Claude Code 將匿名題本與指令交給 Anthropic claude-haiku-4-5-20251001，每票費用上限 US$0.80。"
+    "authorization": "三題，每案同模型獨立評兩次，最多六次，總額 US$5。owner 明確准許透過 Claude Code 將匿名題本與指令交給 Anthropic claude-haiku-4-5-20251001，每票費用上限 US$0.80。",
+    "counting": "每票一次獨立 CLI 啟動，首票沿用。六票的 num_turns 各見票據，底層 HTTP 請求數與實際帳單均未知。"
   },
   "evidence": [
     {
@@ -23,9 +24,51 @@
         "runs/03-ensemble-model-review/test_collect.py"
       ],
       "summary": "4 tests passed：格式、合併及待決規則、成功票不重送，以及未決嘗試不重送。"
+    },
+    {
+      "command": "python3 -B runs/03-ensemble-model-review/collect.py runs/03-ensemble-model-review/receipts",
+      "exit_code": 0,
+      "paths": [
+        "runs/03-ensemble-model-review/receipts/dag-R1.json",
+        "runs/03-ensemble-model-review/receipts/dag-R2.json",
+        "runs/03-ensemble-model-review/receipts/lease-R1.json",
+        "runs/03-ensemble-model-review/receipts/lease-R2.json",
+        "runs/03-ensemble-model-review/receipts/publish-R1.json",
+        "runs/03-ensemble-model-review/receipts/publish-R2.json"
+      ],
+      "summary": "首次收一票後收票器將成功回覆誤列為錯誤並停止。核對原回覆後保留該票，續收剩餘五票。六票均為指定模型的成功回覆，均有效。"
+    },
+    {
+      "command": "python3 -B runs/03-ensemble-model-review/score.py runs/03-ensemble-model-review/receipts",
+      "exit_code": 0,
+      "paths": [
+        "runs/03-ensemble-model-review/comparison.json",
+        "runs/03-ensemble-model-review/protocol.md"
+      ],
+      "summary": "對六張原票離線計分，逐案獨立重算合格集合、排名、命中、違規、待決、費用與時間，均一致。"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/03-ensemble -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/03-ensemble/test_ensemble.py"
+      ],
+      "summary": "原離線試點 11 項回歸通過。"
     }
   ],
-  "outcome": null,
-  "human_decision": null,
+  "outcome": {
+    "correct": {
+      "single": 3,
+      "double": 3,
+      "cases": 3
+    },
+    "additional_correct": 0,
+    "additional_api_equivalent_usd": 0.021454,
+    "additional_serial_seconds": 31.484,
+    "finding": "三題的兩張票在排名與合格集合上完全一致。租約題兩票都將 P2 列為合格，漏掉檢查完世代後到實際寫入前的交接窗口，但兩組最終都選 P3。",
+    "recommendation": "維持單評預設。雙評未達事前設定的至少多命中一題之擴樣門檻。",
+    "limitations": "三個重建案例，同一模型。單評在這組題本已全數命中。費用為 CLI 回報的牌價等值，無逐筆帳單。"
+  },
+  "human_decision": "審閱並決定是否合併 PR #122 的小試紀錄。",
   "next_prompt": "runs/03-ensemble-model-review/next.md"
 }
