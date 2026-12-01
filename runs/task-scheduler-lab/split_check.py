@@ -7,12 +7,12 @@ import subprocess
 import sys
 
 
-def check(d,keys,control,history,*,task='dev:x',actor_command=None,inference=None):
+def check(d,keys,control,history,*,task='dev:x',actor_command=None,inference=None,pi_cli=None):
     with ExitStack() as cleanup:
         def spawn(role,n,key):
             command=actor_command(role,n) if actor_command else [sys.executable,Path(__file__).with_name('pilot_actor.py'),role,'127.0.0.1',d/'ca.crt',d/(n+'.crt'),d/(n+'.key')]
             p=subprocess.Popen(command,
-                               env={'PILOT_WORKER_KEY':keys[key],**({'LOCAL_INFERENCE_PORT':str(inference[0]),'LOCAL_INFERENCE_KEY':inference[1]} if inference and role=='B' else {})},stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+                               env={'PILOT_WORKER_KEY':keys[key],**({'LOCAL_NODE_BIN':str(pi_cli[0]),'LOCAL_PI_CLI':str(pi_cli[1])} if pi_cli and role=='B' else {}),**({'LOCAL_INFERENCE_PORT':str(inference[0]),'LOCAL_INFERENCE_KEY':inference[1]} if inference and role=='B' else {})},stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
             def stop():
                 if p.poll() is None: p.kill()
                 p.wait(timeout=3);p.stdin.close();p.stdout.close()

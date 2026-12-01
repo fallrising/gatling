@@ -1,0 +1,13 @@
+{
+  "cli": "pi",
+  "version": "1.7.0",
+  "provider": "gatling-thinrouter",
+  "model": "gatling-pi-text",
+  "gateway_commit": "699590379d3a55c32b3b9b4da6fc1bbe4a95de7e",
+  "upstream": "demo-text fixture",
+  "stream": true,
+  "accounted_calls": 1,
+  "tools_enabled": false,
+  "native_auth_access": false,
+  "live_provider_calls": 0
+}
