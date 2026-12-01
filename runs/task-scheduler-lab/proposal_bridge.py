@@ -17,7 +17,7 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 def task_id(p):
     fields={'repo','pr','head','title','checks'}
     if 'operation' in p:
-        if p['operation']!='offline-add-v1':raise ValueError('unknown operation')
+        if p['operation'] not in ('offline-add-v1','offline-pi-text-v1'):raise ValueError('unknown operation')
         fields.add('operation')
     if (set(p)!=fields or p['repo']!=REPO or type(p['pr'])!=int or p['pr']<=0
             or not re.fullmatch(r'[0-9a-f]{40}',p['head']) or not isinstance(p['checks'],list) or not 1<=len(p['checks'])<=12):
@@ -29,6 +29,7 @@ def task_id(p):
 
 def product(p):
     # Fixed mock agent operation; proposal text is data, never a command.
+    if p.get('operation')=='offline-pi-text-v1':return (p['title']+'\nHello from the offline gateway.\n').encode()
     if p.get('operation')=='offline-add-v1':return (p['title']+'\nTool result: 5.\n').encode()
     return (p['title']+'\n'+'\n'.join('- [ ] '+line for line in p['checks'])+'\n').encode()
 

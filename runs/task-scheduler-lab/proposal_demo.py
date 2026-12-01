@@ -6,10 +6,11 @@ from proposal_bridge import Bridge,REPO,canonical,sha,task_id
 from split_check import check
 
 
-def run(d,keys,port,control,history,export=None,inference=None):
+def run(d,keys,port,control,history,export=None,inference=None,pi_cli=None):
     board=Board(d/'github.db'); bridge=Bridge(d/'bridge.db')
     p=dict(repo=REPO,pr=17,head='a'*40,title='Review the mobile task status',checks=['Show the active worker','Link the final receipt'])
     if inference:p.update(operation='offline-add-v1',title='Verify the approved offline calculation',checks=['Use add once for 2 + 3','Return Tool result: 5.'])
+    if pi_cli:p.update(operation='offline-pi-text-v1',title='Verify Pi CLI delivery',checks=['Return the fixture greeting via thinrouter'])
     key=task_id(p);board.update(p)
     for cid in (11,12):board.approve(cid,p,key)
     assert bridge.capture(board,11)==bridge.capture(board,11)==bridge.capture(board,12)==key
@@ -25,7 +26,7 @@ def run(d,keys,port,control,history,export=None,inference=None):
     snap=d/'approved.json';snap.write_text(canonical(bridge.snapshot(key)));artifact=d/'checklist.txt'
     assert bridge.report(key,history,b'',board)=='NOT_READY'
     def command(role,n):return [sys.executable,Path(__file__).with_name('proposal_actor.py'),role,str(port),d/'ca.crt',d/(n+'.crt'),d/(n+'.key'),snap,artifact]
-    check(d,keys,control,lambda:history(key),task=key,actor_command=command,inference=inference)
+    check(d,keys,control,lambda:history(key),task=key,actor_command=command,inference=inference,pi_cli=pi_cli)
     with sqlite3.connect(d/'jobs') as db:assert db.execute('select id,gen,state from jobs').fetchall()==[(key,2,'succeeded')]
     data=artifact.read_bytes()
     try:bridge.report(key,history,b'invalid',board)

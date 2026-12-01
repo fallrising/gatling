@@ -1,0 +1,20 @@
+{
+  "board": "sqlite fixture, not GitHub",
+  "pr": 17,
+  "receipt_id": 2,
+  "receipt": {
+    "approval_comment": 11,
+    "artifact_ref": "fixture:sha256:2c9efc9522bbb5ae8e217c0dc9de884a0925ff76ea0e7c535f2af0a864f1be9c",
+    "artifact_sha256": "2c9efc9522bbb5ae8e217c0dc9de884a0925ff76ea0e7c535f2af0a864f1be9c",
+    "generation": 2,
+    "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pr": 17,
+    "repo": "fallrising/gatling",
+    "result": "PASS",
+    "task": "dev:f724ad9d3094949c2fa1db4219a6614c8f07fb621638a38602b444ade1ecfc9c"
+  },
+  "latest_unapproved_head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "java_tasks": 1,
+  "valid_public_receipts": 1,
+  "events": "succeeded 1:0:null:created 2:1:worker-dev:ready->running 3:1:worker-dev:lease-expired 4:1:worker-dev:running->wait 5:2:worker-dev-peer:wait->running 6:1:null:rejected-renew-lease-mismatch-or-expired 7:1:null:rejected-release-lease-mismatch-or-expired 8:1:null:rejected-fail-lease-mismatch-or-expired 9:1:null:rejected-done-lease-mismatch-or-expired 10:2:worker-dev-peer:inference-reserved 11:2:worker-dev-peer:running->publishing 12:2:worker-dev-peer:publishing->succeeded"
+}

@@ -22,12 +22,17 @@ def run(role,port,ca,cert,keyfile,snapshot,out):
     print(f'HELD {role} {gen}',flush=True)
     if not select.select([sys.stdin],[],[],15)[0] or sys.stdin.readline().strip()!='CHECK':raise RuntimeError('barrier timeout')
     if role=='B':
-        if p.get('operation')=='offline-add-v1':
-            from tool_agent import infer
+        if p.get('operation') in ('offline-add-v1','offline-pi-text-v1'):
             def lease_command(op):
                 if ask(f'{op} {task} {gen} {fields[3]}')!='OK':raise RuntimeError('inference authority denied; do not retry')
             lease_command('begininfer')
-            data=infer(p,os.environ['LOCAL_INFERENCE_PORT'],os.environ['LOCAL_INFERENCE_KEY'],lambda:lease_command('renew'))
+            route=(p,os.environ['LOCAL_INFERENCE_PORT'],os.environ['LOCAL_INFERENCE_KEY'])
+            if p['operation']=='offline-pi-text-v1':
+                from pi_inference import generate
+                data=generate(*route,os.environ['LOCAL_NODE_BIN'],os.environ['LOCAL_PI_CLI'],lambda:lease_command('renew'))
+            else:
+                from tool_agent import infer
+                data=infer(*route,lambda:lease_command('renew'))
         else:data=product(p)
         with Path(out).open('xb') as f:f.write(data)
     for op in (('renew','release','fail','done') if role=='A' else ('done',)):

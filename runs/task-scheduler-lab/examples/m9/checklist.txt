@@ -1,0 +1,2 @@
+Verify Pi CLI delivery
+Hello from the offline gateway.

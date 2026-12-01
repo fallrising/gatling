@@ -73,5 +73,10 @@ Owner 在本輪會話指定沿用兩台既有非 root SSH 帳號並指示執行�
 
 路由：`fallrising/kernel@eb1a66633d2f1ad3a0a4d3171c60e57713b06eef:agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`。主控實作；獨立 Claude Code 2.1.326 / `claude-opus-5-5`（medium、唯讀無工具、無子任務）審查 `8ebe8cd..dbaf97b` 行為 diff 與本機測試報告。結論 **ACCEPT，無阻擋項**，未由 reviewer 自行重跑。非阻擋缺口：未分別隔離只靠 due 的拒絕、真 actor 登記 ACK 遺失、reserved fail/release 與 restart 測試；fault report 含依斷言填寫的計數，不是費用帳本。審核指出 product 暫存檔可能先於被拒的 done，不可單靠檔案認定交付。未啟動無關的美術／研究角色。
 
+## M9 · 真 Pi CLI／獨立 thinrouter 憑證路線，NOT_DEPLOYED
+原生 Pi 登入保留，不讀取或轉交原生憑證。新增合成工種 `offline-pi-text-v1`：B 於獨立 agent dir 啟動 Pi CLI，只給當輪 gateway inference key，經 M8 登記與 lease 檢查回報已批准的產物。實際 gateway 計量與假上游分別只有一筆，M6 的原提案收據可校驗。[證據與重跑](PI-CLI.md)。未使用真實上游、未改使用者 Pi 設定、未連 VPS 或變更 ACL，無遠端回滾。
+
+分工採 `fallrising/kernel@eb1a66633d2f1ad3a0a4d3171c60e57713b06eef:agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`。主控實作；Claude Code `claude-opus-5-5` (medium、無工具唯讀) 審查 `2217f4c..3cf08e1` 的 diff 與測試報告，**ACCEPT**，未自行重跑。非阻擋：工具關閉與 auth 隔離屬配置而非線上封包證明、尚未鎖全 npm 遞移依賴、Pi 失敗時後置 artifact 上傳可能略過。無外部美術／研究分工。
+
 ## 後續紀錄規則
 每次嘗試新增事件，不覆寫失敗紀錄：UTC 起訖、owner／批准連結、目標角色、來源 SHA 與包 digest、實際改動、驗收證據、結果（未部署／失敗／已部署／已回滾）、回滾負責人與復原查證。沒有做的操作明記「未執行」，不把預案寫成實績。主機 ID、位址、憑證和 ACL 全文只放私有位置。
