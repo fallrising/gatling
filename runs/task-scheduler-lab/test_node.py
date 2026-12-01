@@ -6,7 +6,7 @@ from test_windows import line
 from test_lab import call
 
 
-def run(d, explicit=False, dns_only=False, handoff=False, split=False, proposal=False, export=None):
+def run(d, explicit=False, dns_only=False, handoff=False, split=False, proposal=False, export=None, inference=None):
     endpoint=['127.0.0.1'] if explicit else []
     pw=secrets.token_hex(16)
     def cmd(*args): subprocess.run(args,cwd=d,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
@@ -41,7 +41,7 @@ def run(d, explicit=False, dns_only=False, handoff=False, split=False, proposal=
                     if proposal:
                         from proposal_demo import run as journey
                         journey(d,keys,entry,lambda cmd:call(port,keys['CONTROL']+' '+cmd),
-                                lambda key:call(port,keys['READER']+' history '+key),export);return
+                                lambda key:call(port,keys['READER']+' history '+key),export,inference);return
                     if split:
                         from split_check import check
                         check(d,keys,lambda cmd: call(port,keys['CONTROL']+' '+cmd),

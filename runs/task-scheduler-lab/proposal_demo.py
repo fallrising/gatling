@@ -6,9 +6,10 @@ from proposal_bridge import Bridge,REPO,canonical,sha,task_id
 from split_check import check
 
 
-def run(d,keys,port,control,history,export=None):
+def run(d,keys,port,control,history,export=None,inference=None):
     board=Board(d/'github.db'); bridge=Bridge(d/'bridge.db')
     p=dict(repo=REPO,pr=17,head='a'*40,title='Review the mobile task status',checks=['Show the active worker','Link the final receipt'])
+    if inference:p.update(operation='offline-add-v1',title='Verify the approved offline calculation',checks=['Use add once for 2 + 3','Return Tool result: 5.'])
     key=task_id(p);board.update(p)
     for cid in (11,12):board.approve(cid,p,key)
     assert bridge.capture(board,11)==bridge.capture(board,11)==bridge.capture(board,12)==key
@@ -24,7 +25,7 @@ def run(d,keys,port,control,history,export=None):
     snap=d/'approved.json';snap.write_text(canonical(bridge.snapshot(key)));artifact=d/'checklist.txt'
     assert bridge.report(key,history,b'',board)=='NOT_READY'
     def command(role,n):return [sys.executable,Path(__file__).with_name('proposal_actor.py'),role,str(port),d/'ca.crt',d/(n+'.crt'),d/(n+'.key'),snap,artifact]
-    check(d,keys,control,lambda:history(key),task=key,actor_command=command)
+    check(d,keys,control,lambda:history(key),task=key,actor_command=command,inference=inference)
     with sqlite3.connect(d/'jobs') as db:assert db.execute('select id,gen,state from jobs').fetchall()==[(key,2,'succeeded')]
     data=artifact.read_bytes()
     try:bridge.report(key,history,b'invalid',board)
@@ -45,4 +46,4 @@ def run(d,keys,port,control,history,export=None):
     if export:
         export=Path(export);export.mkdir(mode=0o700,parents=True,exist_ok=False)
         (export/'approved.json').write_text(canonical(p));(export/'checklist.txt').write_bytes(data);(export/'receipt.json').write_text(json.dumps(evidence,indent=2)+'\n')
-    print(f'PASS mock PR #17 -> one pinned task -> generation 2 -> checklist -> one reconciled receipt #{rows[0]["id"]}')
+    print(f'PASS mock PR #17 -> one pinned task -> generation 2 -> artifact -> one reconciled receipt #{rows[0]["id"]}')

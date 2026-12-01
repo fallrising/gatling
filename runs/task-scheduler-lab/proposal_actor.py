@@ -22,7 +22,11 @@ def run(role,port,ca,cert,keyfile,snapshot,out):
     print(f'HELD {role} {gen}',flush=True)
     if not select.select([sys.stdin],[],[],15)[0] or sys.stdin.readline().strip()!='CHECK':raise RuntimeError('barrier timeout')
     if role=='B':
-        with Path(out).open('xb') as f:f.write(product(p))
+        if p.get('operation')=='offline-add-v1':
+            from tool_agent import infer
+            data=infer(p,os.environ['LOCAL_INFERENCE_PORT'],os.environ['LOCAL_INFERENCE_KEY'])
+        else:data=product(p)
+        with Path(out).open('xb') as f:f.write(data)
     for op in (('renew','release','fail','done') if role=='A' else ('done',)):
         if ask(f'{op} {task} {gen} {fields[3]}')!=('STALE' if role=='A' else 'OK'):raise RuntimeError('completion not confirmed')
     print('FENCED A' if role=='A' else 'COMPLETED B',flush=True)

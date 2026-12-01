@@ -7,7 +7,7 @@ permissions:
 jobs:
   fault-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y libxerial-sqlite-jdbc-java libslf4j-java
@@ -41,6 +41,7 @@ jobs:
           python3 test_node.py --explicit --dns-only
           python3 test_node.py --explicit --handoff
           python3 test_node.py --explicit --split
+          python3 test_tool_agent.py
           python3 test_proposal_bridge.py
           python3 test_node.py --explicit --proposal --export "$RUNNER_TEMP/proposal-demo"
           python3 verify_proposal.py "$RUNNER_TEMP/proposal-demo"
@@ -48,6 +49,27 @@ jobs:
           python3 test_pilot_preflight.py
           python3 test_port_precheck.py
           python3 test_phase_a_account.py
+      - uses: actions/checkout@v4
+        with:
+          repository: fallrising/newclear
+          ref: 699590379d3a55c32b3b9b4da6fc1bbe4a95de7e
+          sparse-checkout: gateways/pokercase
+          path: gateway-source
+          persist-credentials: false
+      - name: Exercise pinned thinrouter with synthetic upstream
+        working-directory: runs/task-scheduler-lab
+        run: |
+          mkdir "$RUNNER_TEMP/router-build"
+          docker run --rm --user "$(id -u):$(id -g)" -e CARGO_HOME=/out/cargo -e CARGO_TARGET_DIR=/out/target -e CARGO_PROFILE_DEV_DEBUG=0 -v "$RUNNER_TEMP/router-build:/out" -v "$GITHUB_WORKSPACE/gateway-source/gateways/pokercase:/src:ro" -w /src rust@sha256:114c7a4425406451c2866b6aafe69fe29b1b298832db1277d411ac73c82d04d6 cargo build --locked --bin thinrouter -j 3
+          export PILOT_BUNDLE="$RUNNER_TEMP/unpacked" PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          python3 gateway_journey.py "$GITHUB_WORKSPACE/gateway-source" "$RUNNER_TEMP/router-build/target/debug/thinrouter" "$RUNNER_TEMP/gateway-demo"
+          python3 verify_proposal.py "$RUNNER_TEMP/gateway-demo"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-gateway-receipt
+          path: ${{ runner.temp }}/gateway-demo/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: offline-proposal-receipt

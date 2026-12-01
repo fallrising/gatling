@@ -24,7 +24,7 @@
 |M5p 雙程序與 B 作業單|本機驗收，ACL 證據待補|[兩台分工、憑證配發、停止與回滾](PHASE-B.md)|
 |第一台遠端 worker|待規劃／部署另需批准|Tailscale、主機身分、授權工種、斷線重連，仍只有一個權威服務|
 |M6 看板提案到產品收據|本機端到端完成；線上 adapter 未接|[固定版本、重播、失聯接手、唯一收據、成品與可重跑示例](PROPOSAL.md)|
-|真實 agent 與 gateway|已找到候選，未連線|newclear/gateways/pokercase (thinrouter)；先驗假上游，真實憑證／費用另批|
+|M7 受限 agent 與 gateway|真 thinrouter／假上游本機驗收完成|[固定工種、兩次推論、一次工具與原提案收據](GATEWAY.md)；尚未接 pi/Codex 或付費模型|
 |父子任務|未開始|依賴喚醒、配額、取消及授權邊界|
 
 M4 查詢是本機協定，不是 GitHub 留言命令。歷史從啟用新版起記錄，不為舊任務虛構事件。拒絕紀錄的世代是請求自報值，不將被拒 caller 認定為真實持有人。死信原因目前是調度層的 fail/release/expiry，不是 agent 堆疊或自然語言診斷。

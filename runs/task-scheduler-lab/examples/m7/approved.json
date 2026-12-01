@@ -1,0 +1,1 @@
+{"checks":["Use add once for 2 + 3","Return Tool result: 5."],"head":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","operation":"offline-add-v1","pr":17,"repo":"fallrising/gatling","title":"Verify the approved offline calculation"}
