@@ -6,7 +6,7 @@
   "branch": "lab/02-supervisor",
   "owner": "Codex",
   "status": "accepted",
-  "updated_at": "2026-12-01T19:15:08.529648+00:00",
+  "updated_at": "2026-12-01T19:38:35.926722+00:00",
   "conditions": {
     "variable": "單 worker 依序處理或主管有界委派",
     "fixed": "三個子題、替身輸出、獨立 reviewer rubric 及每組 1000 合成步上限",
@@ -42,10 +42,15 @@
           "url": "https://github.com/fallrising/gatling/pull/106",
           "head": "63d2be931bbc2bf4c5971c276e4dcfae99fcbbe4",
           "merge_commit": "f15b571cb8a6975d7db66e857316c9392a799619"
+        },
+        {
+          "url": "https://github.com/fallrising/gatling/pull/115",
+          "head": "db5c0820032874d0c8130181d815fb5c1395cc9e",
+          "merge_commit": "b3456af1a796346327815d966ee4397733d90e7b"
         }
       ]
     }
   },
   "human_decision": null,
-  "next_prompt": "runs/02-supervisor/next.md"
+  "next_prompt": null
 }
