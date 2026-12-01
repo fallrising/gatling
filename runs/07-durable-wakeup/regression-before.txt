@@ -1,0 +1,45 @@
+test_reader_contention_cannot_erase_manual_hold (test_durable.ProtocolTest.test_reader_contention_cannot_erase_manual_hold) ... FAIL
+test_cli_replays_option_like_event_id (test_durable.ProtocolTest.test_cli_replays_option_like_event_id) ... FAIL
+
+======================================================================
+FAIL: test_reader_contention_cannot_erase_manual_hold (test_durable.ProtocolTest.test_reader_contention_cannot_erase_manual_hold)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "plans/orchestration-designs/07-durable-wakeup/test_durable.py", line 54, in test_reader_contention_cannot_erase_manual_hold
+    self.assertEqual((calls_while_busy, after_unlock, replay), ([], "manual", "manual"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (['lookup', 'apply', 'lookup'], 'confirmed', 'confirmed') != ([], 'manual', 'manual')
+
+First differing element 0:
+['lookup', 'apply', 'lookup']
+[]
+
+- (['lookup', 'apply', 'lookup'], 'confirmed', 'confirmed')
++ ([], 'manual', 'manual')
+
+======================================================================
+FAIL: test_cli_replays_option_like_event_id (test_durable.ProtocolTest.test_cli_replays_option_like_event_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "plans/orchestration-designs/07-durable-wakeup/test_durable.py", line 62, in test_cli_replays_option_like_event_id
+    self.assertEqual(self.cli("run", "--help", "kill_before_send"), "killed")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'usage: durable.py _worker [-h]\n         [320 chars]exit' != 'killed'
++ killed
+- usage: durable.py _worker [-h]
+-                           root event
+-                           [{none,kill_before_send,kill_after_apply,lost_reply,lost_unknown,lookup_down}]
+-
+- positional arguments:
+-   root
+-   event
+-   {none,kill_before_send,kill_after_apply,lost_reply,lost_unknown,lookup_down}
+-
+- options:
+-   -h, --help            show this help message and exit
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.541s
+
+FAILED (failures=2)

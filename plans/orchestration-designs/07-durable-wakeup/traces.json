@@ -1,0 +1,12 @@
+[
+  {"ticket":"ci-01","event":"failure-01","arrivals":[7],"fault":"none"},
+  {"ticket":"ci-02","event":"failure-02","arrivals":[212,356],"fault":"kill_before_send"},
+  {"ticket":"ci-03","event":"failure-03","arrivals":[505,650],"fault":"lost_unknown"},
+  {"ticket":"ci-04","event":"failure-04","arrivals":[810],"fault":"lost_reply"},
+  {"ticket":"ci-05","event":"failure-05","arrivals":[1101,1102],"fault":"none"},
+  {"ticket":"ci-06","event":"failure-06","arrivals":[1453],"fault":"none"},
+  {"ticket":"ci-07","event":"failure-07","arrivals":[1740,1890],"fault":"kill_after_apply"},
+  {"ticket":"ci-08","event":"failure-08","arrivals":[2115,2259],"fault":"lookup_down"},
+  {"ticket":"ci-09","event":"failure-09","arrivals":[2501],"fault":"none"},
+  {"ticket":"ci-10","event":"failure-10","arrivals":[2771],"fault":"none"}
+]

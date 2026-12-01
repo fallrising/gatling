@@ -1,0 +1,60 @@
+{
+  "run_id": "07-durable-wakeup",
+  "case_id": "07-durable-wakeup",
+  "plan": "plans/orchestration-designs/07-durable-wakeup/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/07-durable-wakeup",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:16:45.834669+00:00",
+  "conditions": {
+    "variable": "Polling or enqueue-triggered wake",
+    "fixed": "Same ten offline CI traces over two simulated days, SQLite protocol, fault points and budgets"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -v -s plans/orchestration-designs/07-durable-wakeup",
+      "exit_code": 0,
+      "paths": [
+        "runs/07-durable-wakeup/tests.txt"
+      ]
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/07-durable-wakeup/replay.py",
+      "exit_code": 0,
+      "paths": [
+        "runs/07-durable-wakeup/replay.json"
+      ]
+    },
+    {
+      "command": "From experiment directory: python3 -B -m unittest -v test_durable.ProtocolTest.test_reader_contention_cannot_erase_manual_hold test_durable.ProtocolTest.test_cli_replays_option_like_event_id",
+      "implementation_sha": "98c8c04ab8224d6b41748e4865bd32482f808f5e",
+      "result": "Two expected failures with new regression tests over the previous implementation.",
+      "exit_code": 1,
+      "paths": [
+        "runs/07-durable-wakeup/regression-before.txt"
+      ]
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/07-durable-wakeup/replay.py > /tmp/gatling-07-review-replay.json && cmp /tmp/gatling-07-review-replay.json runs/07-durable-wakeup/replay.json",
+      "exit_code": 0,
+      "result": "Byte-identical to previous head; SHA-256 d8b63dc52e20b722a7f6da1a35d24dc6c2bdddac7b5444507c3c3855894e1f0a",
+      "paths": [
+        "runs/07-durable-wakeup/replay.json"
+      ]
+    }
+  ],
+  "outcome": {
+    "tests_passed": 14,
+    "ac1": "Revision 1 survived SIGKILL, one receiver effect after replay.",
+    "ac2": "Manual hold persisted across replay, one send, two lookups, no acceptance.",
+    "poll_empty": 25,
+    "enqueue_empty": 0,
+    "owner_acceptances": 0,
+    "regressions": "Both counterexamples passed through the public CLI. A blocking reader causes busy before any receiver call. After unlock, lost_unknown stays manual through replay. An option-like event ID survives kill and replay with one effect.",
+    "fixed_comparison": "No change across the ten original traces, including individual receipts; poll/enqueue median 52.5/0 simulated minutes, 9 effects, 8 confirmed, 2 manual and 0 accepted in each arm.",
+    "merge_recommendation": "Merge PR #108 for the offline experiment."
+  },
+  "human_decision": "Owner to decide whether to merge PR #108. No scope or acceptance changes requested. Human reminder fatigue was not measured.",
+  "next_prompt": "runs/07-durable-wakeup/next.md"
+}
