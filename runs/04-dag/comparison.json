@@ -1,0 +1,186 @@
+{
+  "list": {
+    "cases": {
+      "chain": {
+        "calls": 3,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded"
+        },
+        "owner": null
+      },
+      "reversed-chain": {
+        "calls": 3,
+        "out_of_order": [
+          "B",
+          "C"
+        ],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded"
+        },
+        "owner": null
+      },
+      "diamond": {
+        "calls": 4,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded",
+          "D": "succeeded"
+        },
+        "owner": null
+      },
+      "failed-diamond": {
+        "calls": 4,
+        "out_of_order": [
+          "D"
+        ],
+        "steps": {
+          "A": "succeeded",
+          "B": "failed",
+          "C": "succeeded",
+          "D": "succeeded"
+        },
+        "owner": null
+      },
+      "reversed-diamond": {
+        "calls": 4,
+        "out_of_order": [
+          "B",
+          "C",
+          "D"
+        ],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded",
+          "D": "succeeded"
+        },
+        "owner": null
+      },
+      "transitive-skip": {
+        "calls": 3,
+        "out_of_order": [
+          "B",
+          "C"
+        ],
+        "steps": {
+          "A": "failed",
+          "B": "succeeded",
+          "C": "succeeded"
+        },
+        "owner": null
+      },
+      "cycle": {
+        "rejected": "cycle",
+        "calls": 0
+      },
+      "crash": {
+        "calls": 3,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded"
+        },
+        "owner": null,
+        "a_launches": 1,
+        "automated_resume_ms": 66
+      }
+    },
+    "calls": 24,
+    "call_budget": 40,
+    "out_of_order": 8
+  },
+  "dag": {
+    "cases": {
+      "chain": {
+        "calls": 3,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded"
+        },
+        "owner": null
+      },
+      "reversed-chain": {
+        "calls": 3,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded"
+        },
+        "owner": null
+      },
+      "diamond": {
+        "calls": 4,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded",
+          "D": "succeeded"
+        },
+        "owner": null
+      },
+      "failed-diamond": {
+        "calls": 3,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "failed",
+          "C": "succeeded",
+          "D": "skipped"
+        },
+        "owner": null
+      },
+      "reversed-diamond": {
+        "calls": 4,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded",
+          "D": "succeeded"
+        },
+        "owner": null
+      },
+      "transitive-skip": {
+        "calls": 1,
+        "out_of_order": [],
+        "steps": {
+          "A": "failed",
+          "B": "skipped",
+          "C": "skipped"
+        },
+        "owner": null
+      },
+      "cycle": {
+        "rejected": "cycle",
+        "calls": 0
+      },
+      "crash": {
+        "calls": 3,
+        "out_of_order": [],
+        "steps": {
+          "A": "succeeded",
+          "B": "succeeded",
+          "C": "succeeded"
+        },
+        "owner": null,
+        "a_launches": 1,
+        "automated_resume_ms": 66
+      }
+    },
+    "calls": 21,
+    "call_budget": 40,
+    "out_of_order": 0
+  }
+}
