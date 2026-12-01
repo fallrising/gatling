@@ -1,0 +1,97 @@
+{
+  "baseline": {
+    "cli_exit": 0,
+    "aggregate": {
+      "status": "success",
+      "current_step": null,
+      "completed_steps": 2,
+      "reason": null
+    },
+    "log_sha256": "38582aa7682e4b1ce7292c64bb10d0c34639b14b3c4469f788b3235c6ef21b89",
+    "matches_original_log": true
+  },
+  "trial": {
+    "cli_exit": 0,
+    "aggregate": {
+      "status": "success",
+      "current_step": null,
+      "completed_steps": 2,
+      "reason": null
+    },
+    "log_sha256": "7e88d6023ec0cfd480bb7b233eaad8167c1cb787ae2658d75b12b40c5c6b4fe1",
+    "matches_original_log": true
+  },
+  "partial": {
+    "cli_exit": 1,
+    "aggregate": {
+      "status": "error",
+      "current_step": "plan",
+      "completed_steps": 0,
+      "reason": "plan: error (exit 1)"
+    },
+    "log_sha256": "fef57f473c15069c977dd6d7a94bd3978fa6a2254e4bfd32f3f0e71a03338126",
+    "matches_original_log": true
+  },
+  "control_comparison": {
+    "identical_files": [
+      "handoff/handoff.json",
+      "handoff/plan.json",
+      "handoff/counter.py",
+      "apply/counter.py"
+    ],
+    "output_sha256": "e898cee6743103c972a97b5913b862592c642002586d9057f5f7ab3464131180"
+  },
+  "nonfinite": {
+    "cli_exit": 1,
+    "aggregate": {
+      "status": "error",
+      "current_step": "plan",
+      "completed_steps": 0,
+      "reason": "plan: parse_error (exit 0)"
+    },
+    "last_cli": "planner",
+    "last_status": "parse_error",
+    "step_exit": 0,
+    "wrote_edit": false
+  },
+  "keyword-a": {
+    "cli_exit": 1,
+    "aggregate": {
+      "status": "error",
+      "current_step": "apply",
+      "completed_steps": 1,
+      "reason": "apply: error (exit 1) \u2014 ValueError: fixture requires an identifier rename"
+    },
+    "last_cli": "planner",
+    "last_status": "error",
+    "step_exit": 1,
+    "wrote_edit": false
+  },
+  "keyword-b": {
+    "cli_exit": 1,
+    "aggregate": {
+      "status": "error",
+      "current_step": "apply",
+      "completed_steps": 1,
+      "reason": "apply: error (exit 1) \u2014 ValueError: fixture requires an identifier rename"
+    },
+    "last_cli": "refactor",
+    "last_status": "error",
+    "step_exit": 1,
+    "wrote_edit": false
+  },
+  "missing_source": {
+    "aggregate_status": "error",
+    "attempted_cli": "refactor",
+    "version_probe": {
+      "stdout_raw": "1.0\n",
+      "stderr_raw": "",
+      "exit_code": 0,
+      "process_exit": 0
+    },
+    "step_exit": 1,
+    "log_entries": 2,
+    "diagnostic_names_source": true,
+    "wrote_edit": false
+  }
+}

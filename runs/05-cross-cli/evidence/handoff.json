@@ -1,0 +1,20 @@
+{
+  "task_id": "rename-counter",
+  "attempt_id": "offline-01",
+  "base": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "spec_version": "1",
+  "writable_paths": [
+    "counter.py"
+  ],
+  "open_questions": [],
+  "artifacts": {
+    "plan.json": {
+      "sha256": "213d876bc1fb59b9da6b4d12520c0587e5570d21264f4959e09722f88d275d39",
+      "summary": "Normalized plan payload"
+    },
+    "counter.py": {
+      "sha256": "fb4ef2704869b6361eef8fa474fafdd424a7b1247624d2dd4fd29de7d17ece3f",
+      "summary": "Source fixture at base"
+    }
+  }
+}
