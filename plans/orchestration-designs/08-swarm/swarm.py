@@ -210,6 +210,47 @@ def export(root, record):
         return confirmed(root, record)
 
 
+def reconcile_intents(root, records):
+    """Recover all past outcomes before permitting another send."""
+    expected = {r["submit_id"]: r for r in records}
+    confirmed_by_id = {}
+    changed = []
+    unknown = None
+    for entry in sorted((root / "outbox").glob("*.json")):
+        submit_id = entry.stem
+        if submit_id not in expected:
+            changed.append(submit_id)
+        try:
+            intent = read(entry)
+            receipt = read(root / "results" / entry.name)
+        except (OSError, ValueError):
+            intent = receipt = None
+        if (isinstance(intent, dict) and intent.get("submit_id") == submit_id
+                and expected.get(submit_id, intent) == intent == receipt):
+            confirmed_by_id[submit_id] = intent
+        elif unknown is None:
+            unknown = submit_id
+    return confirmed_by_id, unknown, changed
+
+
+def eligible_candidates(plan, completed):
+    # A missing writer holds a contested path. Its descendants must also wait.
+    held = {}
+    ready = []
+    eligible_ids = set()
+    for task in plan["tasks"]:
+        if task["task_id"] not in completed:
+            for path in touched(task):
+                if len(plan["path_owner"][path]) > 1:
+                    held.setdefault(path, []).append(task["task_id"])
+    for task in plan["tasks"]:  # topological order
+        if (task["task_id"] in completed and not touched(task).intersection(held)
+                and eligible_ids.issuperset(task["deps"])):
+            ready.append(task)
+            eligible_ids.add(task["task_id"])
+    return ready, held
+
+
 def integrate(root):
     """A single integrator owns the report and outbox, including during recovery."""
     with (root / "integration.lock").open("a") as lock:
@@ -223,7 +264,7 @@ def _integrate(root):
     tree = dict(plan["base"])
     if digest(tree) != plan["base_digest"]:
         raise ValueError("base digest mismatch")
-    ready = [t for t in plan["tasks"] if t["task_id"] in pool["completed"]]
+    ready, held = eligible_candidates(plan, set(pool["completed"]))
     records, writers, patches = [], {}, {}
     for task in ready:
         key = task["task_id"]
@@ -255,30 +296,39 @@ def _integrate(root):
             conflicts.append(dict(path=path, tasks=keys, owners=plan["path_owner"][path],
                                   incompatible_consumers_by_writer=alternatives))
         rework = perf_counter_ns() - mark
-    done = []
-    status = "conflict" if not passed else "complete"
-    unknown = None
-    if passed:
+    receipts, unknown, changed = reconcile_intents(root, records)
+    if unknown is not None:
+        status = "export_unknown"
+    elif changed:
+        status = "candidate_changed"
+    elif not passed:
+        status = "conflict"
+    else:
+        status = "complete"
         for record in records:
-            if unknown is not None:
-                if confirmed(root, record):
-                    done.append(record)
-            elif export(root, record):
-                done.append(record)
-            else:
-                unknown = record["submit_id"]
+            submit_id = record["submit_id"]
+            if submit_id in receipts:
+                continue
+            if not export(root, record):
+                unknown = submit_id
                 status = "export_unknown"
+                break
+            receipts[submit_id] = record
+    task_order = {t["task_id"]: index for index, t in enumerate(plan["tasks"])}
+    done = sorted(receipts.values(), key=lambda r: task_order.get(r["task_id"], len(task_order)))
     submitted = {r["task_id"] for r in done}
     pending = [t["task_id"] for t in plan["tasks"] if t["task_id"] not in submitted]
     if pending and status == "complete":
         status = "partial"
     report = dict(status=status, done=done, pending=pending, failed=pool["failed"],
                   budget=pool["budget"], stopped_at=pool["stopped_at"], conflicts=conflicts,
-                  global_fixture=passed, unknown_submit_id=unknown,
+                  global_fixture=passed, held_paths=held, unknown_submit_id=unknown,
+                  changed_submit_ids=changed,
                   timings_ns=dict(planning=plan["planning_ns"],
                                   integration=perf_counter_ns() - start - rework,
                                   conflict_rework=rework))
-    write(root / "results" / "assembled.json", tree)
+    if not changed:
+        write(root / "results" / "assembled.json", tree)
     write(root / "results" / "integration-report.json", report)
     return report
 
@@ -310,7 +360,7 @@ def main():
         tasks = [json.loads(line) for line in args.tasks.read_text().splitlines() if line.strip()]
         report = run(args.output, tasks, args.mode, args.budget, args.conflict, args.crash)
     print(json.dumps({k: report[k] for k in ("status", "pending", "budget", "failed")}))
-    return int(report["status"] in {"conflict", "export_unknown"})
+    return int(report["status"] in {"conflict", "export_unknown", "candidate_changed"})
 
 
 if __name__ == "__main__":

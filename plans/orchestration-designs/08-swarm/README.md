@@ -17,6 +17,6 @@ python3 -B -m unittest -v
 
 整合者將候選依序套至共同基底，將組裝結果寫入 results/assembled.json。全局 fixture 通過後才建立各筆 outbox 與本地服務回執，提交狀態以 results/integration-report.json 為準。該檔的 done 與 pending 可在低預算時直接查閱。簽核檔 acceptance.json 供人另行填寫。
 
-兩棵子樹同時要求修改 shared/interface.json 時，整合者分別試用兩個候選版本，記下各自破壞的消費者並保留 patch。報告以奈秒分列規劃、整合與衝突返工時間；返工計時涵蓋試套替代版本與找出不相容消費者。
+兩棵子樹同時要求修改 shared/interface.json 時，整合者等到兩份候選齊備才處理該路徑。若預算耗盡或其中一位 worker 崩潰，報告的 `held_paths` 會列出缺席的任務。該路徑的候選和依賴它的工作留在 pending，其餘通過檢查的工作仍可提交。兩份候選不相容時，整合者保留兩份 patch，記錄各版本會破壞的消費者。報告以奈秒分列規劃、整合與衝突返工時間。
 
-pool.json 已生成後，可用 `python3 swarm.py <輸出目錄> --resume-integration` 接續整合。已有 outbox 的項目須以 submit_id 查回相符回執；狀態未知即停止新匯出，保留 unknown_submit_id 供查核。完整與部分結果的 CLI 退出碼均為 0，全局衝突或匯出未知為 1。
+pool.json 已生成後，可用 `python3 swarm.py <輸出目錄> --resume-integration` 接續整合。整合者先逐筆核對 outbox 與服務回執，再開始新的匯出。回執未知時，報告列出 `unknown_submit_id`。若已取件的候選內容被改寫、產生不同的提交 ID，報告會將原 ID 列入 `changed_submit_ids`，保留已有回執的提交並停止匯出。還原原候選並查回相符回執後，可再次執行同一命令。完整或部分結果退出碼為 0，全局衝突、候選改變或匯出未知為 1。

@@ -6,7 +6,7 @@
   "branch": "lab/08-swarm",
   "owner": "Codex",
   "status": "in_review",
-  "updated_at": "2026-12-01T19:01:37.471808+00:00",
+  "updated_at": "2026-12-01T19:19:01.782221+00:00",
   "conditions": {
     "variable": "Flat vs two-level planning",
     "fixed": "Eight local synthetic tasks, hard work units, baseline budget 100 and three worker slots",
@@ -20,7 +20,7 @@
       "paths": [
         "plans/orchestration-designs/08-swarm/test_swarm.py"
       ],
-      "summary": "Eight protocol tests passed."
+      "summary": "10 tests passed, including two new CLI regressions with four failing subcases on the prior head."
     },
     {
       "command": "Run the five CLI cases from the experiment README",
@@ -30,6 +30,15 @@
         "plans/orchestration-designs/08-swarm/README.md"
       ],
       "summary": "All five matched expected exit codes, including conflict exit 1."
+    },
+    {
+      "command": "Run the five documented CLI fixtures in fresh directories at the reference head and this revision. Compare integration-report.json, pool.json, acceptance.json and process exit codes.",
+      "exit_code": 0,
+      "paths": [
+        "runs/08-swarm/replay.json",
+        "runs/08-swarm/observations.json"
+      ],
+      "summary": "All five retained the same protocol outcomes, tick traces, budget, submit IDs and acceptance. Wall-clock timings are recorded separately."
     }
   ],
   "outcome": {
@@ -39,8 +48,13 @@
     ],
     "low_budget_submitted": 1,
     "conflict_submitted": 0,
-    "human_acceptance": null
+    "human_acceptance": null,
+    "AC1": "Passed. At 10 units t1 used 6, with seven tasks pending and no reservations left.",
+    "AC2": "Passed. Flat and tree both submitted eight distinct IDs using 48/100 units, reached three active slots and left all accepted fields null.",
+    "AC3": "Passed. Both writers passed locally, the global check rejected their competing shared/interface.json versions, both candidates were retained and no submission was exported.",
+    "regressions": "Partial cross-module work holds its path and dependants. Recovery reconciles existing outbox IDs first and stops if a candidate changed or its receipt is unknown.",
+    "review_recommendation": "Merge the offline pilot."
   },
-  "human_decision": "Review the offline protocol and decide whether to accept the milestone.",
+  "human_decision": "Owner to decide whether to merge PR #109. No open scope or acceptance questions.",
   "next_prompt": "runs/08-swarm/next.md"
 }

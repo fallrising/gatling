@@ -1,0 +1,196 @@
+{
+  "reference_head": "45120f7ca55b022adc266f4472bd429bf3ea3f25",
+  "fixture_blob": "1a94019d9976fea013e7cb67f883df6632386e64",
+  "cases": {
+    "flat": {
+      "cli_args": [
+        "--mode",
+        "flat"
+      ],
+      "exit_code": 0,
+      "status": "complete",
+      "done": 8,
+      "pending": [],
+      "units": 48,
+      "peak_active": 3,
+      "unique_submit_ids": 8,
+      "human_signatures": 0,
+      "timings_ns": {
+        "conflict_rework": 0,
+        "integration": 1553941,
+        "planning": 123448
+      },
+      "matches_reference": true
+    },
+    "tree": {
+      "cli_args": [],
+      "exit_code": 0,
+      "status": "complete",
+      "done": 8,
+      "pending": [],
+      "units": 48,
+      "peak_active": 3,
+      "unique_submit_ids": 8,
+      "human_signatures": 0,
+      "timings_ns": {
+        "conflict_rework": 0,
+        "integration": 1755418,
+        "planning": 122388
+      },
+      "matches_reference": true
+    },
+    "low": {
+      "cli_args": [
+        "--budget",
+        "10"
+      ],
+      "exit_code": 0,
+      "status": "partial",
+      "done": 1,
+      "pending": [
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8"
+      ],
+      "units": 6,
+      "peak_active": 1,
+      "unique_submit_ids": 1,
+      "human_signatures": 0,
+      "timings_ns": {
+        "conflict_rework": 0,
+        "integration": 398545,
+        "planning": 129079
+      },
+      "matches_reference": true
+    },
+    "crash": {
+      "cli_args": [
+        "--crash",
+        "t1"
+      ],
+      "exit_code": 0,
+      "status": "partial",
+      "done": 6,
+      "pending": [
+        "t1",
+        "t4"
+      ],
+      "units": 39,
+      "peak_active": 3,
+      "unique_submit_ids": 6,
+      "human_signatures": 0,
+      "timings_ns": {
+        "conflict_rework": 0,
+        "integration": 1235154,
+        "planning": 97649
+      },
+      "matches_reference": true
+    },
+    "conflict": {
+      "cli_args": [
+        "--conflict"
+      ],
+      "exit_code": 1,
+      "status": "conflict",
+      "done": 0,
+      "pending": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8"
+      ],
+      "units": 48,
+      "peak_active": 3,
+      "unique_submit_ids": 0,
+      "human_signatures": 0,
+      "timings_ns": {
+        "conflict_rework": 6540,
+        "integration": 364026,
+        "planning": 98509
+      },
+      "matches_reference": true
+    }
+  },
+  "original_head_regressions": [
+    "FAIL: test_edited_candidate_cannot_bypass_an_existing_outbox_id (test_swarm.SwarmTest.test_edited_candidate_cannot_bypass_an_existing_outbox_id) (state='confirmed')",
+    "FAIL: test_edited_candidate_cannot_bypass_an_existing_outbox_id (test_swarm.SwarmTest.test_edited_candidate_cannot_bypass_an_existing_outbox_id) (state='unknown')",
+    "FAIL: test_shared_path_with_missing_peer_stays_pending (test_swarm.SwarmTest.test_shared_path_with_missing_peer_stays_pending) (label='budget')",
+    "FAIL: test_shared_path_with_missing_peer_stays_pending (test_swarm.SwarmTest.test_shared_path_with_missing_peer_stays_pending) (label='crash')"
+  ],
+  "shared_path_regressions": {
+    "low": {
+      "held_paths": {
+        "shared/interface.json": [
+          "t5"
+        ]
+      },
+      "submitted": [],
+      "pending": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8"
+      ],
+      "status": "partial"
+    },
+    "crash": {
+      "held_paths": {
+        "shared/interface.json": [
+          "t5"
+        ]
+      },
+      "submitted": [
+        "t2",
+        "t3",
+        "t6",
+        "t7"
+      ],
+      "pending": [
+        "t1",
+        "t4",
+        "t5",
+        "t8"
+      ],
+      "status": "partial"
+    }
+  },
+  "compared_fields": [
+    "all original non-timing integration-report fields, including full submission records",
+    "pool.json including every tick",
+    "acceptance.json",
+    "CLI exit code"
+  ],
+  "receipt_regressions": {
+    "candidate_edited_after_confirmed_receipt": {
+      "status": "candidate_changed",
+      "historically_confirmed": 8,
+      "pending": 0
+    },
+    "candidate_edited_and_receipt_missing": {
+      "status": "export_unknown",
+      "historically_confirmed": 7,
+      "pending": 1
+    },
+    "both": {
+      "outbox_entries_before": 8,
+      "outbox_entries_after": 8,
+      "cli_exit": 1,
+      "after_restoring_original_candidate_and_receipt": {
+        "cli_exit": 0,
+        "done": 8
+      }
+    }
+  }
+}
