@@ -181,6 +181,54 @@ Engine(sys.argv[1], Interrupted(CACHE)).run(42, BASE, 2)
         expected = Engine(self.root / "one-tick", FrozenRuntime(CACHE)).run(42, BASE, 1)
         self.assertEqual(recover(path), expected["sha256"])
 
+    def test_receipt_cli_checks_all_committed_events_after_partial_publication(self):
+        path = self.root / "trial"
+        full_hash = Engine(path, FrozenRuntime(CACHE)).run(42, BASE, 2)["sha256"]
+        events = path / "events.jsonl"
+        # This prefix is also the complete log of a valid one-tick run.
+        prefix = b"".join(line for line in events.read_bytes().splitlines(keepends=True)
+                          if json.loads(line)["tick"] == 1)
+        events.write_bytes(prefix)
+        store = self.root / "store"
+        store.mkdir()
+        old_hash = digest(prefix)
+        (store / old_hash).write_bytes(canonical({"sha256": old_hash}))
+        command = [sys.executable, "-B", str(Path(__file__).with_name("experiment.py")),
+                   "receipt", str(path), "--store", str(store)]
+        unknown = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(unknown.returncode, 0)
+        self.assertIn(f"UNKNOWN_RECEIPT {full_hash}", unknown.stderr)
+        (store / full_hash).write_bytes(canonical({"sha256": full_hash}))
+        found = subprocess.run(command, capture_output=True, text=True, check=True)
+        self.assertEqual(found.stdout.strip(), full_hash)
+        self.assertEqual(digest(events.read_bytes()), full_hash)
+        self.assertEqual(sorted(p.name for p in store.iterdir()), sorted([old_hash, full_hash]))
+
+    def test_null_response_stops_with_missing_key(self):
+        fixture = scenario()
+        view = Economy(fixture).view(1, int(digest(canonical([42, 1]))[:16], 16), 0)
+        key = response_key(view, "fixed")
+        cache = self.root / "null.cache"
+        cache.write_bytes(canonical({key: None}))
+        with self.assertRaisesRegex(LookupError, f"CACHE_MISS {key}"):
+            Engine(self.root / "run", FrozenRuntime(cache)).run(42, BASE, 1)
+        self.assertEqual((self.root / "run/events.jsonl").read_bytes(), b"")
+
+    def test_invalid_unicode_receipt_rejects_only_its_trade(self):
+        fixture = scenario(hand_count=True)
+        view = Economy(fixture).view(1, int(digest(canonical([42, 1]))[:16], 16), 0)
+        cache = json.loads(CACHE.read_bytes())
+        key = response_key(view, HAND[0])
+        cache[key][0]["receipt"] = chr(0xd800)
+        path = self.root / "invalid.cache"
+        path.write_text(json.dumps(cache, ensure_ascii=True))
+        run = self.root / "run"
+        Engine(run, FrozenRuntime(path), fixture).run(42, HAND, 1)
+        events = records(run / "events.jsonl")
+        self.assertEqual(events[0]["action"], "rejected")
+        self.assertEqual(events[1]["action"], "trade")
+        self.assertEqual((metrics(run)["fulfilled"], metrics(run)["due"]), (7, 10))
+
     def test_fixture_regenerates_byte_for_byte(self):
         new = self.root / "responses.cache"
         freeze(new)

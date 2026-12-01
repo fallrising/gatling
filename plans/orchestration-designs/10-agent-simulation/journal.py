@@ -62,7 +62,7 @@ def publish(directory, db):
 def recover(directory):
     with journal(directory, fresh=False) as db:
         publish(directory, db)
-    return hash_log(directory)
+        return hash_log(directory)
 
 
 def hash_log(directory):

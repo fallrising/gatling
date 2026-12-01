@@ -27,4 +27,4 @@ python3 experiment.py recover /tmp/gatling-economy-01/baseline
 
 `sources.jsonl` 依事件行號記錄決策來源。AC2 在席位 0 的第二回合交易上分別注入 100、200 的假時間；比較器回報第一個差異的 tick、席位及來源行。上限 1000 回合，達上限時傳回已提交事件的部分 hash。
 
-外部存證試點使用本機唯讀收據目錄。以 `python3 experiment.py receipt RUN_DIR --store STORE_DIR` 按實際 log hash 查詢；收據檔名須是完整 hash，內容為 canonical JSON 的 `{"sha256":"<hash>"}`（無換行）。查無相符收據即以錯誤結束。
+外部存證試點使用本機唯讀收據目錄。以 `python3 experiment.py receipt RUN_DIR --store STORE_DIR` 按實際 log hash 查詢。對本機 run，命令會先取得寫入鎖並從 outbox 補齊所有已提交回合。對只含 JSONL 的匯出目錄，直接使用已匯出檔案的 hash；收據檔名須是完整 hash，內容為 canonical JSON 的 `{"sha256":"<hash>"}`（無換行）。查無相符收據即以錯誤結束。

@@ -59,6 +59,10 @@ class Economy:
         if (type(order_id) is not int or not 0 <= order_id < len(self.orders)
                 or type(units) is not int or units < 1 or not isinstance(receipt, str) or not receipt):
             return "rejected", {"reason": "invalid trade"}
+        try:
+            receipt.encode("utf-8")
+        except UnicodeEncodeError:
+            return "rejected", {"reason": "invalid receipt encoding"}
         if (agent, receipt) in self.receipts:
             return "rejected", {"reason": "replayed receipt", "receipt": receipt}
         order = self.orders[order_id]

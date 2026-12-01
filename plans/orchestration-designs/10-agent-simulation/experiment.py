@@ -84,7 +84,11 @@ if __name__ == "__main__":
     elif args.command == "receipt":
         if args.store is None:
             parser.error("receipt requires --store")
-        print(lookup_receipt(args.store, hash_log(args.path)))
+        # Live runs may have committed ticks still waiting for JSONL publication.
+        # Exported evidence directories contain only the published JSONL files.
+        live = any((args.path / name).exists() for name in ("writer.lock", "outbox.sqlite"))
+        log_hash = recover(args.path) if live else hash_log(args.path)
+        print(lookup_receipt(args.store, log_hash))
     else:
         results = experiment(args.path)
         for arm in ARMS:

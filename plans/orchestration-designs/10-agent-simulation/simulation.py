@@ -33,9 +33,12 @@ class FrozenRuntime:
 
     def decide(self, view, model_id):
         key = response_key(view, model_id, self.rules_version)
-        if key not in self.responses:
+        response = self.responses.get(key)
+        if response is None:
             raise LookupError(f"CACHE_MISS {key}")
-        actions = deepcopy(self.responses[key])
+        if not isinstance(response, list):
+            raise ValueError(f"INVALID_RESPONSE {key}")
+        actions = deepcopy(response)
         sources = [model_id] * len(actions)
         if self.fault_clock is not None and view["tick"] == 2 and view["agent_id"] == 0:
             for i, action in enumerate(actions):
