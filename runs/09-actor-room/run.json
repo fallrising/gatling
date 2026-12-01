@@ -1,0 +1,18 @@
+{
+  "run_id": "09-actor-room",
+  "case_id": "09-actor-room",
+  "plan": "plans/orchestration-designs/09-actor-room/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/09-actor-room",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:58:20.857205+00:00",
+  "conditions": {
+    "variable": "Unload idle actors after one second or retain them",
+    "fixed": "Local SQLite, synthetic build and review roles, same traces and budgets"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
