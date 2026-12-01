@@ -1,0 +1,15 @@
+{
+  "gateway_source": "699590379d3a55c32b3b9b4da6fc1bbe4a95de7e",
+  "binary_sha256": "a59a6a3616c35e99c1097f4fe598cc49c28e6b1757e9836dd531bdc08a35be99",
+  "client": "Chat Completions",
+  "route": "gatling-add",
+  "upstream": "synthetic demo-tool",
+  "calls": 2,
+  "tool": "add",
+  "tool_calls": 1,
+  "synthetic_usage": {
+    "input": 10,
+    "output": 6
+  },
+  "external_provider_calls": 0
+}

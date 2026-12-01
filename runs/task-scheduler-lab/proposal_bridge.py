@@ -15,7 +15,11 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 
 
 def task_id(p):
-    if (set(p)!={'repo','pr','head','title','checks'} or p['repo']!=REPO or type(p['pr'])!=int or p['pr']<=0
+    fields={'repo','pr','head','title','checks'}
+    if 'operation' in p:
+        if p['operation']!='offline-add-v1':raise ValueError('unknown operation')
+        fields.add('operation')
+    if (set(p)!=fields or p['repo']!=REPO or type(p['pr'])!=int or p['pr']<=0
             or not re.fullmatch(r'[0-9a-f]{40}',p['head']) or not isinstance(p['checks'],list) or not 1<=len(p['checks'])<=12):
         raise ValueError('invalid pinned proposal')
     for text in [p['title'],*p['checks']]:
@@ -25,6 +29,7 @@ def task_id(p):
 
 def product(p):
     # Fixed mock agent operation; proposal text is data, never a command.
+    if p.get('operation')=='offline-add-v1':return (p['title']+'\nTool result: 5.\n').encode()
     return (p['title']+'\n'+'\n'.join('- [ ] '+line for line in p['checks'])+'\n').encode()
 
 
