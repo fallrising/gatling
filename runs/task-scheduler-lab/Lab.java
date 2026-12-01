@@ -63,7 +63,7 @@ public class Lab {
             s.execute("pragma busy_timeout=150");
             s.execute("begin immediate"); // close without commit rolls back
             long now=System.currentTimeMillis(); String r="OK";
-            String retry="state=case when gen>=3 then 'dead' else 'wait' end, due=?+1000*gen, token=null";
+            String retry="state=case when exists(select 1 from inference where inference.id=jobs.id) then 'quarantine' when gen>=3 then 'dead' else 'wait' end, due=?+1000*gen, token=null";
             switch(a[0]){
             case "add" -> update(c,"insert or ignore into jobs(id,state) values(?,'ready')",a[1]);
             case "claim" -> {
@@ -74,6 +74,13 @@ public class Lab {
                     p.setString(1,a[1]);p.setString(2,token);p.setLong(3,now+ttl);p.setLong(4,now);p.setString(5,scope);
                     try(var rows=p.executeQuery()){r=rows.next()?rows.getString(1)+" "+rows.getInt(2)+" "+a[1]+" "+token:"EMPTY";}
                 }
+            }
+            case "begininfer" -> {
+                // Commit the possibly-billable intent before any outbound HTTP call.
+                // Never infer non-delivery from an absent response (including our own ACK).
+                int fresh=update(c,"insert or ignore into inference(id,generation) select id,gen from jobs where id=? and gen=? and owner=? and token=? and state='running' and due>?",a[1],a[2],a[3],a[4],now);
+                if(fresh==0)r="DENIED";
+                else update(c,"insert into history(id,gen,owner,event) select id,gen,owner,'inference-reserved' from jobs where id=?",a[1]);
             }
             case "done","renew","fail","release" -> {
                 String set=switch(a[0]){case "done" -> "state='publishing',token=null,due=?";case "renew" -> "due=?";default -> retry;};
@@ -101,6 +108,7 @@ public class Lab {
             s.execute("pragma journal_mode=WAL");s.execute("create table if not exists jobs(id text primary key,state text,gen integer default 0,owner text,token text,due integer default 0)");s.execute("create table if not exists outbox(id text primary key)");
         }
         try(var c=DriverManager.getConnection(db);var s=c.createStatement()){
+            s.execute("create table if not exists inference(id text primary key,generation integer not null)");
             s.execute("create table if not exists history(seq integer primary key,id text not null,gen integer,owner text,event text not null)");
             s.execute("create index if not exists history_task on history(id,seq)");
             s.execute("create trigger if not exists job_created after insert on jobs begin insert into history(id,gen,event) values(new.id,new.gen,'created'); end");

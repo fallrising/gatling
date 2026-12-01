@@ -30,6 +30,12 @@ def journey(root,binary,export):
             report=dict(gateway_source=PIN,binary_sha256=digest,client='Chat Completions',route='gatling-add',upstream='synthetic demo-tool',calls=2,tool='add',tool_calls=1,synthetic_usage={'input':10,'output':6},external_provider_calls=0)
             (export/'gateway.json').write_text(json.dumps(report,indent=2)+'\n')
             print('PASS real thinrouter: two accounted local calls; one approved add; no live provider')
+            expired=d/'expired';expired.mkdir()
+            run(expired,explicit=True,delayed_request=lambda body:json.loads(g.infer('chat',body)))
+            after=g.api('GET','usage')['data'];assert len(after)==3 and len(fixture.snapshot())==3 and fixture.denied_count==0
+            assert all(r['public_model']=='gatling-add' and r['status']==200 for r in after)
+            (export/'inference-window.json').write_text(json.dumps(dict(extra_accounted_requests=1,tool_actions=0,
+                    replayed_requests=0,board_receipts=0,state='quarantine',live_provider=False),indent=2)+'\n')
         finally:g.stop()
 
 if __name__=='__main__':

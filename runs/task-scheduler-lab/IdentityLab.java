@@ -24,7 +24,7 @@ public class IdentityLab {
         } else {
             String kind=role.name().toLowerCase(Locale.ROOT), owner=principal.name();
             if(a.length==2 && a[1].equals("claim"))return Lab.request("claim "+owner,kind+":*");
-            if(a.length==5 && Set.of("done","renew","fail","release").contains(a[1]) && a[2].matches(ID)
+            if(a.length==5 && Set.of("begininfer","done","renew","fail","release").contains(a[1]) && a[2].matches(ID)
                     && a[2].startsWith(kind+":") && a[3].matches("[1-9][0-9]{0,8}") && a[4].matches("[0-9a-f-]{36}"))
                 return Lab.request(String.join(" ",a[1],a[2],a[3],owner,a[4]));
         }

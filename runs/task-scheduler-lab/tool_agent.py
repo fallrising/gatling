@@ -20,9 +20,13 @@ def step(response):
     return {'role':'assistant','content':None,'tool_calls':[{'id':tag,'type':'function','function':{'name':'add','arguments':json.dumps(args)}}]}, {'role':'tool','tool_call_id':tag,'content':str(args['a']+args['b'])}
 
 
-def execute(p,request):
+def execute(p,request,guard):
     messages=[{'role':'user','content':json.dumps({'task':'compute 2+3 with add and report the result','title':p['title'],'criteria':p['checks']})}]
-    def turn():return request({'model':'gatling-add','messages':messages,'tools':TOOLS,'stream':False,'max_tokens':128})
+    def turn():
+        guard()  # fresh authority decision before sending the turn
+        response=request({'model':'gatling-add','messages':messages,'tools':TOOLS,'stream':False,'max_tokens':128})
+        guard()  # discard late replies before evaluating add or accepting the product
+        return response
     messages.extend(step(turn()));choices=turn()['choices']
     if len(choices)!=1:raise ValueError('ambiguous final response')
     c=choices[0];msg=c['message']
@@ -30,7 +34,7 @@ def execute(p,request):
     return (p['title']+'\n'+msg['content']+'\n').encode()
 
 
-def infer(p,port,key):
+def infer(p,port,key,guard):
     def request(body):
         conn=http.client.HTTPConnection('127.0.0.1',int(port),timeout=3)
         try:
@@ -39,4 +43,4 @@ def infer(p,port,key):
             if r.status!=200 or len(raw)>16384:raise ValueError('gateway response rejected')
             return json.loads(raw)
         finally:conn.close()
-    return execute(p,request)
+    return execute(p,request,guard)

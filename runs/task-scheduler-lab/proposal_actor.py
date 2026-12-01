@@ -24,7 +24,10 @@ def run(role,port,ca,cert,keyfile,snapshot,out):
     if role=='B':
         if p.get('operation')=='offline-add-v1':
             from tool_agent import infer
-            data=infer(p,os.environ['LOCAL_INFERENCE_PORT'],os.environ['LOCAL_INFERENCE_KEY'])
+            def lease_command(op):
+                if ask(f'{op} {task} {gen} {fields[3]}')!='OK':raise RuntimeError('inference authority denied; do not retry')
+            lease_command('begininfer')
+            data=infer(p,os.environ['LOCAL_INFERENCE_PORT'],os.environ['LOCAL_INFERENCE_KEY'],lambda:lease_command('renew'))
         else:data=product(p)
         with Path(out).open('xb') as f:f.write(data)
     for op in (('renew','release','fail','done') if role=='A' else ('done',)):
