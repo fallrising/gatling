@@ -9,7 +9,7 @@ python3 -B plans/orchestration-designs/01-blackboard/replay.py
 
 ## 自動主持與評分
 
-基線組收到兩份工作紀錄，共享組收到一份工單，兩組都有相同的候選檔案。主持程式只複製該組資料到新的暫存工作目錄，執行受信任的本機 mock。每組的獨立程序都有 600 秒上限。兩組都結束後，主持程式才開啟答案檔，比對規格版本、候選 SHA-256、下一步、待決問題及該候選是否已接受。五項分別評分，錯答、漏答、逾時與程序錯誤會讓重播命令以非零狀態結束。
+基線組收到兩份工作紀錄，共享組收到一份工單，兩組都有相同的候選檔案。主持程式只複製該組資料到新的暫存工作目錄，執行受信任的本機 mock。每組的獨立程序都有 600 秒上限。兩組都結束後，主持程式才開啟答案檔，比對規格版本、候選 SHA-256、下一步、待決問題及該候選是否已接受。目前另外評分交接狀態，六個欄位分別核對。錯答、漏答、逾時與程序錯誤會讓重播命令以非零狀態結束。
 
 輸出包含每組的原始回答與逐欄結果。收到補述請求時，主持程式只回覆固定的查閱規則，將問題與回覆記入 `clarifications`；`clarification_count` 統計實際請求。標準案例只有一份提交，多候選測試會走一次提問與回覆，並檢查接受紀錄是否對應當前候選。
 
@@ -41,6 +41,18 @@ python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/blackb
 
 歷史案例的報告會列出 `stale_fields`，記錄回答錯誤且與歷史值完全相符的欄位。主持人保管 `answer.json` 與 `history.json`，兩組接手者只取得各自的資料包。交出方的時間包含當前交接與產生該組完整資料包，歷史事件的建立在計時前完成。離線測試也會故意送入舊答案，驗證評分器確實能抓到過時欄位。
 
+## 提交與交接之間的快照
+
+在 `replay.py` 上加 `--checkpoint before-submit`、`after-submit` 或 `after-handoff`，選擇最後一位 worker 認領後、提交後或完成交接後的快照。預設跑完整交接。新版報告在既有五欄之外另記 `handoff_status`；舊報告維持原有五欄評分。
+
+| 回報狀態 | 工單資料 | 欄位 |
+| --- | --- | --- |
+| `awaiting_submission` | 目前規格尚無候選 | `candidate`、`todo`、`question`、`accepted` 都填 JSON `null` |
+| `awaiting_handoff` | 已有目前候選，尚無可對應的交接 | 回報候選摘要與實際接受狀態，`todo` 和 `question` 填 `null` |
+| `ready` | 找到目前提交對應的交接 | 回報該次交接的待辦、問題與候選的接受狀態 |
+
+同規格內，認領本身保留上一份有效提交。改版則清除目前提交。新寫入的交接綁定當時的 submission ID，讀取時同時檢查規格與成果引用。舊資料缺少該綁定時，僅在同規格中該摘要可唯一定位一份提交時採用。重用同一摘要時，舊交接可能無法歸屬，接手者會回報 `awaiting_handoff`。快照若截在交接前，報告中的本階段交接寫入時間為零。
+
 ## 用真實 LLM 接手
 
 以下兩個命令先產生固定材料與 mock 報告，再以已登入的 Claude Code CLI 跑一次相同對照。第一個命令需要一個空的輸出目錄。第二個命令會將合成材料送往模型服務；CI 平時只跑離線測試。
@@ -62,7 +74,7 @@ python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/blackb
 
 ## 工單怎麼讀
 
-在共享組打開 `ticket.json`，從 `ticket.current_submission` 找到對應的 submission，依 digest 開啟同目錄的 `artifacts/<digest>`。這份候選清單包含兩個 repo 的 commit。當前規格的最後一筆 handoff 記錄決策脈絡、成果引用、下一步與待決問題。`acceptance` 保存複查者接受的提交。`outbox` 可查本機操作是否等待確認。
+在共享組打開 `ticket.json`，從 `ticket.current_submission` 找到對應的 submission，依 digest 開啟同目錄的 `artifacts/<digest>`。這份候選清單包含兩個 repo 的 commit。目前提交所對應的 handoff 記錄決策脈絡、成果引用、下一步與待決問題。`acceptance` 保存複查者接受的提交。`outbox` 可查本機操作是否等待確認。
 
 ## 實驗邊界
 

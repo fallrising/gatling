@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS handoff (
     ticket TEXT REFERENCES ticket, rev TEXT, generation INTEGER, author TEXT,
     summary TEXT, refs TEXT, todo TEXT, question TEXT
 );
+CREATE TABLE IF NOT EXISTS handoff_candidate (
+    ticket TEXT REFERENCES ticket, generation INTEGER, submission_id TEXT REFERENCES submission,
+    PRIMARY KEY (ticket, generation)
+);
 CREATE TABLE IF NOT EXISTS acceptance (
     submission TEXT PRIMARY KEY REFERENCES submission, digest TEXT, reviewer TEXT
 );
@@ -124,7 +128,11 @@ class Blackboard:
             columns = "rev, author, digest" if table == "artifact" else "*"
             rows = db.execute(f"SELECT {columns} FROM {table} WHERE ticket=? ORDER BY rowid", (ticket,))
             result[table] = [dict(entry) for entry in rows]
+        bindings = dict(db.execute("SELECT generation, submission_id FROM handoff_candidate WHERE ticket=?",
+                                   (ticket,)))
         for handoff in result["handoff"]:
+            if handoff["generation"] in bindings:
+                handoff["submission_id"] = bindings[handoff["generation"]]
             handoff["refs"] = json.loads(handoff["refs"])
         result["acceptance"] = [dict(entry) for entry in db.execute(
             """SELECT a.* FROM acceptance a JOIN submission s ON a.submission=s.id
@@ -227,6 +235,8 @@ class Worker:
                     raise Refused("unknown_artifact")
             db.execute("INSERT INTO handoff VALUES (?,?,?,?,?,?,?,?)",
                        (ticket, rev, generation, self._identity, summary, json.dumps(refs), todo, question))
+            db.execute("""INSERT INTO handoff_candidate
+                          SELECT id, generation, current_submission FROM ticket WHERE id=?""", (ticket,))
             if effect is not None:
                 key, payload = effect
                 args = (ticket, rev, key)

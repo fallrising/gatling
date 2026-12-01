@@ -23,7 +23,7 @@ class ModeratedHandoffTest(unittest.TestCase):
             result = reports[arm]
             self.assertTrue(result["correct"], result)
             self.assertEqual(result["fields_correct"], dict.fromkeys(
-                ["revision", "candidate", "todo", "question", "accepted"], True))
+                ["revision", "candidate", "todo", "question", "accepted", "handoff_status"], True))
             self.assertIs(result["response"]["accepted"], False)
             self.assertEqual(result["files_read"], count)
             self.assertGreater(result["elapsed_seconds"], 0)
@@ -35,8 +35,8 @@ class ModeratedHandoffTest(unittest.TestCase):
             self.assertEqual(sender["total_seconds"], sender["handoff_seconds"] + sender["packet_seconds"])
 
     def test_private_grading_key_is_not_an_input_to_either_receiver(self):
-        def changed_key(root, timings, scenario):
-            arms = prepare(root, timings, scenario)
+        def changed_key(root, timings, scenario, checkpoint):
+            arms = prepare(root, timings, scenario, checkpoint)
             key = root / "answer.json"
             expected = json.loads(key.read_text())
             expected["revision"] = "grader-only-value"

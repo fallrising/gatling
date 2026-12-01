@@ -63,7 +63,7 @@ async def interview(paths, *, receiver=MOCK, limit=600):
 def grade(result, expected):
     answer = result["response"] or {}
     result["fields_correct"] = {
-        key: type(answer.get(key)) is type(value) and answer[key] == value
+        key: key in answer and type(answer[key]) is type(value) and answer[key] == value
         for key, value in expected.items()
     }
     result["correct"] = (result["status"] == "answered"
@@ -82,6 +82,8 @@ def grade_trial(trial, results):
             result["scenario"] = history["scenario"]
             result["stale_fields"] = [
                 key for key, correct in result["fields_correct"].items()
-                if not correct and any(type(answer.get(key)) is type(old[key]) and answer[key] == old[key]
-                                       for old in history["previous"])
+                if not correct and key in answer and any(
+                    key in old and type(answer[key]) is type(old[key]) and answer[key] == old[key]
+                    for old in history["previous"]
+                )
             ]

@@ -57,7 +57,10 @@ def synthetic_repo(root, name, filename, content):
     return commit_file(path, filename, content)
 
 
-def build_ticket(root, board, stages):
+CHECKPOINTS = ("before-submit", "after-submit", "after-handoff")
+
+
+def build_ticket(root, board, stages, checkpoint):
     frontend = synthetic_repo(root, "frontend", "view.txt", b"api=v2\n")
     api = synthetic_repo(root, "api", "version.txt", stages[0].api_content)
     board.create("REQ-A", stages[0].revision, "Coordinate frontend and api")
@@ -71,13 +74,26 @@ def build_ticket(root, board, stages):
                 board.revise("REQ-A", previous_rev, stage.revision)
         manifest = f"frontend {frontend}\napi {api}\n".encode()
         # The host's oracle comes from the scripted actions and Git objects.
-        answers.append({"revision": stage.revision, "candidate": hashlib.sha256(manifest).hexdigest(),
-                        "todo": stage.todo, "question": stage.question, "accepted": stage.accepted})
+        answer = {"revision": stage.revision, "candidate": hashlib.sha256(manifest).hexdigest(),
+                  "todo": stage.todo, "question": stage.question, "accepted": stage.accepted,
+                  "handoff_status": "ready"}
         generation = worker.claim("REQ-A", stage.revision, 60)
         lease = ("REQ-A", stage.revision, generation)
         worker.append(*lease, "Pin API v2." if index == 0 else "Pin the updated API commit.")
+        last_stage = index == len(stages) - 1
+        if last_stage and checkpoint == "before-submit":
+            if answers and answers[-1]["revision"] == stage.revision:
+                # A new claim alone leaves the previous submission current.
+                return answers, 0.0
+            answers.append(dict(answer, candidate=None, todo=None, question=None,
+                                accepted=None, handoff_status="awaiting_submission"))
+            return answers, 0.0
         submission = f"S{index + 1}"
         digest = worker.submit(*lease, submission, manifest)
+        if last_stage and checkpoint == "after-submit":
+            answers.append(dict(answer, todo=None, question=None, accepted=False, handoff_status="awaiting_handoff"))
+            return answers, 0.0
+        answers.append(answer)
         start = time.monotonic()
         worker.handoff(*lease, summary="Both revisions pinned.", decision="Check the contract before review.",
                        refs=[digest], todo=stage.todo, question=stage.question,
@@ -88,13 +104,15 @@ def build_ticket(root, board, stages):
     return answers, handoff_seconds
 
 
-def prepare(root, sender_times=None, scenario="single"):
+def prepare(root, sender_times=None, scenario="single", checkpoint="after-handoff"):
+    if checkpoint not in CHECKPOINTS:
+        raise ValueError(f"unknown checkpoint: {checkpoint}")
     stages = SCENARIOS[scenario]
     root.mkdir(exist_ok=True, parents=True)
     if any(root.iterdir()):
         raise ValueError("use an empty trial directory")
     board = Blackboard(root / "authority.sqlite", clock=lambda: 1000)
-    answers, handoff_seconds = build_ticket(root, board, stages)
+    answers, handoff_seconds = build_ticket(root, board, stages, checkpoint)
     (root / "answer.json").write_text(json.dumps(answers[-1], indent=2))
     if len(answers) > 1:
         (root / "history.json").write_text(json.dumps({"scenario": scenario, "previous": answers[:-1]}, indent=2))
@@ -124,9 +142,9 @@ def prepare(root, sender_times=None, scenario="single"):
     return {"baseline": sorted(baseline.glob("*.json")), "shared": [shared]}
 
 
-def measure(root, scenario="single"):
+def measure(root, scenario="single", checkpoint="after-handoff"):
     sender_times = {}
-    arms = prepare(root, sender_times, scenario)
+    arms = prepare(root, sender_times, scenario, checkpoint)
     results = {}
     for arm, paths in arms.items():
         results[arm] = asyncio.run(interview(paths))
@@ -139,9 +157,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="retain the two arms and answer key here")
     parser.add_argument("--scenario", choices=SCENARIOS, default="single")
+    parser.add_argument("--checkpoint", choices=CHECKPOINTS, default="after-handoff")
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
-        result = measure(args.output or Path(temp), args.scenario)
+        result = measure(args.output or Path(temp), args.scenario, args.checkpoint)
     if args.output:
         (args.output / "report.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

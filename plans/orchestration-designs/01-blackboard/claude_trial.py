@@ -12,10 +12,16 @@ from moderator import GUIDANCE, grade_trial
 
 SYSTEM = """You are the incoming engineer. Your only task data is the assigned packet.
 Return one JSON object with an answer object whose keys are revision, candidate, todo,
-question and accepted. Quote the current spec revision, candidate SHA-256, next step
+question, accepted and handoff_status. Quote the current spec revision, candidate SHA-256, next step
 and outstanding question exactly as recorded. accepted is a JSON boolean for the
-current candidate. If clarification is necessary, return {"clarify":"your question"}
-instead. Do not include markdown or commentary."""
+current candidate. With no current submission, return awaiting_submission in handoff_status
+and JSON null for candidate, todo, question and accepted. With a current candidate but no
+matching handoff, return awaiting_handoff with null todo and question. Otherwise return ready.
+A matching handoff has the current revision, references the candidate digest, and names its
+submission_id. For historical records without submission_id, use a matching digest only if
+unique among submissions within the revision. If clarification is necessary, return {"clarify":"your question"}
+instead. For a final answer the only top-level key is "answer"; put all six fields inside it.
+Do not include markdown or commentary."""
 
 
 def receive(paths, model):
@@ -78,7 +84,7 @@ def measure_pairs(trial, model, count):
         delta = results["shared"]["elapsed_seconds"] - results["baseline"]["elapsed_seconds"]
         pairs.append({"pair": index + 1, "order": order, "results": results,
                       "shared_minus_baseline_seconds": delta})
-        scores = ", ".join(f"{arm} {sum(row['fields_correct'].values())}/5" for arm, row in results.items())
+        scores = ", ".join(f"{arm} {sum(row['fields_correct'].values())}/{len(row['fields_correct'])}" for arm, row in results.items())
         print(f"Pair {index + 1}: {scores}", flush=True)
     return pairs
 
@@ -105,7 +111,7 @@ def main():
     report = args.trial / "claude-report.json"
     report.write_text(json.dumps(results, indent=2) + "\n")
     for arm, row in results.items():
-        print(f"{arm}: {row['status']}, {sum(row['fields_correct'].values())}/5; see {report}")
+        print(f"{arm}: {row['status']}, {sum(row['fields_correct'].values())}/{len(row['fields_correct'])}; see {report}")
     return 0 if all(row["correct"] for row in results.values()) else 1
 
 

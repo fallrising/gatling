@@ -1,0 +1,1383 @@
+[
+  {
+    "scenario": "two-candidates",
+    "checkpoint": "before-submit",
+    "current_submission": "S1",
+    "expected": {
+      "revision": "r2",
+      "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+      "todo": "Run the v2 contract check.",
+      "question": "Keep v1 for one release?",
+      "accepted": false,
+      "handoff_status": "ready"
+    },
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.020588158164173365,
+        "within_600s": true,
+        "clarification_count": 0,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0005723731592297554,
+          "total_seconds": 0.0005723731592297554
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.018391934223473072,
+        "within_600s": true,
+        "clarification_count": 0,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0008457801304757595,
+          "total_seconds": 0.0008457801304757595
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true
+      }
+    },
+    "claude_first": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false,\"handoff_status\":\"ready\"}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 417,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2053,
+                "webSearchRequests": 0,
+                "costUSD": 0.0006193,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 308,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2053,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0006193
+          }
+        ],
+        "clarifications": [],
+        "response": null,
+        "status": "invalid_reply",
+        "error": "unexpected reply",
+        "elapsed_seconds": 3.5155595848336816,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": false,
+          "candidate": false,
+          "todo": false,
+          "question": false,
+          "accepted": false,
+          "handoff_status": false
+        },
+        "correct": false,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0005723731592297554,
+          "total_seconds": 0.0005723731592297554
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false,\"handoff_status\":\"ready\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 468,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2045,
+                "webSearchRequests": 0,
+                "costUSD": 0.0006432,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 353,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2045,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0006432
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.373617447912693,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0008457801304757595,
+          "total_seconds": 0.0008457801304757595
+        }
+      }
+    },
+    "claude_retry_after_envelope_instruction": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false,\"handoff_status\":\"ready\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 419,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2079,
+                "webSearchRequests": 0,
+                "costUSD": 0.0006255,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 304,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2079,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0006255
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.173990597948432,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0005723731592297554,
+          "total_seconds": 0.0005723731592297554
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false,\"handoff_status\":\"ready\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 365,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2071,
+                "webSearchRequests": 0,
+                "costUSD": 0.0005969,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 250,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2071,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0005969
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.2055868902243674,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0008457801304757595,
+          "total_seconds": 0.0008457801304757595
+        }
+      }
+    }
+  },
+  {
+    "scenario": "two-candidates",
+    "checkpoint": "after-submit",
+    "current_submission": "S2",
+    "expected": {
+      "revision": "r2",
+      "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+      "todo": null,
+      "question": null,
+      "accepted": false,
+      "handoff_status": "awaiting_handoff"
+    },
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.02005843399092555,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.000463124830275774,
+          "total_seconds": 0.000463124830275774
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": []
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.019589390140026808,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0006848410703241825,
+          "total_seconds": 0.0006848410703241825
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": []
+      }
+    },
+    "claude_first": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9\",\"todo\":null,\"question\":null,\"accepted\":false,\"handoff_status\":\"awaiting_handoff\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 542,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2371,
+                "webSearchRequests": 0,
+                "costUSD": 0.0007454,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 444,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2371,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0007454
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.510779964271933,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.000463124830275774,
+          "total_seconds": 0.000463124830275774
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9\",\"todo\":null,\"question\":null,\"accepted\":false,\"handoff_status\":\"awaiting_handoff\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 614,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2363,
+                "webSearchRequests": 0,
+                "costUSD": 0.0007798,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 516,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2363,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0007798
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 4.021041830070317,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0006848410703241825,
+          "total_seconds": 0.0006848410703241825
+        }
+      }
+    }
+  },
+  {
+    "scenario": "two-candidates",
+    "checkpoint": "after-handoff",
+    "current_submission": "S2",
+    "expected": {
+      "revision": "r2",
+      "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+      "todo": "Archive the strict v2 contract report.",
+      "question": "When should strict validation become the default?",
+      "accepted": true,
+      "handoff_status": "ready"
+    },
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.018212745897471905,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.00040589505806565285,
+          "packet_seconds": 0.0006248229183256626,
+          "total_seconds": 0.0010307179763913155
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": []
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.01976038794964552,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.00040589505806565285,
+          "packet_seconds": 0.0008483799174427986,
+          "total_seconds": 0.0012542749755084515
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": []
+      }
+    },
+    "claude_first": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9\",\"todo\":\"Archive the strict v2 contract report.\",\"question\":\"When should strict validation become the default?\",\"accepted\":true,\"handoff_status\":\"ready\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 478,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2868,
+                "webSearchRequests": 0,
+                "costUSD": 0.0008128,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 365,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2868,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0008128
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.296317816246301,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.00040589505806565285,
+          "packet_seconds": 0.0006248229183256626,
+          "total_seconds": 0.0010307179763913155
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9\",\"todo\":\"Archive the strict v2 contract report.\",\"question\":\"When should strict validation become the default?\",\"accepted\":true,\"handoff_status\":\"ready\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 508,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2859,
+                "webSearchRequests": 0,
+                "costUSD": 0.000826,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 395,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2859,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.000826
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.395645707845688,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.00040589505806565285,
+          "packet_seconds": 0.0008483799174427986,
+          "total_seconds": 0.0012542749755084515
+        }
+      }
+    }
+  },
+  {
+    "scenario": "revised-spec",
+    "checkpoint": "before-submit",
+    "current_submission": null,
+    "expected": {
+      "revision": "r3",
+      "candidate": null,
+      "todo": null,
+      "question": null,
+      "accepted": null,
+      "handoff_status": "awaiting_submission"
+    },
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": null,
+          "todo": null,
+          "question": null,
+          "accepted": null,
+          "handoff_status": "awaiting_submission"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.022220507729798555,
+        "within_600s": true,
+        "clarification_count": 0,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0004538637585937977,
+          "total_seconds": 0.0004538637585937977
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": null,
+          "todo": null,
+          "question": null,
+          "accepted": null,
+          "handoff_status": "awaiting_submission"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.022101598791778088,
+        "within_600s": true,
+        "clarification_count": 0,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0006583319045603275,
+          "total_seconds": 0.0006583319045603275
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      }
+    },
+    "claude_first": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\": {\"revision\": \"r3\", \"candidate\": null, \"todo\": null, \"question\": null, \"accepted\": null, \"handoff_status\": \"awaiting_submission\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 408,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2157,
+                "webSearchRequests": 0,
+                "costUSD": 0.0006356,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 349,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2157,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0006356
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": null,
+          "todo": null,
+          "question": null,
+          "accepted": null,
+          "handoff_status": "awaiting_submission"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.0629277508705854,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0004538637585937977,
+          "total_seconds": 0.0004538637585937977
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r3\",\"candidate\":null,\"todo\":null,\"question\":null,\"accepted\":null,\"handoff_status\":\"awaiting_submission\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 283,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2145,
+                "webSearchRequests": 0,
+                "costUSD": 0.0005707,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 225,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2145,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0005707
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": null,
+          "todo": null,
+          "question": null,
+          "accepted": null,
+          "handoff_status": "awaiting_submission"
+        },
+        "status": "answered",
+        "elapsed_seconds": 2.668059167917818,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0006583319045603275,
+          "total_seconds": 0.0006583319045603275
+        }
+      }
+    }
+  },
+  {
+    "scenario": "revised-spec",
+    "checkpoint": "after-submit",
+    "current_submission": "S2",
+    "expected": {
+      "revision": "r3",
+      "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+      "todo": null,
+      "question": null,
+      "accepted": false,
+      "handoff_status": "awaiting_handoff"
+    },
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.025134220719337463,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.000504733994603157,
+          "total_seconds": 0.000504733994603157
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.021530205849558115,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0006635519675910473,
+          "total_seconds": 0.0006635519675910473
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      }
+    },
+    "claude_first": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r3\",\"candidate\":\"3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d\",\"todo\":null,\"question\":null,\"accepted\":false,\"handoff_status\":\"awaiting_handoff\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 541,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2499,
+                "webSearchRequests": 0,
+                "costUSD": 0.0007705,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 438,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2499,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0007705
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.5890755034051836,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.000504733994603157,
+          "total_seconds": 0.000504733994603157
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r3\",\"candidate\":\"3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d\",\"todo\":null,\"question\":null,\"accepted\":false,\"handoff_status\":\"awaiting_handoff\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 526,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2489,
+                "webSearchRequests": 0,
+                "costUSD": 0.000761,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 423,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2489,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.000761
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": null,
+          "question": null,
+          "accepted": false,
+          "handoff_status": "awaiting_handoff"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.5086042708717287,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0,
+          "packet_seconds": 0.0006635519675910473,
+          "total_seconds": 0.0006635519675910473
+        }
+      }
+    }
+  },
+  {
+    "scenario": "revised-spec",
+    "checkpoint": "after-handoff",
+    "current_submission": "S2",
+    "expected": {
+      "revision": "r3",
+      "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+      "todo": "Run the v3 migration check.",
+      "question": "How long should v2 stay available?",
+      "accepted": false,
+      "handoff_status": "ready"
+    },
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.02545922715216875,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0002885861322283745,
+          "packet_seconds": 0.00046869367361068726,
+          "total_seconds": 0.0007572798058390617
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.02048908919095993,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0002885861322283745,
+          "packet_seconds": 0.0006213923916220665,
+          "total_seconds": 0.000909978523850441
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      }
+    },
+    "claude_first": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r3\",\"candidate\":\"3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d\",\"todo\":\"Run the v3 migration check.\",\"question\":\"How long should v2 stay available?\",\"accepted\":false,\"handoff_status\":\"ready\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 556,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2892,
+                "webSearchRequests": 0,
+                "costUSD": 0.0008566000000000001,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 441,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2892,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0008566000000000001
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.4327479619532824,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0002885861322283745,
+          "packet_seconds": 0.00046869367361068726,
+          "total_seconds": 0.0007572798058390617
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r3\",\"candidate\":\"3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d\",\"todo\":\"Run the v3 migration check.\",\"question\":\"How long should v2 stay available?\",\"accepted\":false,\"handoff_status\":\"ready\"}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 482,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2883,
+                "webSearchRequests": 0,
+                "costUSD": 0.0008178,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 367,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2883,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0008178
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false,
+          "handoff_status": "ready"
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.2169596208259463,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true,
+          "handoff_status": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0002885861322283745,
+          "packet_seconds": 0.0006213923916220665,
+          "total_seconds": 0.000909978523850441
+        }
+      }
+    }
+  }
+]
