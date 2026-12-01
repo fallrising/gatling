@@ -39,7 +39,7 @@ public class NodeGate {
             // Require exactly one terminated ASCII command; never log request bytes.
             String[] fields=buf.toString(StandardCharsets.US_ASCII).split(" ",-1);
             if(ch!='\n' || buf.size()>512 || key==null || fields.length<2 || !MessageDigest.isEqual(key.getBytes(StandardCharsets.US_ASCII),fields[0].getBytes(StandardCharsets.US_ASCII)) ||
-               !Set.of("claim","done","renew","release","fail").contains(fields[1])){
+               !Set.of("claim","begininfer","done","renew","release","fail").contains(fields[1])){
                 out.write("DENIED\n".getBytes(StandardCharsets.US_ASCII));return;
             }
             try(var backend=new Socket()){

@@ -13,7 +13,7 @@ class AgentContract(unittest.TestCase):
         def request(body):
             turns.append(copy.deepcopy(body))
             return CALL if len(turns)==1 else FINAL
-        self.assertEqual(execute(P,request),b'Test\nTool result: 5.\n');self.assertEqual(len(turns),2)
+        self.assertEqual(execute(P,request,lambda:None),b'Test\nTool result: 5.\n');self.assertEqual(len(turns),2)
         self.assertEqual(turns[1]['messages'][-1],{'role':'tool','tool_call_id':'call_1','content':'5'})
 
     def test_reject_unapproved_tools_and_operands(self):
@@ -24,7 +24,7 @@ class AgentContract(unittest.TestCase):
     def test_second_tool_request_not_executed(self):
         seen=[]
         def again(body):seen.append(1);return CALL
-        with self.assertRaises(ValueError):execute(P,again)
+        with self.assertRaises(ValueError):execute(P,again,lambda:None)
         self.assertEqual(len(seen),2)
 
     def test_operation_changes_approval_digest(self):

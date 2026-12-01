@@ -6,7 +6,7 @@ from test_windows import line
 from test_lab import call
 
 
-def run(d, explicit=False, dns_only=False, handoff=False, split=False, proposal=False, export=None, inference=None):
+def run(d, explicit=False, dns_only=False, handoff=False, split=False, proposal=False, export=None, inference=None, delayed_request=None):
     endpoint=['127.0.0.1'] if explicit else []
     pw=secrets.token_hex(16)
     def cmd(*args): subprocess.run(args,cwd=d,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
@@ -24,7 +24,7 @@ def run(d, explicit=False, dns_only=False, handoff=False, split=False, proposal=
     launcher=str(Path(bundle).resolve()/'launch') if bundle else 'java'
     isolated={'PATH':'/nonexistent','LD_LIBRARY_PATH':'','CLASSPATH':'','JAVA_HOME':''} if bundle else {}
     env.update(isolated)
-    with subprocess.Popen([launcher,'IdentityLab',str(d/'jobs'),'6000' if split or proposal else ('3000' if handoff else '60000')],env=env,stdout=subprocess.PIPE,text=True) as backend:
+    with subprocess.Popen([launcher,'IdentityLab',str(d/'jobs'),'2000' if delayed_request else '6000' if split or proposal else ('3000' if handoff else '60000')],env=env,stdout=subprocess.PIPE,text=True) as backend:
         try:
             port=int(line(backend))
             if not proposal: assert call(port,keys['CONTROL']+' add dev:x')=='OK'
@@ -38,6 +38,10 @@ def run(d, explicit=False, dns_only=False, handoff=False, split=False, proposal=
                         if n: ctx.load_cert_chain(d/(n+'.crt'),d/(n+'.key'))
                         with socket.create_connection(('127.0.0.1',entry),timeout=5) as tcp,ctx.wrap_socket(tcp,server_hostname='127.0.0.1' if handoff else 'localhost') as s:
                             s.sendall((msg+'\n').encode());return s.makefile().readline().strip()
+                    if delayed_request:
+                        from inference_window import check
+                        check(d,keys,ask,lambda cmd:call(port,keys['CONTROL']+' '+cmd),
+                              lambda:call(port,keys['READER']+' history dev:x'),delayed_request);return
                     if proposal:
                         from proposal_demo import run as journey
                         journey(d,keys,entry,lambda cmd:call(port,keys['CONTROL']+' '+cmd),

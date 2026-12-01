@@ -66,5 +66,12 @@ Owner 在本輪會話指定沿用兩台既有非 root SSH 帳號並指示執行�
 ## M7 · thinrouter 離線工具回合，NOT_DEPLOYED
 決策：先替換 M6 的推論邊界，不更動調度或 A/B 部署授權。固定 newclear 來源與 Cargo.lock，實際建置 thinrouter；重用官方假上游，而非假裝 HTTP 替身就是 gateway。固定工種摘要、一期兩個模型回合與一次 add 工具，拒絕其他動作；只有 B 能取得合成推論 key。實測 A 失聯 → B 接手 → 工具結果 → 內容定址附件 → 原看板唯一收據；兩筆合成用量可分別從 gateway 和 upstream 核對。[操作、樣本與限制](GATEWAY.md)。本輪未部署，沒有向 VPS 傳包、改 ACL、發放真 key 或產生模型費用；本機短暫程序已停止。下次優先測試推論中斷、超出租期及重送不明時的成本與結案規則。
 
+## 2026-12-01 UTC · M8 推論結果不明，NOT_DEPLOYED
+產品決策：還沒開始推論的工作可由下代接手；已持久登記 begininfer 的工作若失去租約，寧可隔離，也不把不明成本當作零再發一次。登記主鍵為 task，不是 attempt。合作型 worker 在每次發送前及取回回覆後核對租約；純 add 與後續送交仍不是外部效果的原子交易。請求可能在登記後從未送出，仍保守隔離。未新增人工解除隔離或計費對帳工具。
+
+驗證：本機重建 Java 21 包、執行 thinrouter 固定版與假上游。正常流程保留兩回合及原 PR 收據；另用新資料庫讓一次已計入 gateway usage 的回應在 worker 邊界等待到租約過期，peer 領單引發隔離。舊回應未執行 step、無第二回合／重送、done 被拒、publish EMPTY。不是實際廠商斷線或付費測試。無 VPS 連線、送包、ACL 或常駐服務變更，無遠端回滾；新 runtime 不繼承舊包核准。
+
+路由：`fallrising/kernel@eb1a66633d2f1ad3a0a4d3171c60e57713b06eef:agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`。主控實作；獨立 Claude Code 2.1.326 / `claude-opus-5-5`（medium、唯讀無工具、無子任務）審查 `8ebe8cd..dbaf97b` 行為 diff 與本機測試報告。結論 **ACCEPT，無阻擋項**，未由 reviewer 自行重跑。非阻擋缺口：未分別隔離只靠 due 的拒絕、真 actor 登記 ACK 遺失、reserved fail/release 與 restart 測試；fault report 含依斷言填寫的計數，不是費用帳本。審核指出 product 暫存檔可能先於被拒的 done，不可單靠檔案認定交付。未啟動無關的美術／研究角色。
+
 ## 後續紀錄規則
 每次嘗試新增事件，不覆寫失敗紀錄：UTC 起訖、owner／批准連結、目標角色、來源 SHA 與包 digest、實際改動、驗收證據、結果（未部署／失敗／已部署／已回滾）、回滾負責人與復原查證。沒有做的操作明記「未執行」，不把預案寫成實績。主機 ID、位址、憑證和 ACL 全文只放私有位置。
