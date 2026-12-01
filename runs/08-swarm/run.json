@@ -5,8 +5,8 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/08-swarm",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-12-01T19:19:01.782221+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:27:41.138287+00:00",
   "conditions": {
     "variable": "Flat vs two-level planning",
     "fixed": "Eight local synthetic tasks, hard work units, baseline budget 100 and three worker slots",
@@ -53,8 +53,17 @@
     "AC2": "Passed. Flat and tree both submitted eight distinct IDs using 48/100 units, reached three active slots and left all accepted fields null.",
     "AC3": "Passed. Both writers passed locally, the global check rejected their competing shared/interface.json versions, both candidates were retained and no submission was exported.",
     "regressions": "Partial cross-module work holds its path and dependants. Recovery reconciles existing outbox IDs first and stops if a candidate changed or its receipt is unknown.",
-    "review_recommendation": "Merge the offline pilot."
+    "review_recommendation": "Merge the offline pilot.",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/109",
+          "head": "a25aea923985020953ee68ad32670ce86bc47bd3",
+          "merge_commit": "596a59e4dd87b47d8be6da11cf332bd8fde049c7"
+        }
+      ]
+    }
   },
-  "human_decision": "Owner to decide whether to merge PR #109. No open scope or acceptance questions.",
-  "next_prompt": "runs/08-swarm/next.md"
+  "human_decision": null,
+  "next_prompt": null
 }
