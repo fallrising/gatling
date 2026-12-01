@@ -1,6 +1,7 @@
 """Offline, tick-driven swarm experiment. Uses only Python's standard library."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import fcntl
@@ -94,7 +95,7 @@ def fixture(tree, tasks):
         if package.get("lodash") != VERSION:
             return False
         if "requires" in task and not (
-            package.get("requires") == task["requires"] == tree[SHARED]["version"]
+            package.get("requires") == task["requires"] == tree[SHARED].get("version")
         ):
             return False
     return True
@@ -210,27 +211,20 @@ def export(root, record):
         return confirmed(root, record)
 
 
-def reconcile_intents(root, records):
-    """Recover all past outcomes before permitting another send."""
-    expected = {r["submit_id"]: r for r in records}
-    confirmed_by_id = {}
-    changed = []
-    unknown = None
+def read_outbox(root):
+    """Snapshot every existing intent and its receipt before reading candidates."""
+    outbox = {}
     for entry in sorted((root / "outbox").glob("*.json")):
         submit_id = entry.stem
-        if submit_id not in expected:
-            changed.append(submit_id)
+        outbox[submit_id] = None
         try:
             intent = read(entry)
             receipt = read(root / "results" / entry.name)
         except (OSError, ValueError):
-            intent = receipt = None
-        if (isinstance(intent, dict) and intent.get("submit_id") == submit_id
-                and expected.get(submit_id, intent) == intent == receipt):
-            confirmed_by_id[submit_id] = intent
-        elif unknown is None:
-            unknown = submit_id
-    return confirmed_by_id, unknown, changed
+            continue
+        if isinstance(intent, dict) and intent.get("submit_id") == submit_id and intent == receipt:
+            outbox[submit_id] = intent
+    return outbox
 
 
 def eligible_candidates(plan, completed):
@@ -238,10 +232,11 @@ def eligible_candidates(plan, completed):
     held = {}
     ready = []
     eligible_ids = set()
+    writer_counts = Counter(path for task in plan["tasks"] for path in touched(task))
     for task in plan["tasks"]:
         if task["task_id"] not in completed:
             for path in touched(task):
-                if len(plan["path_owner"][path]) > 1:
+                if writer_counts[path] > 1:
                     held.setdefault(path, []).append(task["task_id"])
     for task in plan["tasks"]:  # topological order
         if (task["task_id"] in completed and not touched(task).intersection(held)
@@ -265,24 +260,32 @@ def _integrate(root):
     if digest(tree) != plan["base_digest"]:
         raise ValueError("base digest mismatch")
     ready, held = eligible_candidates(plan, set(pool["completed"]))
-    records, writers, patches = [], {}, {}
+    outbox = read_outbox(root)
+    records, writers, patches = {}, {}, {}
+    candidate_errors = {}
     for task in ready:
         key = task["task_id"]
         path = f"candidates/{key}/patch.json"
-        patch = read(root / path)
-        if set(patch) != touched(task):
-            raise ValueError(f"{key} patch outside assigned paths")
+        try:
+            patch = read(root / path)
+            if not isinstance(patch, dict) or set(patch) != touched(task):
+                raise ValueError("expected a patch for the assigned paths")
+            if not all(isinstance(value, dict) for value in patch.values()):
+                raise ValueError("expected a JSON object at each patch path")
+        except (OSError, ValueError) as exc:
+            candidate_errors[key] = str(exc)
+            continue
         patches[key] = patch
         tree.update(patch)
         for changed in patch:
             writers.setdefault(changed, []).append(key)
         submit_id = digest([plan["base_digest"], plan["contract_version"], key, patch])
-        records.append(dict(task_id=key, submit_id=submit_id, patch_path=path,
-                            tokens_used=WORK_UNITS, accepted=None))
-    passed = fixture(tree, ready)
+        records[submit_id] = dict(task_id=key, submit_id=submit_id, patch_path=path,
+                                  tokens_used=WORK_UNITS, accepted=None)
+    passed = None if candidate_errors else fixture(tree, ready)
     conflicts = []
     rework = 0
-    if not passed:
+    if passed is False:
         mark = perf_counter_ns()
         # Try each writer's interface on the assembled tree to identify which
         # consumers a serialized resolution would break. Keep both candidates.
@@ -296,17 +299,23 @@ def _integrate(root):
             conflicts.append(dict(path=path, tasks=keys, owners=plan["path_owner"][path],
                                   incompatible_consumers_by_writer=alternatives))
         rework = perf_counter_ns() - mark
-    receipts, unknown, changed = reconcile_intents(root, records)
+    # A previous matching intent/receipt remains evidence of its original send.
+    receipts = {sid: intent for sid, intent in outbox.items()
+                if intent is not None and records.get(sid, intent) == intent}
+    unknown = next((sid for sid in outbox if sid not in receipts), None)
+    # An unreadable candidate cannot establish a different submission identity.
+    changed = [] if candidate_errors else sorted(outbox.keys() - records.keys())
     if unknown is not None:
         status = "export_unknown"
+    elif candidate_errors:
+        status = "candidate_invalid"
     elif changed:
         status = "candidate_changed"
     elif not passed:
         status = "conflict"
     else:
         status = "complete"
-        for record in records:
-            submit_id = record["submit_id"]
+        for submit_id, record in records.items():
             if submit_id in receipts:
                 continue
             if not export(root, record):
@@ -327,7 +336,9 @@ def _integrate(root):
                   timings_ns=dict(planning=plan["planning_ns"],
                                   integration=perf_counter_ns() - start - rework,
                                   conflict_rework=rework))
-    if not changed:
+    if candidate_errors:
+        report["candidate_errors"] = candidate_errors
+    elif not changed:
         write(root / "results" / "assembled.json", tree)
     write(root / "results" / "integration-report.json", report)
     return report
@@ -360,7 +371,7 @@ def main():
         tasks = [json.loads(line) for line in args.tasks.read_text().splitlines() if line.strip()]
         report = run(args.output, tasks, args.mode, args.budget, args.conflict, args.crash)
     print(json.dumps({k: report[k] for k in ("status", "pending", "budget", "failed")}))
-    return int(report["status"] in {"conflict", "export_unknown", "candidate_changed"})
+    return int(report["status"] in {"conflict", "export_unknown", "candidate_changed", "candidate_invalid"})
 
 
 if __name__ == "__main__":
