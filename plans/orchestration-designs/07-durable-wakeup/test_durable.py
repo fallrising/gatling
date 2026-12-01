@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import signal
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -32,6 +34,35 @@ class ProtocolTest(unittest.TestCase):
 
     def calls(self):
         return [op for op, in self.rows("receiver", "SELECT operation FROM call ORDER BY rowid")]
+
+    def cli(self, command, *args):
+        process = subprocess.run([sys.executable, durable.__file__, command, "--", str(self.root), *args],
+                                 text=True, capture_output=True, timeout=8)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        return process.stdout.strip()
+
+    def test_reader_contention_cannot_erase_manual_hold(self):
+        self.assertEqual(self.cli("run", "e", "kill_before_send"), "killed")
+        with database(self.root / "local") as reader:
+            reader.execute("BEGIN")
+            reader.execute("SELECT rev FROM ticket").fetchall()
+            self.assertEqual(self.cli("run", "e", "lost_unknown"), "busy")
+            calls_while_busy = self.calls()
+        # Later delivery encounters the same receiver fault with the lock released.
+        after_unlock = self.cli("run", "e", "lost_unknown")
+        replay = self.cli("run", "e")
+        self.assertEqual((calls_while_busy, after_unlock, replay), ([], "manual", "manual"))
+        self.assertEqual(self.ticket(), (1, "e", "manual"))
+        self.assertEqual(self.calls(), ["lookup", "apply", "lookup"])
+        self.assertEqual(self.rows("receiver", "SELECT key FROM effect"), [("t:e:0",)])
+        self.assertEqual(self.cli("accept", "t", "1", "owner"), "refused")
+
+    def test_cli_replays_option_like_event_id(self):
+        self.assertEqual(self.cli("wake", "--help", "ci"), "queued")
+        self.assertEqual(self.cli("run", "--help", "kill_before_send"), "killed")
+        self.assertEqual(self.cli("wake", "--help", "ci"), "duplicate")
+        self.assertEqual(self.cli("run", "--help"), "confirmed")
+        self.assertEqual(self.rows("receiver", "SELECT key FROM effect"), [("ci:--help:0",)])
 
     def test_ac1_kill_and_restart(self):
         self.assertEqual(run(self.root, "e", "kill_before_send"), "killed")

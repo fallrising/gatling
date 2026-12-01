@@ -19,9 +19,9 @@ python3 durable.py run "$lab_dir" failure-01
 
 ## 中斷與狀態
 
-- `wake` 以事件 ID 去重。重用同一 ID 指向不同工單會報錯。
+- `wake` 以事件 ID 去重。重用同一 ID 指向不同工單會報錯。事件 ID 若以連字號開頭，可在子命令後放入參數分隔符，例如 `python3 durable.py run -- "$lab_dir" --help`。
 - 每次 `run` 啟動一個有五秒上限的子程序，處理指定的一筆事件後退出。它讀取上一個 checkpoint，以 rev 條件在同一交易消費事件、更新 checkpoint、記錄待送效果。競寫失敗回傳 `conflict` 或 `busy`，保留未消費事件供後續喚醒。
-- `waiting_effect` 表示 checkpoint 已落盤，尚有待確認效果。派送在有界的本機寫交易內串行，比對接收器回傳的鍵與對應 payload。接收器以鍵為主鍵，在獨立交易套用效果。若程序在接收器提交後退出，下一次重播先查回既有效果。
+- `waiting_effect` 表示 checkpoint 已落盤，尚有待確認效果。派送先取得本機 SQLite 的排他寫鎖，再依鍵查回並比對 payload。在預設 journal 模式下，若其他讀者持鎖超過 250 毫秒，這次派送回傳 `busy`，保留 pending outbox，接收器呼叫次數為零。排他鎖僅持有至本機派送交易結束。接收器以鍵為主鍵，在獨立交易套用效果。若程序在接收器提交後退出，下一次重播先查回既有效果。
 - `manual` 表示查回失敗或結果不符，後續事件留在 inbox，等待人工調查。每鍵每 run 最多一次送出及兩次查回。父程序逾時會終止並回收子程序，回報 `timeout`，後續重播由喚醒來源決定。
 - `confirmed` 表示接收器效果已確認。owner 的接受另存於 `acceptance(ticketId, rev, owner)`，可逐版追查。
 

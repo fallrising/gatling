@@ -41,8 +41,8 @@ def database(path):
 
 
 @contextmanager
-def transaction(conn):
-    conn.execute("BEGIN IMMEDIATE")
+def transaction(conn, *, exclusive=False):
+    conn.execute("BEGIN EXCLUSIVE" if exclusive else "BEGIN IMMEDIATE")
     try:
         yield
         conn.commit()
@@ -125,9 +125,9 @@ def stage(conn, event):
 
 
 def dispatch(conn, event, key, receiver):
-    # Serialize dispatchers for the bounded local fixture. If killed, SQLite rolls
-    # back this transaction but preserves any effect committed in the receiver DB.
-    with transaction(conn):
+    # Obtain the lock needed for local commit before making a receiver call.
+    # A concurrent reader could otherwise block committing a manual hold.
+    with transaction(conn, exclusive=True):
         ticket, payload, status = conn.execute("""
             SELECT i.ticketId, o.payload, o.status FROM inbox i JOIN outbox o ON o.eventId=i.eventId
             WHERE i.eventId=? AND o.key=?""", (event, key)).fetchone()
@@ -161,7 +161,7 @@ def worker(root, event, fault):
 def run(root, event, fault="none"):
     """Supervise a disposable worker. A timeout or crash never triggers an inline retry."""
     deadline = time.monotonic() + RUN_SECONDS
-    with subprocess.Popen([sys.executable, __file__, "_worker", str(root), event, fault],
+    with subprocess.Popen([sys.executable, __file__, "_worker", "--", str(root), event, fault],
                           stdout=subprocess.PIPE, text=True) as child:
         try:
             output, _ = child.communicate(timeout=max(0, deadline - time.monotonic()))
