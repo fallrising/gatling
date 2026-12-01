@@ -5,8 +5,8 @@
   "source_sha": "8dadf62659a8696510b19daa6fd305a4551d8a9a",
   "branch": "docs/orchestration-designs",
   "owner": "codex-lead",
-  "status": "running",
-  "updated_at": "2026-12-01T18:31:00.100198+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T18:38:43.066349+00:00",
   "conditions": {
     "scope": "Ten standalone PRD/SDD pairs; document design only",
     "planned_routes": [
@@ -15,10 +15,67 @@
       "Cursor Agent document implementation",
       "Pi opencode/glm-5.3 and openai/gpt-6.2-sol document implementation"
     ],
-    "budget": "Estimated 25–40 active minutes. Single text contribution per advisor/builder with 4-minute wall timeout; one separate final review. No nested delegation. Unknown actual spend. Stop affected route on access denial or mismatch."
+    "budget": "Estimated 25–40 active minutes. Single text contribution per advisor/builder with 4-minute wall timeout; one separate final review. No nested delegation. Unknown actual spend. Stop affected route on access denial or mismatch.",
+    "actual_contributions": {
+      "technical": "Claude Code, claude-opus-5-5 in modelUsage: fault invariants and test oracles",
+      "product": "agy, gemini-4-neon-medium requested, successful response: adoption and exit criteria. No model ID in response envelope.",
+      "builders": {
+        "01,02,05": "Cursor Agent, composer-2.5 requested; response does not return model ID. Initial invocation stopped before inference for workspace trust; successful ask-mode run in empty project.",
+        "03,06,08,10": "Pi assistant event: opencode-go/glm-5.3 (owner approved provider ID)",
+        "04,07,09": "Pi assistant event: openai/gpt-6.2-sol"
+      },
+      "integration": "Codex reviewed and edited all delivered Markdown. Authors returned actual document bodies without write access to the repository."
+    }
   },
-  "evidence": [],
-  "outcome": null,
+  "evidence": [
+    {
+      "command": "Check directory and document sets, requirements IDs, rows and relative links",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/PRD.md",
+        "plans/orchestration-designs/01-blackboard/SDD.md",
+        "plans/orchestration-designs/02-supervisor/PRD.md",
+        "plans/orchestration-designs/02-supervisor/SDD.md",
+        "plans/orchestration-designs/03-ensemble/PRD.md",
+        "plans/orchestration-designs/03-ensemble/SDD.md",
+        "plans/orchestration-designs/04-dag/PRD.md",
+        "plans/orchestration-designs/04-dag/SDD.md",
+        "plans/orchestration-designs/05-cross-cli/PRD.md",
+        "plans/orchestration-designs/05-cross-cli/SDD.md",
+        "plans/orchestration-designs/06-peer-handoff/PRD.md",
+        "plans/orchestration-designs/06-peer-handoff/SDD.md",
+        "plans/orchestration-designs/07-durable-wakeup/PRD.md",
+        "plans/orchestration-designs/07-durable-wakeup/SDD.md",
+        "plans/orchestration-designs/08-swarm/PRD.md",
+        "plans/orchestration-designs/08-swarm/SDD.md",
+        "plans/orchestration-designs/09-actor-room/PRD.md",
+        "plans/orchestration-designs/09-actor-room/SDD.md",
+        "plans/orchestration-designs/10-agent-simulation/PRD.md",
+        "plans/orchestration-designs/10-agent-simulation/SDD.md"
+      ],
+      "summary": "10 PRD/SDD pairs; 27 PRD AC identifiers matched by SDD; relative links resolved."
+    },
+    {
+      "command": "python3 tools/check_runs.py",
+      "exit_code": 0,
+      "paths": [
+        "runs/orchestration-designs/run.json"
+      ]
+    },
+    {
+      "command": "Gatling worker CI commands for queue, ops and simulator executed locally",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6 + 24 + 12 tests passed. Existing repository tests; no prototype experiment executed."
+    }
+  ],
+  "outcome": {
+    "scope": "Design documents submitted for review. Proposed experiments have no observed outcome.",
+    "review": "Independent document review pending.",
+    "cost": "Aggregate provider spend unknown."
+  },
   "human_decision": null,
   "next_prompt": "runs/orchestration-designs/next.md"
 }

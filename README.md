@@ -4,6 +4,8 @@ fallrising 的多 agent 協作實驗庫。人決定問題、規格、驗收條�
 
 [架構圖與角色變更紀錄](docs/architecture.md) · [本機協調者模擬器](simulator/README.md) · [真實 Grok Bot 行為](docs/grok-bot.md)（Grok Bot 側更新）
 
+[十種多代理協作方案的 PRD 與 SDD](plans/orchestration-designs/README.md)整理各案的用途、成本、設計契約和可重現的試驗條件。
+
 ## 手機與 Bot 運維入口
 
 | 主機 | 固定運維頻道 | 查服務 | 跑固定驗證 |
