@@ -1,0 +1,1 @@
+請複查 fallrising/gatling 的 lab/08-swarm 工作分支，以 178bf90b60d62789ea1fe36530149201376c90d0 為設計基準。讀 runs/08-swarm/run.json、observations.json 和 plans/orchestration-designs/08-swarm 的 PRD、SDD 與 README，從 repo 根目錄執行 python3 -B -m unittest discover -s plans/orchestration-designs/08-swarm -v，依 AC1–AC3 回報實際結果與尚待人審之處。

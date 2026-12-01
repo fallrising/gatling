@@ -1,0 +1,8 @@
+{"task_id": "t1", "repo": "repo-1", "est_tokens": 6, "deps": []}
+{"task_id": "t2", "repo": "repo-2", "est_tokens": 6, "deps": []}
+{"task_id": "t3", "repo": "repo-3", "est_tokens": 6, "deps": []}
+{"task_id": "t4", "repo": "repo-4", "est_tokens": 6, "deps": ["t1"]}
+{"task_id": "t5", "repo": "repo-5", "est_tokens": 6, "deps": []}
+{"task_id": "t6", "repo": "repo-6", "est_tokens": 6, "deps": []}
+{"task_id": "t7", "repo": "repo-7", "est_tokens": 6, "deps": []}
+{"task_id": "t8", "repo": "repo-8", "est_tokens": 6, "deps": ["t5"]}

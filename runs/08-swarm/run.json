@@ -5,14 +5,42 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/08-swarm",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T18:58:03.462554+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:01:37.471808+00:00",
   "conditions": {
     "variable": "Flat vs two-level planning",
-    "fixed": "Eight local synthetic tasks, hard work units, baseline budget 100 and three worker slots"
+    "fixed": "Eight local synthetic tasks, hard work units, baseline budget 100 and three worker slots",
+    "environment": "Local Python 3, threads advanced in synchronized ticks, filesystem export stub.",
+    "context": "User selected the pinned SDD. Read companion PRD, run conventions and neighboring claim metadata."
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/08-swarm -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/08-swarm/test_swarm.py"
+      ],
+      "summary": "Eight protocol tests passed."
+    },
+    {
+      "command": "Run the five CLI cases from the experiment README",
+      "exit_code": 0,
+      "paths": [
+        "runs/08-swarm/observations.json",
+        "plans/orchestration-designs/08-swarm/README.md"
+      ],
+      "summary": "All five matched expected exit codes, including conflict exit 1."
+    }
+  ],
+  "outcome": {
+    "flat_and_tree_submitted": [
+      8,
+      8
+    ],
+    "low_budget_submitted": 1,
+    "conflict_submitted": 0,
+    "human_acceptance": null
+  },
+  "human_decision": "Review the offline protocol and decide whether to accept the milestone.",
+  "next_prompt": "runs/08-swarm/next.md"
 }
