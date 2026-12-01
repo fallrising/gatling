@@ -1,0 +1,20 @@
+{
+  "run_id": "03-ensemble",
+  "case_id": "03-ensemble",
+  "plan": "plans/orchestration-designs/03-ensemble/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/03-ensemble",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:54:25.530703+00:00",
+  "conditions": {
+    "variable": "單一評審或兩位評審",
+    "fixed": "同一題目、三份合成案、預存相容契約與分數表、同一步數上限",
+    "tools": "Python 標準函式庫與本機 fixture",
+    "context": "指定 SDD、同目錄 PRD、設計索引與協作規則"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
