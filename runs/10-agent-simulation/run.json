@@ -1,0 +1,18 @@
+{
+  "run_id": "10-agent-simulation",
+  "case_id": "10-agent-simulation",
+  "plan": "plans/orchestration-designs/10-agent-simulation/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/10-agent-simulation",
+  "owner": "Codex",
+  "status": "running",
+  "conditions": {
+    "fixed": "Offline ten-agent economy, seed 42, frozen integer-valued decisions",
+    "variable": "Policy selection at two paired seats"
+  },
+  "evidence": [],
+  "updated_at": "2026-12-01T19:04:35.861163+00:00",
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": null
+}
