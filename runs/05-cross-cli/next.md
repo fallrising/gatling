@@ -1,0 +1,1 @@
+在 fallrising/gatling 的 lab/05-cross-cli 分支，從 runs/05-cross-cli/run.json 接手。設計基準為 178bf90b60d62789ea1fe36530149201376c90d0。本次任務是獨立複驗既有 Draft PR。請對照同版 PRD、SDD 與 runs/05-cross-cli/evidence，依 README 重跑兩組和測試，查驗 AC1 的 exit 與 stderr、AC2 的 payload、AC3 換 CLI 後的版本與缺檔停線，再回報各項判定、測試結果及 PR head，供 owner 決定是否合併。

@@ -5,14 +5,47 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/05-cross-cli",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T18:55:40.431188+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:02:47.014964+00:00",
   "conditions": {
     "variable": "Second executor: planner A or refactor B",
-    "fixed": "Identical versioned handoff, two local subprocess steps, 5 seconds and 64 KiB per stream per step"
+    "fixed": "Identical versioned handoff, two local subprocess steps, 5 seconds and 64 KiB per stream per step",
+    "tools": "Python standard library on Linux, deterministic planner/refactor fixtures",
+    "context": "Pinned PRD, SDD, design index and repository rules. Existing ensemble claim consulted for run-record conventions."
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s runs/05-cross-cli -v",
+      "exit_code": 0,
+      "paths": [
+        "runs/05-cross-cli/test_cross_cli.py"
+      ],
+      "summary": "16 offline tests including AC1–AC3, unknown effects, version checks, step/time/stream limits."
+    },
+    {
+      "command": "supervisor.py --arm baseline and --arm trial in distinct new directories",
+      "exit_code": 0,
+      "paths": [
+        "runs/05-cross-cli/evidence/baseline.ndjson",
+        "runs/05-cross-cli/evidence/trial.ndjson",
+        "runs/05-cross-cli/evidence/handoff.json"
+      ],
+      "summary": "2/2 steps in each arm. Manifest, both required artifacts and edited source compared byte-for-byte equal."
+    },
+    {
+      "command": "supervisor.py --arm trial with task fixture=partial",
+      "exit_code": 1,
+      "paths": [
+        "runs/05-cross-cli/evidence/partial.ndjson"
+      ],
+      "summary": "Expected negative control: aggregate error, 0 completed, original stderr retained; no downstream call."
+    }
+  ],
+  "outcome": {
+    "AC1": "error on exit 1 plus truncated JSON; stderr and parse detail retained",
+    "AC2": "identical normalized plan payload consumed by both second executors",
+    "AC3": "non-resuming executor checked version, read identical packet, produced the same edit; missing required artifact blocked with its name"
+  },
+  "human_decision": "Owner review of the offline protocol experiment.",
+  "next_prompt": "runs/05-cross-cli/next.md"
 }

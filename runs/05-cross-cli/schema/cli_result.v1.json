@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CliResult v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cli_id", "step_id", "exit_code", "stderr_raw", "stdout_raw", "payload", "status"],
+  "properties": {
+    "cli_id": {"type": "string"},
+    "step_id": {"type": "string"},
+    "exit_code": {"type": "integer"},
+    "stderr_raw": {"type": "string"},
+    "stdout_raw": {"type": "string"},
+    "payload": {"type": ["object", "null"]},
+    "status": {"enum": ["success", "error", "parse_error"]},
+    "effect_keys": {"type": "array", "items": {"type": "string"}},
+    "parse_detail": {"type": "string"}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "success"}}},
+     "then": {"properties": {"exit_code": {"const": 0}, "payload": {"type": "object"}}}},
+    {"if": {"properties": {"status": {"const": "parse_error"}}},
+     "then": {"properties": {"exit_code": {"const": 0}, "payload": {"type": "null"}}}}
+  ]
+}

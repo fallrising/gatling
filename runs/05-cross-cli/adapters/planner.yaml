@@ -1,0 +1,13 @@
+{
+  "cli_id": "planner",
+  "versions": {
+    "1.0": {
+      "executable": "planner.py",
+      "version_args": ["--version"],
+      "inputs": {"plan": ["plan", "{input}"], "apply": ["apply", "{input}"]},
+      "stdout": "json-object",
+      "resume": true,
+      "cancel": "process-group"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "max_steps": 2,
+  "timeout_seconds": 5,
+  "stream_limit_bytes": 65536,
+  "task_id": "rename-counter",
+  "attempt_id": "offline-01",
+  "base": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "spec_version": "1",
+  "writable_paths": ["counter.py"],
+  "open_questions": [],
+  "steps": [
+    {"step_id": "plan", "cli_id": "planner", "version": "1.0"},
+    {"step_id": "apply", "cli_id": "refactor", "version": "1.0"}
+  ]
+}

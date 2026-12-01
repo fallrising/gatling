@@ -1,0 +1,13 @@
+{
+  "cli_id": "refactor",
+  "versions": {
+    "1.0": {
+      "executable": "refactor.py",
+      "version_args": ["--version"],
+      "inputs": {"apply": ["--handoff", "{input}"]},
+      "stdout": "json-result-envelope",
+      "resume": false,
+      "cancel": "process-group"
+    }
+  }
+}
