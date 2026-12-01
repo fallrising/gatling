@@ -1,0 +1,86 @@
+{
+  "run_id": "09-actor-room",
+  "case_id": "09-actor-room",
+  "plan": "plans/orchestration-designs/09-actor-room/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/09-actor-room",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:19:02.339766+00:00",
+  "conditions": {
+    "variable": "Unload idle actors after one second or retain them",
+    "fixed": "Local SQLite, synthetic build and review roles, same traces and budgets",
+    "environment": "Python 3.13.5, standard-library sqlite3, local filesystem. Synthetic two-day clock and measured wall latency.",
+    "context": "Read repository instructions, selected PRD/SDD and adjacent run record format.",
+    "reviewed_head": "7f4897a6412918bd0b0400ff344b74417b4b5e7c"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/09-actor-room/ -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/09-actor-room/test_actor_room.py",
+        "plans/orchestration-designs/09-actor-room/actor_room.py",
+        "runs/09-actor-room/comparison.json"
+      ],
+      "summary": "16 passed: AC1, AC2, both process-death windows, bounds, 4 scheduler regressions and the frozen two-arm replay. Live send/serve/accept/close/reopen preserved build (cursor 3, value 4), review (cursor 1, value 7) and the separate owner receipt."
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/09-actor-room/experiment.py",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/09-actor-room/experiment.py",
+        "runs/09-actor-room/comparison.json"
+      ],
+      "summary": "8 paired traces, 2280 delivered per arm. Mailbox digests and final states matched in all pairs."
+    },
+    {
+      "command": "Repository worker CI unittest commands",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6 queue, 24 ops and 12 simulator tests passed locally."
+    },
+    {
+      "command": "Run the four new ActorRoomTests against actor_room.py from reviewed_head before the fix.",
+      "exit_code": 1,
+      "paths": [
+        "plans/orchestration-designs/09-actor-room/test_actor_room.py"
+      ],
+      "summary": "Expected red: self-fanout gave build a second turn ahead of review, external arrival and mid-turn forward each skipped overdue unload, lock reacquisition at the deadline started an extra delivery. All four passed against the fixed implementation."
+    }
+  ],
+  "outcome": {
+    "ac1": "500 + 500 concurrent sends across unload: contiguous sequences and final counter 1000.",
+    "ac2": "Two denied replies; build remained at cursor 1, value 7. Owner acceptance recorded separately.",
+    "crash": "Exit before COMMIT or after COMMIT before wake. Each restart ended with one source advance, one destination letter and one destination advance.",
+    "comparison": "Retain: 24 resident-actor observations across 16 snapshots. Unload: zero. Latencies are single-machine measurements.",
+    "pr": "https://github.com/fallrising/gatling/pull/110",
+    "recommendation": "Merge the local synthetic experiment after owner approval.",
+    "review": "No PR comments, reviews or review threads at start of follow-up.",
+    "fixed_trace_replay": {
+      "matched": "All 16 trace/arm pairs matched the original state, mail count, mail digest and idle samples.",
+      "messages_per_arm": 2280,
+      "idle_samples_per_arm": 16,
+      "idle_residents_total": {
+        "retain": 24,
+        "unload": 0
+      },
+      "median_next_day_first_commit_us": {
+        "original": {
+          "retain": 169.268,
+          "unload": 163.428
+        },
+        "replay": {
+          "retain": 170.213,
+          "unload": 169.602
+        }
+      },
+      "timing_scope": "One first-commit observation per trace per arm, local I/O included. No performance threshold set."
+    },
+    "ci_scope": "Actor tests and frozen replay ran locally. PR CI uses existing milestone workflows. The remote rejected an optional dedicated workflow because the OAuth credential lacks workflow scope."
+  },
+  "human_decision": "是否合併 PR #110 的本機合成實驗。規格、驗收與實驗變因均沿用原計畫。",
+  "next_prompt": "runs/09-actor-room/next.md"
+}

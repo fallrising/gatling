@@ -1,0 +1,1 @@
+請在 fallrising/gatling 的 `lab/09-actor-room` 分支複核 [PR #110](https://github.com/fallrising/gatling/pull/110)，供 owner 決定是否合併本機 Actor 房間實驗。來源為 `178bf90b60d62789ea1fe36530149201376c90d0`。讀 `runs/09-actor-room/run.json` 與 PR 本文的最新 head、CI 連結，在 `plans/orchestration-designs/09-actor-room` 跑 `python3 -B -m unittest -v`。回報 AC1、AC2、兩個崩潰窗口、四個排程反例，以及原八條軌跡兩組各項穩定結果是否吻合。
