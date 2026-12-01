@@ -1,0 +1,18 @@
+{
+  "run_id": "08-swarm",
+  "case_id": "08-swarm",
+  "plan": "plans/orchestration-designs/08-swarm/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/08-swarm",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:58:03.462554+00:00",
+  "conditions": {
+    "variable": "Flat vs two-level planning",
+    "fixed": "Eight local synthetic tasks, hard work units, baseline budget 100 and three worker slots"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
