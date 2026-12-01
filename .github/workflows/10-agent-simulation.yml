@@ -1,0 +1,23 @@
+name: Ten-agent economy simulation
+
+on:
+  pull_request:
+    paths:
+      - 'plans/orchestration-designs/10-agent-simulation/**'
+      - 'runs/10-agent-simulation/**'
+      - '.github/workflows/10-agent-simulation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test frozen replay, settlement and journal recovery
+        working-directory: plans/orchestration-designs/10-agent-simulation
+        run: python3 -B -m unittest -v test_simulation
