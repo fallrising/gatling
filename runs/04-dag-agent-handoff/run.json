@@ -1,0 +1,66 @@
+{
+  "run_id": "04-dag-agent-handoff",
+  "case_id": "04-dag",
+  "plan": "plans/orchestration-designs/04-dag/agent-handoff/README.md",
+  "source_sha": "be1f0471f1ac3ba9b499da0ed7567053e9334026",
+  "branch": "lab/04-dag-agent-handoff",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:42:01.785750+00:00",
+  "conditions": {
+    "graph": "build → verify；相同交付 SHA、乾淨 verifier、兩個有界 agent 呼叫",
+    "scope": "本機固定程式任務。真人試點延後。",
+    "model": "gpt-6.2-sol",
+    "cli": "codex-cli 0.172.0",
+    "budget": "每個新 run 最多兩次，不自動重試，每次 180 秒。"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest -v test_waiting",
+      "exit_code": 1,
+      "paths": [
+        "plans/orchestration-designs/04-dag/agent-handoff/test_waiting.py"
+      ],
+      "summary": "開發前先跑合約，兩項均因缺少 waiting.py 失敗。"
+    },
+    {
+      "command": "python3 -B handoff.py \"$state\" --base 4098d07440ea0549253d6cdc2140bd3fededb64b --interrupt-after-build",
+      "exit_code": 137,
+      "paths": [
+        "runs/04-dag-agent-handoff/live.json"
+      ],
+      "summary": "預期 SIGKILL。成功收據已落盤，SQLite 尚為 build running/1、verify pending/0。"
+    },
+    {
+      "command": "python3 -B handoff.py \"$state\"",
+      "exit_code": 0,
+      "paths": [
+        "runs/04-dag-agent-handoff/live.json",
+        "plans/orchestration-designs/04-dag/agent-handoff/waiting.py"
+      ],
+      "summary": "續行復用開發 commit，獨立唯讀 Codex session 在乾淨 clone 實跑兩項驗證成功。再次續行零派發，兩份事件流與兩份收據摘要完全相同。"
+    },
+    {
+      "command": "python3 -B -m unittest -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/04-dag/agent-handoff/test_handoff.py",
+        "plans/orchestration-designs/04-dag/agent-handoff/test_codex_worker.py",
+        "plans/orchestration-designs/04-dag/agent-handoff/test_waiting.py"
+      ],
+      "summary": "本機 pilot 子目錄 9 項離線測試通過。包含收據遺失或損壞停等、真 SIGKILL、驗證 checkout 與假成功事件。"
+    }
+  ],
+  "outcome": {
+    "delivery": "548abac7d9b8b77de2c1921bf5d449b790456bf2",
+    "clean_verifier": true,
+    "attempts": {
+      "build": 1,
+      "verify": 1
+    },
+    "worker_acceptance": null,
+    "limits": "一次本機固定任務與同模型兩個獨立會話。金額未知。實測 runner commit 及最後離線補強的範圍見 live.json。"
+  },
+  "human_decision": "是否合併此真實 agent 接力試驗。",
+  "next_prompt": "runs/04-dag-agent-handoff/next.md"
+}

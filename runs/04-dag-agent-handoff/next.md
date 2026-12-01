@@ -1,0 +1,1 @@
+請在 fallrising/gatling 的 lab/04-dag-agent-handoff 分支審查開發 → 驗證的真實 agent 接力。原始基準 be1f0471f1ac3ba9b499da0ed7567053e9334026。讀 runs/04-dag-agent-handoff/run.json 及 live.json，核對兩個獨立 session、同一交付 SHA、乾淨 checkout 的測試事件、SIGKILL 後各一步各一次及最新 GitHub CI，向 owner 回報是否可合併。

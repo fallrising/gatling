@@ -1,0 +1,67 @@
+{
+  "runner_commit": "9b5e4adbd8884b2d431b356309df9e93c409caee",
+  "base_commit": "4098d07440ea0549253d6cdc2140bd3fededb64b",
+  "codex_cli": "0.172.0",
+  "run_id": "handoff",
+  "agents": {
+    "build": {
+      "model": "gpt-6.2-sol",
+      "session_sha256": "ab01cda0314bc5acb09126007d349b405b5c90fdfdc65efbd6ace619d824022f",
+      "events_sha256": "3a6a398c84434f311b013e7ee59608add523077a04e6c500000ce1e62f63a479",
+      "receipt_sha256": "266e2b34b1e45c9589b2caaa035b6040219786022e54abded6be98ed9a879236",
+      "checkout_clean_before": true,
+      "commit": "548abac7d9b8b77de2c1921bf5d449b790456bf2",
+      "attempt": 1,
+      "result": "succeeded"
+    },
+    "verify": {
+      "model": "gpt-6.2-sol",
+      "session_sha256": "1c034aaa22b54336d7e7effccd7e40ab411272f126d18dd8881a926f4fdbf8c5",
+      "events_sha256": "568247b2ca132850037888e4464ae4afd021b6c3ae03a1dd34c7d3a50d4b43d9",
+      "receipt_sha256": "3fa8ea9680d699de355be02ac93f8350813e0c5f780cfe8908e9f7f0540fbd9a",
+      "checkout_clean_before": true,
+      "commit": "548abac7d9b8b77de2c1921bf5d449b790456bf2",
+      "attempt": 1,
+      "result": "succeeded",
+      "test": {
+        "command": "/bin/bash -lc 'python3 -B -m unittest -v test_waiting'",
+        "exit_code": 0,
+        "aggregated_output": "test_no_waits (test_waiting.WaitingReportTest.test_no_waits) ... ok\ntest_only_waiting_sorted_with_attempt (test_waiting.WaitingReportTest.test_only_waiting_sorted_with_attempt) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.029s\n\nOK\n"
+      }
+    }
+  },
+  "interruption": {
+    "signal": "SIGKILL",
+    "shell_exit": 137,
+    "build_receipt_on_disk": true,
+    "steps_before_resume": {
+      "build": [
+        "running",
+        1
+      ],
+      "verify": [
+        "pending",
+        0
+      ]
+    }
+  },
+  "completed_steps": [
+    {
+      "node": "build",
+      "state": "succeeded",
+      "attempt": 1
+    },
+    {
+      "node": "verify",
+      "state": "succeeded",
+      "attempt": 1
+    }
+  ],
+  "owner": null,
+  "second_resume": {
+    "exit_code": 0,
+    "agent_calls": 0,
+    "event_and_receipt_hashes_unchanged": true
+  },
+  "final_adapter_check": "Both recorded CLI streams passed the final event parser. Final deadline and existing-target preflight changes were checked offline."
+}
