@@ -5,8 +5,8 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/05-cross-cli",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-12-01T19:17:42.056633+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:38:30.227904+00:00",
   "conditions": {
     "variable": "Second executor: planner A or refactor B",
     "fixed": "Identical versioned handoff, two local subprocess steps, 5 seconds and 64 KiB per stream per step",
@@ -56,8 +56,17 @@
     "AC3": "Receiver verified the exact manifest bytes against the first-step digest and verified both artifacts. A missing file blocked before editing; receiver version, exit and stderr were recorded.",
     "reviewed_from": "d7889bcc4ba01e6fe87fedcf2758037a297adabe",
     "draft_pr": "https://github.com/fallrising/gatling/pull/112",
-    "recommendation": "Merge the offline experiment; fixed controls reproduced and all counterexample regressions passed."
+    "recommendation": "Merge the offline experiment; fixed controls reproduced and all counterexample regressions passed.",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/112",
+          "head": "f0d589680602cf926e53f5c0fcaae9dd1513467a",
+          "merge_commit": "1c02fca58310ece4aa48e5aa6906334cd1ab500c"
+        }
+      ]
+    }
   },
-  "human_decision": "Owner to decide whether to merge PR #112; no open experiment-scope or acceptance decisions.",
-  "next_prompt": "runs/05-cross-cli/next.md"
+  "human_decision": null,
+  "next_prompt": null
 }
