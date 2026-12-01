@@ -1,0 +1,8 @@
+{
+  "nodes": [
+    {"id": "A", "deps": [],         "argv": ["fake", "ok"]},
+    {"id": "B", "deps": ["A"],      "argv": ["fake", "fail"]},
+    {"id": "C", "deps": ["A"],      "argv": ["fake", "ok"]},
+    {"id": "D", "deps": ["B", "C"], "argv": ["fake", "ok"]}
+  ]
+}

@@ -5,15 +5,38 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/04-dag",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T18:55:05.610386+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:03:47.761111+00:00",
   "conditions": {
     "variable": "固定清單或依圖放行",
     "fixed": "相同假 CLI、圖、SQLite 狀態、上限與恢復流程",
     "context": "讀取 SDD、PRD、設計索引、協作規則及相鄰 run 格式。本機 Python 標準函式庫。"
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/04-dag -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/04-dag/test_dag.py"
+      ],
+      "summary": "10 項通過，含 AC1–AC3、競態、逾時與人工確認。"
+    },
+    {
+      "command": "work=$(mktemp -d) && python3 -B plans/orchestration-designs/04-dag/experiment.py \"$work/paired\"",
+      "exit_code": 0,
+      "paths": [
+        "runs/04-dag/comparison.json",
+        "plans/orchestration-designs/04-dag/experiment.py"
+      ],
+      "summary": "8 個配對案例。清單 24 次啟動、8 次錯序；DAG 21 次啟動、0 次錯序。"
+    }
+  ],
+  "outcome": {
+    "AC1": "環圖建置失敗，零啟動。",
+    "AC2": "B 失敗，C 成功，D skipped，D 零啟動。",
+    "AC3": "SIGKILL 後由原子結果恢復 A，A 只有一次啟動。兩組 owner 仍為 null。",
+    "limitations": "僅有本機替身與自動續行時間。兩日人工試點、真人接手成本及採用決定尚待評估。"
+  },
+  "human_decision": "請 owner 審查協定結果，決定是否合併或進行人工試點。",
+  "next_prompt": "runs/04-dag/next.md"
 }
