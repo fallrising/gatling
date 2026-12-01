@@ -1,0 +1,18 @@
+{
+  "run_id": "07-durable-wakeup",
+  "case_id": "07-durable-wakeup",
+  "plan": "plans/orchestration-designs/07-durable-wakeup/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/07-durable-wakeup",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:57:12.993761+00:00",
+  "conditions": {
+    "variable": "Polling or enqueue-triggered wake",
+    "fixed": "Same ten offline CI traces over two simulated days, SQLite protocol, fault points and budgets"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
