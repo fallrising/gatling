@@ -1,0 +1,1 @@
+In fallrising/gatling, inspect lab/grok-board-assistant-pilot and runs/grok-board-assistant-pilot/run.json. Review the offline pilot against AC1–AC6 in plans/grok-board-assistant/SDD.md at 83caa22de8637d08f4b461a89f8522f84f1d55a0 and report the evidence and gaps.

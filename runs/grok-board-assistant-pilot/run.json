@@ -1,0 +1,18 @@
+{
+  "run_id": "grok-board-assistant-pilot",
+  "case_id": "grok-board-assistant",
+  "plan": "plans/grok-board-assistant/SDD.md",
+  "source_sha": "101ff313dc398cf4e33faf48f72c14135219579b",
+  "branch": "lab/grok-board-assistant-pilot",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T19:33:09.860367+00:00",
+  "conditions": {
+    "design_sha": "83caa22de8637d08f4b461a89f8522f84f1d55a0",
+    "variable": "Poll only versus poll plus verified events. Single host, independent SQLite connections, ten synthetic cards, fixed clock and offline approvals."
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/grok-board-assistant-pilot/next.md"
+}
