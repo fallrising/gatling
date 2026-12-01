@@ -1,0 +1,115 @@
+{
+  "run_id": "01-blackboard",
+  "case_id": "01-blackboard",
+  "plan": "plans/orchestration-designs/01-blackboard/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/01-blackboard",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:34:21.082969+00:00",
+  "conditions": {
+    "variable": "兩份工作紀錄或一份共享工單",
+    "fixed": "同一狀態快照、兩個合成 repo、測試時鐘、兩名 worker，各組十分鐘上限",
+    "tools": "Codex、Python、SQLite、本機 mock、Claude Code 2.1.333；實跑兩組均回報 claude-haiku-5-5。",
+    "context": "沿用 PR #105 的本機實驗，依 owner 要求把交接對照、五欄評分與計時納入自動測試。"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/01-blackboard -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/test_blackboard.py",
+        "plans/orchestration-designs/01-blackboard/blackboard.py",
+        "plans/orchestration-designs/01-blackboard/test_moderator.py",
+        "plans/orchestration-designs/01-blackboard/mock_receiver.py",
+        "plans/orchestration-designs/01-blackboard/moderator.py",
+        "plans/orchestration-designs/01-blackboard/test_history.py",
+        "plans/orchestration-designs/01-blackboard/test_partial.py"
+      ],
+      "summary": "23 個離線測試通過；新增未提交、交接待補、重用摘要、舊資料相容、null 與六種快照檢查。"
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/01-blackboard/replay.py",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/replay.py",
+        "runs/01-blackboard/replay.json"
+      ],
+      "summary": "兩組均在 600 秒內答對五項；實際耗時、補述與交出方計時見 replay.json。"
+    },
+    {
+      "command": "以臨時主持程式對 replay.py --output 的同一批材料執行兩次獨立的 claude -p --model haiku。可重跑入口為 claude_trial.py <trial-dir> --model haiku。",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/claude_trial.py",
+        "runs/01-blackboard/claude-report.json"
+      ],
+      "summary": "兩組各一個真實回答，皆 5/5、零補述。基線 3.387 秒，共享 3.061 秒。"
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/gatling-105-six-pairs-dec02 --model claude-haiku-5-5 --pairs 6",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/claude_trial.py",
+        "runs/01-blackboard/claude-pairs.json"
+      ],
+      "summary": "固定同一批材料，兩組各先跑三輪。每組 6/6 次答對五欄，零補述。基線與共享耗時中位數分別 3.305 秒、3.227 秒；配對差（共享減基線）中位數 −0.137 秒，共享有 5/6 輪較快。"
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/01-blackboard/replay.py --scenario two-candidates --output /tmp/gatling-105-dec02-history-two-candidates && python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/gatling-105-dec02-history-two-candidates --model claude-haiku-5-5",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/replay.py",
+        "plans/orchestration-designs/01-blackboard/moderator.py",
+        "runs/01-blackboard/history-results.json"
+      ],
+      "summary": "two-candidates 的基線與共享組皆答對五欄。每組 mock 依規則請求一次補述，真實 LLM 均為零次。"
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/01-blackboard/replay.py --scenario revised-spec --output /tmp/gatling-105-dec02-history-revised-spec && python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/gatling-105-dec02-history-revised-spec --model claude-haiku-5-5",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/replay.py",
+        "plans/orchestration-designs/01-blackboard/moderator.py",
+        "runs/01-blackboard/history-results.json"
+      ],
+      "summary": "revised-spec 的基線與共享組皆答對五欄。每組 mock 依規則請求一次補述，真實 LLM 均為零次。"
+    },
+    {
+      "command": "replay.py --scenario {two-candidates,revised-spec} --checkpoint {before-submit,after-submit,after-handoff} --output <trial>（逐組執行六次）",
+      "exit_code": 0,
+      "summary": "十二次 mock 對照全數答對六欄。",
+      "paths": [
+        "runs/01-blackboard/checkpoint-results.json",
+        "plans/orchestration-designs/01-blackboard/README.md"
+      ]
+    },
+    {
+      "command": "claude_trial.py <trial> --model claude-haiku-5-5（同規格提交前首次對照）",
+      "exit_code": 1,
+      "summary": "基線回傳六個正確值，但缺少 answer 外層，評分器標記 invalid_reply；共享組通過。",
+      "paths": [
+        "runs/01-blackboard/checkpoint-results.json",
+        "plans/orchestration-designs/01-blackboard/README.md"
+      ]
+    },
+    {
+      "command": "claude_trial.py <trial> --model claude-haiku-5-5（其餘五個快照及釐清外層格式後複驗第一個快照）",
+      "exit_code": 0,
+      "summary": "其餘十次首次回答與二次複驗皆通過。首次共 11/12 合規，複驗 2/2。",
+      "paths": [
+        "runs/01-blackboard/checkpoint-results.json",
+        "plans/orchestration-designs/01-blackboard/README.md"
+      ]
+    }
+  ],
+  "outcome": {
+    "AC1": "兩個同步 claim 僅一方成功，另一方 busy。",
+    "AC2": "舊世代、偽造世代和錯誤持有者的 append、submit、handoff 均被拒絕；前後快照相同。",
+    "AC3": "標準案例及兩種含歷史工單均通過。歷史案例四個 mock 與四個真實 LLM 接手，五欄均正確，未回報舊值。",
+    "limitations": "標準工單做了六輪耗時對照；歷史工單各做一輪，驗證辨認有效資料。耗時含 CLI 與網路。真人作業延後。",
+    "partial_handoff": "依 submission ID、規格與摘要決定交接狀態；目前候選尚無交接時回報缺欄，新規格完全沒有候選時另有回報。"
+  },
+  "human_decision": "依 owner 指示延後人工驗收。",
+  "next_prompt": "runs/01-blackboard/next.md"
+}
