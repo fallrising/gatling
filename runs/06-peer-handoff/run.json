@@ -1,0 +1,78 @@
+{
+  "run_id": "06-peer-handoff",
+  "case_id": "06-peer-handoff",
+  "plan": "plans/orchestration-designs/06-peer-handoff/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/06-peer-handoff",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:19:18.773974+00:00",
+  "conditions": {
+    "variable": "direct or mediated delivery",
+    "fixed": "two local SQLite peers, same synthetic contract messages, permissions and 32-message/30-second topic budget"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s runs/06-peer-handoff -v",
+      "exit_code": 0,
+      "paths": [
+        "runs/06-peer-handoff/test_handoff.py",
+        "runs/06-peer-handoff/test_deadline.py"
+      ],
+      "summary": "18 passed: the original 13 plus five deadline regressions."
+    },
+    {
+      "command": "python3 -B runs/06-peer-handoff/replay.py <empty directory>",
+      "exit_code": 0,
+      "paths": [
+        "runs/06-peer-handoff/evidence/comparison.json",
+        "runs/06-peer-handoff/evidence/handoff.md"
+      ],
+      "summary": "Replayed the original head and the candidate in separate fresh directories. Both arms matched the original and archived evidence byte for byte; no split-case handoff file."
+    },
+    {
+      "command": "Repository worker CI test commands",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "Queue 6, ops 24, simulator 12 passed locally"
+    },
+    {
+      "command": "Run test_deadline.py against an archive of 96790ea145562bcb160111526cd8a2f09d2151ad before the fix",
+      "exit_code": 1,
+      "paths": [
+        "runs/06-peer-handoff/test_deadline.py"
+      ],
+      "summary": "Expected red baseline: all five assertions failed. Operations spanning the deadline committed, an observed deadline could reopen after a clock rollback, and a completed handoff acquired a spurious pending reason."
+    },
+    {
+      "command": "Hold alpha's SQLite write lock across the 30-second boundary during normal Experiment.finalize, then reopen the same directory with the clock at 28 seconds",
+      "exit_code": 0,
+      "paths": [
+        "runs/06-peer-handoff/experiment.py"
+      ],
+      "summary": "Actual lock contention: Pending(deadline), alpha remained holder and the stop survived reopening. Also reopened the original implementation's finalized fixture and reproduced its handoff."
+    }
+  ],
+  "outcome": {
+    "agreement": "both routes produce the same certificate and activate beta",
+    "split": "both routes remain undecided with alpha as holder",
+    "intermediary_forwards": {
+      "mediated": 8,
+      "direct": 0
+    },
+    "latency": "simulated 1 ms/hop",
+    "acceptance_results": {
+      "AC1": "7 delivered three times appended one revision and ended at cursor 7; 8,7,7,7 applied 7 and 8 once in order, quarantining different content under the same key.",
+      "AC2": "Split votes left alpha holding without a certificate; owner rollover preserved history. Matching votes rebuilt identical certificates, and two concurrent finalizations activated beta exactly once."
+    },
+    "comparison_sha256": "7fa5034f9410996a673b938e5b49fd101da1a63b7834f4c107162ba0085b8dd8",
+    "handoff_file_sha256": "e4573c613bc1c0adcb260802cb9cbf7ae36d91552fef4dcc80b92c307d03ba61",
+    "recommendation": "Merge the offline experiment.",
+    "pull_request": "https://github.com/fallrising/gatling/pull/111",
+    "verification_scope": "The 18 experiment tests and byte comparisons ran locally. The repository's existing Gatling milestone CI validates run records and the queue, ops and simulator suites."
+  },
+  "human_decision": "Owner decision on merging PR #111. No unresolved scope or acceptance questions.",
+  "next_prompt": "runs/06-peer-handoff/next.md"
+}

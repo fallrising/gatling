@@ -1,0 +1,214 @@
+{
+  "mediated": {
+    "cases": {
+      "agreement": {
+        "state": {
+          "holder": "beta",
+          "epoch": 1,
+          "attempts": 4,
+          "reason": null,
+          "awaiting": null,
+          "votes": {
+            "alpha": "2b1f21fc493718b303fd40d8326fdb20419b4cff7d4cd8abf7dd0a5a1ebda1e4",
+            "beta": "2b1f21fc493718b303fd40d8326fdb20419b4cff7d4cd8abf7dd0a5a1ebda1e4"
+          },
+          "status": "effective",
+          "certificate_digest": "51d5f686f758688e88c51b22f5c59cf85ef2fc528f5a4150f4d14877b6d69395"
+        },
+        "intermediary_forwards": 4,
+        "arrivals": [
+          {
+            "sender": "alpha",
+            "seq": 2,
+            "digest": "82b49479075349ff6b0441a5a70e297a33eacfe3753f071ee721f4d686a0b372",
+            "sent_ms": 0,
+            "arrival_ms": 2,
+            "receipt": "buffered"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 2,
+            "arrival_ms": 4,
+            "receipt": "applied"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 4,
+            "arrival_ms": 6,
+            "receipt": "applied"
+          },
+          {
+            "sender": "beta",
+            "seq": 1,
+            "digest": "6d2443aee505889c0aa8a8b465a6da9dc76f7ab779907cb0f307c09f27211e06",
+            "sent_ms": 6,
+            "arrival_ms": 8,
+            "receipt": "applied"
+          }
+        ]
+      },
+      "split": {
+        "state": {
+          "holder": "alpha",
+          "epoch": 1,
+          "attempts": 4,
+          "reason": "split votes",
+          "awaiting": null,
+          "votes": {
+            "alpha": "2b1f21fc493718b303fd40d8326fdb20419b4cff7d4cd8abf7dd0a5a1ebda1e4",
+            "beta": "ea2aafc584ef23ff665443bdb69786cf1a552eec1b3d05dbc25b3c2d47bf0e45"
+          },
+          "status": "undecided",
+          "certificate_digest": null
+        },
+        "intermediary_forwards": 4,
+        "arrivals": [
+          {
+            "sender": "alpha",
+            "seq": 2,
+            "digest": "82b49479075349ff6b0441a5a70e297a33eacfe3753f071ee721f4d686a0b372",
+            "sent_ms": 0,
+            "arrival_ms": 2,
+            "receipt": "buffered"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 2,
+            "arrival_ms": 4,
+            "receipt": "applied"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 4,
+            "arrival_ms": 6,
+            "receipt": "applied"
+          },
+          {
+            "sender": "beta",
+            "seq": 1,
+            "digest": "06130d410d8d67b90b280d66b07722319516072f74f85890efe1dab5d82c0122",
+            "sent_ms": 6,
+            "arrival_ms": 8,
+            "receipt": "applied"
+          }
+        ]
+      }
+    },
+    "intermediary_forwards": 8,
+    "undecided": 1
+  },
+  "direct": {
+    "cases": {
+      "agreement": {
+        "state": {
+          "holder": "beta",
+          "epoch": 1,
+          "attempts": 4,
+          "reason": null,
+          "awaiting": null,
+          "votes": {
+            "alpha": "2b1f21fc493718b303fd40d8326fdb20419b4cff7d4cd8abf7dd0a5a1ebda1e4",
+            "beta": "2b1f21fc493718b303fd40d8326fdb20419b4cff7d4cd8abf7dd0a5a1ebda1e4"
+          },
+          "status": "effective",
+          "certificate_digest": "51d5f686f758688e88c51b22f5c59cf85ef2fc528f5a4150f4d14877b6d69395"
+        },
+        "intermediary_forwards": 0,
+        "arrivals": [
+          {
+            "sender": "alpha",
+            "seq": 2,
+            "digest": "82b49479075349ff6b0441a5a70e297a33eacfe3753f071ee721f4d686a0b372",
+            "sent_ms": 0,
+            "arrival_ms": 1,
+            "receipt": "buffered"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 1,
+            "arrival_ms": 2,
+            "receipt": "applied"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 2,
+            "arrival_ms": 3,
+            "receipt": "applied"
+          },
+          {
+            "sender": "beta",
+            "seq": 1,
+            "digest": "6d2443aee505889c0aa8a8b465a6da9dc76f7ab779907cb0f307c09f27211e06",
+            "sent_ms": 3,
+            "arrival_ms": 4,
+            "receipt": "applied"
+          }
+        ]
+      },
+      "split": {
+        "state": {
+          "holder": "alpha",
+          "epoch": 1,
+          "attempts": 4,
+          "reason": "split votes",
+          "awaiting": null,
+          "votes": {
+            "alpha": "2b1f21fc493718b303fd40d8326fdb20419b4cff7d4cd8abf7dd0a5a1ebda1e4",
+            "beta": "ea2aafc584ef23ff665443bdb69786cf1a552eec1b3d05dbc25b3c2d47bf0e45"
+          },
+          "status": "undecided",
+          "certificate_digest": null
+        },
+        "intermediary_forwards": 0,
+        "arrivals": [
+          {
+            "sender": "alpha",
+            "seq": 2,
+            "digest": "82b49479075349ff6b0441a5a70e297a33eacfe3753f071ee721f4d686a0b372",
+            "sent_ms": 0,
+            "arrival_ms": 1,
+            "receipt": "buffered"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 1,
+            "arrival_ms": 2,
+            "receipt": "applied"
+          },
+          {
+            "sender": "alpha",
+            "seq": 1,
+            "digest": "4da6f5458062a6e555d3ae60aeccae8a821d47c342365dc6b59b788814fe1dee",
+            "sent_ms": 2,
+            "arrival_ms": 3,
+            "receipt": "applied"
+          },
+          {
+            "sender": "beta",
+            "seq": 1,
+            "digest": "06130d410d8d67b90b280d66b07722319516072f74f85890efe1dab5d82c0122",
+            "sent_ms": 3,
+            "arrival_ms": 4,
+            "receipt": "applied"
+          }
+        ]
+      }
+    },
+    "intermediary_forwards": 0,
+    "undecided": 1
+  }
+}
