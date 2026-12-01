@@ -1,5 +1,6 @@
 import json
 import random
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,6 +88,30 @@ class EnsembleTests(unittest.TestCase):
             e.anonymize(proposals, rng=random.Random(4))
         self.assertFalse((self.root / "adjudication/input").exists())
         self.assertFalse((self.root / "outbox").exists())
+
+    def test_source_spec_edit_during_generation_only_applies_to_next_run(self):
+        project = self.root.parent / "project"
+        project.mkdir()
+        shutil.copytree(e.HERE / "fixtures", project / "fixtures")
+        source = project / "spec.md"
+        original = self.spec.read_bytes()
+        source.write_bytes(original)
+
+        def edit_source_after_first_case(ctx):
+            raw = e.render_fixture(ctx)
+            if ctx.name == "P1":
+                source.write_bytes(original.replace(b'"step_limit": 128', b'"step_limit": 1'))
+            return raw
+
+        with patch.object(e, "HERE", project):
+            result = e.run(self.root, seed=4, render=edit_source_after_first_case)
+            for ctx in (self.root / "ctx").iterdir():
+                self.assertEqual((ctx / "spec.md").read_bytes(), original)
+            for arm in result["review"].values():
+                self.assertEqual(arm["limit"], 128)
+            self.assertTrue((self.root / "outbox/report.json").is_file())
+            with self.assertRaisesRegex(ValueError, "review step limit exceeded"):
+                e.run(self.root.parent / "next-run", seed=4)
 
     def test_blind_replay_risks_scores_and_regression(self):
         result = e.run(self.root, seed=4)
