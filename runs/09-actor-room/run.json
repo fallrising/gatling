@@ -5,8 +5,8 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/09-actor-room",
   "owner": "Codex",
-  "status": "accepted",
-  "updated_at": "2026-12-01T19:38:35.926722+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:19:02.339766+00:00",
   "conditions": {
     "variable": "Unload idle actors after one second or retain them",
     "fixed": "Local SQLite, synthetic build and review roles, same traces and budgets",
@@ -79,17 +79,8 @@
       },
       "timing_scope": "One first-commit observation per trace per arm, local I/O included. No performance threshold set."
     },
-    "ci_scope": "Actor tests and frozen replay ran locally. PR CI uses existing milestone workflows. The remote rejected an optional dedicated workflow because the OAuth credential lacks workflow scope.",
-    "acceptance": {
-      "pull_requests": [
-        {
-          "url": "https://github.com/fallrising/gatling/pull/110",
-          "head": "311fc47d452fb0ecb0d9a707e28ab736cd5cd059",
-          "merge_commit": "9dc0a146aef98f25ae0cc249a4a823f70ffad1a3"
-        }
-      ]
-    }
+    "ci_scope": "Actor tests and frozen replay ran locally. PR CI uses existing milestone workflows. The remote rejected an optional dedicated workflow because the OAuth credential lacks workflow scope."
   },
-  "human_decision": null,
-  "next_prompt": null
+  "human_decision": "是否合併 PR #110 的本機合成實驗。規格、驗收與實驗變因均沿用原計畫。",
+  "next_prompt": "runs/09-actor-room/next.md"
 }
