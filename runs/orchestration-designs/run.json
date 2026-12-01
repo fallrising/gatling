@@ -6,7 +6,7 @@
   "branch": "docs/orchestration-designs",
   "owner": "codex-lead",
   "status": "in_review",
-  "updated_at": "2026-12-01T18:38:43.066349+00:00",
+  "updated_at": "2026-12-01T18:40:10.437797+00:00",
   "conditions": {
     "scope": "Ten standalone PRD/SDD pairs; document design only",
     "planned_routes": [
@@ -73,8 +73,9 @@
   ],
   "outcome": {
     "scope": "Design documents submitted for review. Proposed experiments have no observed outcome.",
-    "review": "Independent document review pending.",
-    "cost": "Aggregate provider spend unknown."
+    "review": "Independent in-environment reviewer returned ACCEPT after repairs: separate isolation and anonymity canaries with positive controls, actor send and source cursor in one transaction, single complete cache key with negative fixtures.",
+    "cost": "Aggregate provider spend unknown.",
+    "draft_pr": "https://github.com/fallrising/gatling/pull/104"
   },
   "human_decision": null,
   "next_prompt": "runs/orchestration-designs/next.md"
