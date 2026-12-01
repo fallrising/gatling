@@ -1,0 +1,28 @@
+{
+  "baseline": {
+    "correct": true,
+    "elapsed_seconds": 3.6739278584718704e-05,
+    "within_600s": true,
+    "human_clarifications": 0,
+    "files_read": 2,
+    "response": {
+      "revision": "r2",
+      "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+      "todo": "Run the v2 contract check.",
+      "question": "Keep v1 for one release?"
+    }
+  },
+  "shared": {
+    "correct": true,
+    "elapsed_seconds": 1.829909160733223e-05,
+    "within_600s": true,
+    "human_clarifications": 0,
+    "files_read": 1,
+    "response": {
+      "revision": "r2",
+      "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+      "todo": "Run the v2 contract check.",
+      "question": "Keep v1 for one release?"
+    }
+  }
+}
