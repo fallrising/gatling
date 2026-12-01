@@ -5,13 +5,14 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/04-dag",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-12-01T19:16:59.786121+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:26:50.819315+00:00",
   "conditions": {
     "variable": "固定清單或依圖放行",
     "fixed": "相同假 CLI、圖、SQLite 狀態、上限與恢復流程",
     "context": "讀取 SDD、PRD、設計索引、協作規則及相鄰 run 格式。本機 Python 標準函式庫。",
-    "followup_base": "f15b571cb8a6975d7db66e857316c9392a799619"
+    "followup_base": "f15b571cb8a6975d7db66e857316c9392a799619",
+    "ci_delivery": "Codex 主導整合，一個實作 agent 在獨立 worktree 開發報表比對測試，另一個驗證 agent 在暫存副本測試負對照。"
   },
   "evidence": [
     {
@@ -54,24 +55,39 @@
         "runs/04-dag/comparison.json"
       ],
       "summary": "固定八組兩臂重播與原檔逐位元組一致。清單 24 次／8 次錯序，DAG 21 次／0 次錯序。兩臂本次自動續行恰好皆為 66 ms，耗時會隨環境變動。"
+    },
+    {
+      "command": "python3 -B -m unittest -v test_dag test_replay（自 plans/orchestration-designs/04-dag 執行，CI 分兩步執行同一組測試）",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/04-dag.yml",
+        "plans/orchestration-designs/04-dag/test_replay.py",
+        "runs/04-dag/comparison.json"
+      ],
+      "summary": "本機 11 項排程測試、1 項完整八組配對比對均通過。清單 24 次／8 次錯序，DAG 21 次／0 次錯序。獨立 agent 在暫存副本修改 owner、A 啟動次數、布林取代整數、缺漏或格式錯誤的耗時，檢查均以 1 退出；只改合法耗時值以 0 退出。"
     }
   ],
   "outcome": {
     "AC1": "環圖建置失敗，零啟動。",
     "AC2": "B 失敗，C 成功，D skipped，D 零啟動。",
     "AC3": "SIGKILL 後由原子結果恢復 A，A 只有一次啟動。兩組 owner 仍為 null。",
-    "limitations": "僅有本機替身與自動續行時間。兩日人工試點、真人接手成本及採用決定尚待評估。",
+    "limitations": "本輪使用本機假 CLI 驗證多 worker 排程與恢復。依 owner 決定延後兩日真人交接試點。",
     "acceptance": {
       "pull_requests": [
         {
           "url": "https://github.com/fallrising/gatling/pull/113",
           "head": "e7d6d049466270272eece3c0bbba9afe27fee17b",
           "merge_commit": "969789eb204161913f059085d74998d8b87aa36d"
+        },
+        {
+          "url": "https://github.com/fallrising/gatling/pull/117",
+          "head": "0be87862f515d8a2d681cb4d0671bba3ed372047",
+          "merge_commit": "6619fb4f276c14707ec41719922905430515a668"
         }
       ]
     },
-    "followup": "待確認期間，續行將已有失敗前驅的節點逐層標為 skipped。此修正待 owner 審查。"
+    "followup": "PR #117 已合併。等待人工確認期間，續行將已有失敗前驅的節點逐層標為 skipped。"
   },
-  "human_decision": "請決定是否合併這次失敗傳遞修正。兩日人工試點是否執行另待決定。",
+  "human_decision": "本次新增的無人值守 CI 變更待合併決定。",
   "next_prompt": "runs/04-dag/next.md"
 }

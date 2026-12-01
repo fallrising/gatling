@@ -1,1 +1,1 @@
-請到 fallrising/gatling 的 lab/04-dag 分支審查 #113 合併後的失敗傳遞修正。原始設計基準 178bf90b60d62789ea1fe36530149201376c90d0，本次修正從 f15b571cb8a6975d7db66e857316c9392a799619 接續。請讀 runs/04-dag/run.json，重跑 04-dag 的 11 項測試及八組固定對照，核對 B 等待時 C、D 是否跳過、是否有新啟動，以及原比較報表的差異。向 owner 回報修正是否可合併。
+請核對 fallrising/gatling 的 lab/04-dag 分支最新 CI 送審版本。先讀 runs/04-dag/run.json。原設計基準為 178bf90b60d62789ea1fe36530149201376c90d0，程式與後續修正分別由 #113 和 #117 合併。請確認 Bounded DAG experiment 的協定測試和八組配對重播都在該次 GitHub Actions 成功，向 owner 回報 CI 連結與是否建議合併。真人試點延後。
