@@ -5,8 +5,8 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/02-supervisor",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-12-01T19:08:15.391795+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:15:08.529648+00:00",
   "conditions": {
     "variable": "單 worker 依序處理或主管有界委派",
     "fixed": "三個子題、替身輸出、獨立 reviewer rubric 及每組 1000 合成步上限",
@@ -35,8 +35,17 @@
   "outcome": {
     "AC1": "第 3 層被拒絕並記錄 DEPTH_EXCEEDED 和實際深度。",
     "AC2": "400 + 400 後再申請 300 被拒，父節點與樹維持原狀。",
-    "AC3": "摘要 v1 漏列 api，保持 needs_work；v2 獨立取證。另驗證 v1 通過收據無權關閉 v2。 格式不符時收據指出欄位與預期型別。"
+    "AC3": "摘要 v1 漏列 api，保持 needs_work；v2 獨立取證。另驗證 v1 通過收據無權關閉 v2。 格式不符時收據指出欄位與預期型別。",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/106",
+          "head": "63d2be931bbc2bf4c5971c276e4dcfae99fcbbe4",
+          "merge_commit": "f15b571cb8a6975d7db66e857316c9392a799619"
+        }
+      ]
+    }
   },
-  "human_decision": "審查本機 fixture 的協定結果並決定是否合併。",
+  "human_decision": null,
   "next_prompt": "runs/02-supervisor/next.md"
 }

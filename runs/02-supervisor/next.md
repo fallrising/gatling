@@ -1,1 +1,1 @@
-請複核 fallrising/gatling 的 Draft PR #106（lab/02-supervisor）。以 178bf90b60d62789ea1fe36530149201376c90d0 的 SDD 為基準，讀 runs/02-supervisor/run.json，依實驗 README 重跑 11 項測試及兩組對照。核對格式錯誤的摘要有 fail 收據、root 保持開啟、修訂後另取 pass 收據，以及 comparison.json 與提交版一致，再向 owner 回報是否可合併。
+請複核 fallrising/gatling 的 lab/02-supervisor-ci 分支。原實驗已由 PR #106 合併至 f15b571cb8a6975d7db66e857316c9392a799619，驗收紀錄在 runs/02-supervisor/run.json。請確認本輪 PR 最新 head 的 Bounded supervisor experiment 檢查實際執行了協定測試，且兩組輸出與 runs/02-supervisor/comparison.json 逐位元相同，再向 owner 回報 CI 連結與結果，供決定是否合併。
