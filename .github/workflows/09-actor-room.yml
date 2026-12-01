@@ -1,0 +1,22 @@
+name: Actor room experiment
+
+on:
+  pull_request:
+    paths:
+      - 'plans/orchestration-designs/09-actor-room/**'
+      - 'runs/09-actor-room/**'
+      - '.github/workflows/09-actor-room.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the actor protocol and replay the eight paired traces
+        run: python3 -B -m unittest discover -s plans/orchestration-designs/09-actor-room -v
