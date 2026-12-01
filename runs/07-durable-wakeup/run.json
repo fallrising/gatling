@@ -5,8 +5,8 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/07-durable-wakeup",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-12-01T19:16:45.834669+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:38:35.926722+00:00",
   "conditions": {
     "variable": "Polling or enqueue-triggered wake",
     "fixed": "Same ten offline CI traces over two simulated days, SQLite protocol, fault points and budgets"
@@ -53,8 +53,18 @@
     "owner_acceptances": 0,
     "regressions": "Both counterexamples passed through the public CLI. A blocking reader causes busy before any receiver call. After unlock, lost_unknown stays manual through replay. An option-like event ID survives kill and replay with one effect.",
     "fixed_comparison": "No change across the ten original traces, including individual receipts; poll/enqueue median 52.5/0 simulated minutes, 9 effects, 8 confirmed, 2 manual and 0 accepted in each arm.",
-    "merge_recommendation": "Merge PR #108 for the offline experiment."
+    "merge_recommendation": "Merge PR #108 for the offline experiment.",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/108",
+          "head": "5e627d1055ed3cf9cba528ae50ea2f66ed6749c2",
+          "merge_commit": "9e5b8c340e2d0c2fd5ccb44cbf01a7d61d16a264"
+        }
+      ]
+    },
+    "limitations": "Human reminder fatigue was not measured."
   },
-  "human_decision": "Owner to decide whether to merge PR #108. No scope or acceptance changes requested. Human reminder fatigue was not measured.",
-  "next_prompt": "runs/07-durable-wakeup/next.md"
+  "human_decision": null,
+  "next_prompt": null
 }

@@ -1,1 +1,1 @@
-請核對 fallrising/gatling 的 lab/04-dag 分支最新 CI 送審版本。先讀 runs/04-dag/run.json。原設計基準為 178bf90b60d62789ea1fe36530149201376c90d0，程式與後續修正分別由 #113 和 #117 合併。請確認 Bounded DAG experiment 的協定測試和八組配對重播都在該次 GitHub Actions 成功，向 owner 回報 CI 連結與是否建議合併。真人試點延後。
+DAG 的排程測試與八組配對重播 CI已隨 [PR #119](https://github.com/fallrising/gatling/pull/119) 合併至 main。實測結果與合併憑據見 [run.json](run.json)。

@@ -1,1 +1,1 @@
-請複核 fallrising/gatling 的 lab/02-supervisor-ci 分支。原實驗已由 PR #106 合併至 f15b571cb8a6975d7db66e857316c9392a799619，驗收紀錄在 runs/02-supervisor/run.json。請確認本輪 PR 最新 head 的 Bounded supervisor experiment 檢查實際執行了協定測試，且兩組輸出與 runs/02-supervisor/comparison.json 逐位元相同，再向 owner 回報 CI 連結與結果，供決定是否合併。
+主管委派實驗的協定與對照組 CI已隨 [PR #115](https://github.com/fallrising/gatling/pull/115) 合併至 main。實測結果與合併憑據見 [run.json](run.json)。

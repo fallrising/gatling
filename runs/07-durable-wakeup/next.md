@@ -1,1 +1,1 @@
-請審查 [Gatling PR #108](https://github.com/fallrising/gatling/pull/108)，協助 owner 決定是否合併本機持久工單實驗。分支為 `lab/07-durable-wakeup`，原設計基準為 `178bf90b60d62789ea1fe36530149201376c90d0`。請從 PR 最新 head 讀取 `runs/07-durable-wakeup/run.json`、修正前後測試證據及 PR 內兩項 CI，核對 AC1 重播效果一次、AC2 查回未知停待人工，以及原十條軌跡的比較結果。在本次對話回報 head、驗收與合併建議；合併或發佈另待 owner 明確授權。
+持久工單與事件喚醒的離線試點已隨 [PR #108](https://github.com/fallrising/gatling/pull/108) 合併至 main。實測結果與合併憑據見 [run.json](run.json)。
