@@ -1,0 +1,18 @@
+{
+  "policy": {
+    "write": "invalidate",
+    "offline": "error"
+  },
+  "evidence": [
+    "write_ack",
+    "fresh_read",
+    "offline_trace",
+    "hit_trace",
+    "version_trace",
+    "legacy_read",
+    "error_trace",
+    "recovery_trace",
+    "origin_bound"
+  ],
+  "improvement": {}
+}

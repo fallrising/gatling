@@ -5,16 +5,40 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/03-ensemble",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T18:54:25.530703+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T18:58:20.037621+00:00",
   "conditions": {
     "variable": "單一評審或兩位評審",
     "fixed": "同一題目、三份合成案、預存相容契約與分數表、同一步數上限",
     "tools": "Python 標準函式庫與本機 fixture",
     "context": "指定 SDD、同目錄 PRD、設計索引與協作規則"
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/03-ensemble -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/03-ensemble/test_ensemble.py"
+      ],
+      "summary": "9 tests passed"
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/03-ensemble/ensemble.py <new-directory> --seed 4",
+      "exit_code": 0,
+      "paths": [
+        "runs/03-ensemble/report.md",
+        "runs/03-ensemble/review-log.jsonl",
+        "runs/03-ensemble/comparison.json"
+      ],
+      "summary": "三案同題單評與雙評；裁決步數 18、30；額外取樣 2 步"
+    }
+  ],
+  "outcome": {
+    "AC1": "輸入標記只在第一份私有輸入出現；兩種污染各觸發拒絕。",
+    "AC2": "三個匿名案的風險和否決理由均連回雙評審 JSONL。",
+    "AC3": "P3 得 12 分但線上寫後讀回 v1；合格案 P2 得 9 分勝出；移植 P1 的離線策略讀回 v1，保留基底。",
+    "limitations": "固定合成文字、合作式產案替身與預存評分表。真模型品質、費用及程序沙箱未量測。"
+  },
+  "human_decision": "審閱本機試點",
+  "next_prompt": "runs/03-ensemble/next.md"
 }

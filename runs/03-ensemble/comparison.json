@@ -1,0 +1,78 @@
+{
+  "generation": {
+    "one_sample_steps": 1,
+    "n_sample_steps": 3,
+    "extra_steps": 2
+  },
+  "review": {
+    "single": {
+      "winner": "P1",
+      "reason": "highest eligible score",
+      "policy": {
+        "write": "refresh",
+        "offline": "snapshot"
+      },
+      "integrations": [],
+      "steps": 18,
+      "limit": 128
+    },
+    "cross": {
+      "winner": "P2",
+      "reason": "highest eligible score",
+      "policy": {
+        "write": "invalidate",
+        "offline": "error"
+      },
+      "integrations": [
+        {
+          "donor": "P1",
+          "patch": {
+            "offline": "snapshot"
+          },
+          "checks": [
+            {
+              "name": "線上寫後讀",
+              "actions": [
+                "warm",
+                "write",
+                "online"
+              ],
+              "expected": "v2",
+              "observed": "v2",
+              "passed": true
+            },
+            {
+              "name": "離線寫後讀",
+              "actions": [
+                "warm",
+                "write",
+                "offline"
+              ],
+              "expected": [
+                "v2",
+                "UNAVAILABLE"
+              ],
+              "observed": "v1",
+              "passed": false
+            },
+            {
+              "name": "重複讀的來源成本",
+              "actions": [
+                "warm",
+                "write",
+                "online",
+                "repeat_cost"
+              ],
+              "expected": 0,
+              "observed": 0,
+              "passed": true
+            }
+          ],
+          "accepted": false
+        }
+      ],
+      "steps": 30,
+      "limit": 128
+    }
+  }
+}

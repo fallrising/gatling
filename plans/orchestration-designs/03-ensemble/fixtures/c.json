@@ -1,0 +1,17 @@
+{
+  "policy": {
+    "write": "refresh",
+    "offline": "snapshot"
+  },
+  "evidence": [
+    "write_ack",
+    "fresh_read",
+    "offline_trace",
+    "outage_bound",
+    "read_count",
+    "version_trace"
+  ],
+  "improvement": {
+    "offline": "snapshot"
+  }
+}

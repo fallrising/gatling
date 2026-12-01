@@ -1,0 +1,11 @@
+{
+  "policy": {
+    "write": "refresh",
+    "offline": "error"
+  },
+  "evidence": [
+    "offline_trace",
+    "version_trace"
+  ],
+  "improvement": {}
+}
