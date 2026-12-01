@@ -1,0 +1,53 @@
+{
+  "case": "publish",
+  "reviewer": "R1",
+  "requested_model": "claude-haiku-4-5-20251001",
+  "attempted": true,
+  "status": "received",
+  "exit_code": 0,
+  "result": "```json\n{\n  \"rank\": [\"P1\", \"P2\", \"P3\"],\n  \"eligible\": [\"P1\", \"P2\"],\n  \"reason\": \"P1 and P2 both guarantee at most one submit per request (persist claim before submit, block repeats on restart). P3 fails the hard requirement by allowing resubmit if the claim holder changes after lookup fails. P1 ranks first because it automatically reconciles via lookup; P2 requires operator intervention. P3 is ineligible due to multi-submit risk across claim holder transitions.\"\n}\n```",
+  "usage": {
+    "input_tokens": 1659,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1781,
+    "output_tokens_details": {
+      "thinking_tokens": 1644
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1659,
+      "outputTokens": 1781,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.010563999999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 1644,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "api_equivalent_usd": 0.010563999999999999,
+  "turns": 2,
+  "subtype": "success",
+  "seconds": 15.449
+}

@@ -8,3 +8,11 @@
 |---|---|---|---|
 | AC1 | 已落盤 checkpoint/outbox | 送出前 kill，重啟後重播事件 | 不重算 checkpoint；接收器僅一筆效果 |
 | AC2 | 套用後回覆遺失，查回不可用 | 注入故障並觀察派送 | 不補送；停待人工；無完成或接受紀錄 |
+
+## 接入任務隊列與 harness（整合待驗）
+
+一筆可處理的 inbox 事件喚醒一個短回合，鍵取 ticketId 與 eventId，派工時固定預期 rev、checkpoint 與輸入摘要。重播同一事件不得因讀到較新的 rev 再生一單；若版本已前進，先查原事件收據，衝突留待協調。harness 交回下一個 checkpoint 與效果意圖，宿主消費有效結果時，才在同一交易推進 rev、消費事件與記錄 outbox。沒有事件就不佔 worker。
+
+驗收時在 scheduler 接受結果後、工單套用前中斷，重啟後重播收據。checkpoint 前進一次、效果鍵只建一次；外部查回未知時維持待確認，空閒 worker 可服務另一工單。
+
+認領、產物提交、對帳與多機門檻見[共用執行契約](../../task-scheduler-lab/workflow-harness.md)。

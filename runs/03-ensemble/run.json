@@ -6,7 +6,7 @@
   "branch": "lab/03-ensemble",
   "owner": "Codex",
   "status": "accepted",
-  "updated_at": "2026-12-01T19:16:53.362617+00:00",
+  "updated_at": "2026-12-01T19:33:35.748952+00:00",
   "conditions": {
     "variable": "單一評審或兩位評審",
     "fixed": "同一題目、三份合成案、預存相容契約與分數表、同一步數上限",
@@ -71,10 +71,15 @@
           "url": "https://github.com/fallrising/gatling/pull/107",
           "head": "52e2409329393e2c1c3b81a5f6e2f8573a4263eb",
           "merge_commit": "ed6443017966b1e86b641c48838b3a1d20e1ca9a"
+        },
+        {
+          "url": "https://github.com/fallrising/gatling/pull/116",
+          "head": "cc65b576e49e26521a0780bc3caac0771662ead7",
+          "merge_commit": "41c8260b22cb3eb591041f4fcf762741e3a4b4c8"
         }
       ]
     }
   },
-  "human_decision": "原試點已透過 #107 合併。本輪待 owner 決定是否合併固定當輪規格的後續修正。",
+  "human_decision": null,
   "next_prompt": "runs/03-ensemble/next.md"
 }

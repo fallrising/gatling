@@ -6,7 +6,7 @@
   "branch": "lab/04-dag",
   "owner": "Codex",
   "status": "accepted",
-  "updated_at": "2026-12-01T19:38:35.926722+00:00",
+  "updated_at": "2026-12-01T19:42:21.038148+00:00",
   "conditions": {
     "variable": "固定清單或依圖放行",
     "fixed": "相同假 CLI、圖、SQLite 狀態、上限與恢復流程",
@@ -94,5 +94,5 @@
     "followup": "PR #117 已合併。等待人工確認期間，續行將已有失敗前驅的節點逐層標為 skipped。"
   },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/04-dag/next.md"
 }

@@ -1,0 +1,53 @@
+{
+  "run_id": "harness-execution-contract",
+  "case_id": "eleven-sdd-queue-harness",
+  "plan": "plans/task-scheduler-lab/README.md",
+  "source_sha": "bb284c93c5cc34a618b62f0f1c26879a676f09a5",
+  "branch": "docs/harness-execution-contract",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:46:02.667898+00:00",
+  "conditions": {
+    "scope": "Update 10 orchestration SDDs and Grok board SDD with job boundaries, worker/harness responsibilities, failure criteria and scale-out. Document milestone only.",
+    "review": "One bounded text-only architecture consultation with Claude Code Opus 5.5 then one agy Neon product consultation, up to 4 minutes each. Independent final document review. No nested agents."
+  },
+  "evidence": [
+    {
+      "command": "Check preserved SDD bodies, eleven integration sections and relative links; git diff --check",
+      "exit_code": 0,
+      "paths": [
+        "plans/task-scheduler-lab/workflow-harness.md",
+        "plans/orchestration-designs/01-blackboard/SDD.md",
+        "plans/orchestration-designs/02-supervisor/SDD.md",
+        "plans/orchestration-designs/03-ensemble/SDD.md",
+        "plans/orchestration-designs/04-dag/SDD.md",
+        "plans/orchestration-designs/05-cross-cli/SDD.md",
+        "plans/orchestration-designs/06-peer-handoff/SDD.md",
+        "plans/orchestration-designs/07-durable-wakeup/SDD.md",
+        "plans/orchestration-designs/08-swarm/SDD.md",
+        "plans/orchestration-designs/09-actor-room/SDD.md",
+        "plans/orchestration-designs/10-agent-simulation/SDD.md",
+        "plans/grok-board-assistant/SDD.md"
+      ]
+    },
+    {
+      "command": "python3 tools/check_runs.py; queue, ops, simulator, blackboard, supervisor, DAG, durable wakeup unittests; replay supervisor comparison",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml",
+        ".github/workflows/04-dag.yml",
+        ".github/workflows/02-supervisor.yml",
+        ".github/workflows/durable-wakeup.yml"
+      ],
+      "summary": "6 + 24 + 12 + 23 + 11 + 12 + 14 = 102 existing tests. Supervisor paired comparison reproduced. No integration prototype was run."
+    }
+  ],
+  "outcome": {
+    "architecture": "Claude Code claude-opus-5-5 confirmed in modelUsage, medium effort. Generic text-only consultation. Split workflow readiness from execution lease, use transactional outbox/inbox, immutable attempts and effect reconciliation. Keep one API and service-local SQLite for the first remote worker.",
+    "product": "agy listed and was invoked with gemini-4-neon-medium. Single successful text turn, response envelope did not echo model ID. Confirmed one experiment through a reviewable diff and approval or return, independent board assistant, saturation or heterogeneous workers as scale trigger. No repository files sent to either adviser.",
+    "review": "Independent read-only review requested enforced write/credential isolation, immutable evidence and launch-time replay policy; accepted after revisions and added fault oracles.",
+    "scope": "11 SDD amendments and one shared execution contract. Integration and deployment remain future work."
+  },
+  "human_decision": null,
+  "next_prompt": "runs/harness-execution-contract/next.md"
+}

@@ -1,1 +1,1 @@
-在 fallrising/gatling 的 lab/03-ensemble 分支審閱「固定當輪規格」的後續 PR。原試點 #107 已合併；本輪以 f15b571cb8a6975d7db66e857316c9392a799619 為基準。讀 runs/03-ensemble/run.json 的反例與對照結果，核對 PR 最新提交的 CI，確認來源 spec.md 在 P1 完成後被編輯時只影響下一輪。向 owner 回報是否建議合併本輪修正，等候明確授權。
+fallrising/gatling 的 03-ensemble 離線試點已結案。#107 與 #116 的提交和合併證據在 runs/03-ensemble/run.json。要接續真模型對照，請讀 runs/03-ensemble-model-review/run.json 並依該輪的 next_prompt 進行。

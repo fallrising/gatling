@@ -5,12 +5,14 @@ on:
     paths:
       - 'plans/orchestration-designs/04-dag/**'
       - 'runs/04-dag/**'
+      - 'runs/04-dag-agent-handoff/**'
       - '.github/workflows/04-dag.yml'
   push:
     branches: [main]
     paths:
       - 'plans/orchestration-designs/04-dag/**'
       - 'runs/04-dag/**'
+      - 'runs/04-dag-agent-handoff/**'
       - '.github/workflows/04-dag.yml'
 
 permissions:
@@ -31,3 +33,6 @@ jobs:
         run: python3 -B -m unittest -v test_dag
       - name: Replay eight paired cases and compare the results
         run: python3 -B -m unittest -v test_replay
+      - name: Test agent handoff recovery and the delivered waiting-report CLI offline
+        working-directory: plans/orchestration-designs/04-dag/agent-handoff
+        run: python3 -B -m unittest -v

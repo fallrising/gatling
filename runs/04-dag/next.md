@@ -1,1 +1,1 @@
-DAG 的排程測試與八組配對重播 CI已隨 [PR #119](https://github.com/fallrising/gatling/pull/119) 合併至 main。實測結果與合併憑據見 [run.json](run.json)。
+fallrising/gatling 的 04-DAG 本機排程與 CI 已由 #113、#117、#119 合併。若接續真實開發與驗證 agent 接力，請讀 lab/04-dag-agent-handoff 分支的 runs/04-dag-agent-handoff/run.json 及 next.md，核對真實交付 SHA、續行、乾淨驗證與 CI，向 owner 回報是否建議合併。
