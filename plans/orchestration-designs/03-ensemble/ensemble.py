@@ -82,10 +82,11 @@ def generate(spec, n, root, *, render=render_fixture):
 def check_isolation(proposals):
     for p in proposals:
         input_path = p.ctx_dir / "input.json"
-        if not input_path.exists() and (p.ctx_dir / "failure.json").is_file():
-            continue
-        if read(input_path)["marker"] != p.marker:
-            raise ValueError(f"{p.id}: wrong input marker")
+        if input_path.exists():
+            if read(input_path)["marker"] != p.marker:
+                raise ValueError(f"{p.id}: wrong input marker")
+        elif not (p.ctx_dir / "failure.json").is_file():
+            raise ValueError(f"{p.id}: missing generator input")
         if not p.marker and any(INPUT_MARK in f.read_text(encoding="utf-8")
                                 for f in p.ctx_dir.rglob("*") if f.is_file()):
             raise ValueError(f"{p.id}: isolated input leaked")

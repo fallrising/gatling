@@ -33,6 +33,30 @@ class EnsembleTests(unittest.TestCase):
             e.anonymize(proposals)
         self.assertFalse((self.root / "adjudication").exists())
 
+    def test_missing_fixture_still_checks_failed_context_for_copied_input(self):
+        original_read = e.read
+
+        def missing_b(path):
+            if path == e.HERE / "fixtures/b.json":
+                raise FileNotFoundError(path)
+            return original_read(path)
+
+        with patch.object(e, "read", missing_b):
+            proposals = e.generate(self.spec, 3, self.root)
+        a, b, _ = proposals
+        self.assertFalse((b.ctx_dir / "input.json").exists())
+        self.assertEqual(e.read(b.ctx_dir / "failure.json"), {"error": "FileNotFoundError"})
+        copied = b.ctx_dir / "copied.json"
+        copied.write_bytes((a.ctx_dir / "input.json").read_bytes())
+        with self.assertRaisesRegex(ValueError, "P2: isolated input leaked"):
+            e.anonymize(proposals)
+        self.assertFalse((self.root / "adjudication").exists())
+        copied.unlink()
+        anon = e.anonymize(proposals, rng=random.Random(4))
+        self.assertEqual(e.read(anon / "P2.anon.md"), {"status": "MISSING"})
+        e.adjudicate(anon, self.spec)
+        self.assertIn("P2: MISSING", (anon.parent / "result/report.md").read_text())
+
     def test_blind_input_detects_both_mapping_file_and_embedded_identity(self):
         anon = self.prepare()
         mapping = (self.root / "mapping.json").read_bytes()

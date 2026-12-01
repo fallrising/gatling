@@ -1,1 +1,1 @@
-在 fallrising/gatling 的 lab/03-ensemble 分支接續本機快取策略盲評試點。先讀 runs/03-ensemble/run.json、report.md 和 review-log.jsonl，核對 Draft PR 最新 head 的 CI，再依 plans/orchestration-designs/03-ensemble/README.md 重播 seed 4。請審查兩種污染負對照、P3 的硬相容反例、P2 的選案理由與 P1 移植後的離線回歸，回報能否接受此離線試點及待決問題。合併及真模型實驗由 owner 決定。
+在 fallrising/gatling 接續 03-ensemble 的 owner 驗收。Draft PR #107（https://github.com/fallrising/gatling/pull/107）包含快取策略盲評試點及缺案時的隔離修正。讀 runs/03-ensemble/run.json 的審查結論與 PR 最新 head 的 CI，向 owner 回報是否接受離線試點及合併此 PR 的待決事項。若已獲明確合併授權，再依該授權執行並回報結果。真模型實驗須另定範圍與預算。
