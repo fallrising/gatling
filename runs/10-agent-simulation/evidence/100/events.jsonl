@@ -1,0 +1,30 @@
+{"action":"gather","agent_id":0,"payload":{"action_no":1,"units":2},"tick":1,"tick_seed":14675563924331580749}
+{"action":"gather","agent_id":1,"payload":{"action_no":1,"units":2},"tick":1,"tick_seed":14675563924331580749}
+{"action":"gather","agent_id":2,"payload":{"action_no":1,"units":2},"tick":1,"tick_seed":14675563924331580749}
+{"action":"gather","agent_id":3,"payload":{"action_no":1,"units":2},"tick":1,"tick_seed":14675563924331580749}
+{"action":"gather","agent_id":4,"payload":{"action_no":1,"units":2},"tick":1,"tick_seed":14675563924331580749}
+{"action":"process","agent_id":5,"payload":{"action_no":1,"units":1},"tick":1,"tick_seed":14675563924331580749}
+{"action":"process","agent_id":6,"payload":{"action_no":1,"units":1},"tick":1,"tick_seed":14675563924331580749}
+{"action":"process","agent_id":7,"payload":{"action_no":1,"units":1},"tick":1,"tick_seed":14675563924331580749}
+{"action":"process","agent_id":8,"payload":{"action_no":1,"units":1},"tick":1,"tick_seed":14675563924331580749}
+{"action":"process","agent_id":9,"payload":{"action_no":1,"units":1},"tick":1,"tick_seed":14675563924331580749}
+{"action":"trade","agent_id":0,"payload":{"action_no":1,"buyer":5,"item":"raw","order":0,"points":1,"receipt":"0-2","units":1},"tick":2,"tick_seed":7446490626940187297}
+{"action":"trade","agent_id":1,"payload":{"action_no":1,"buyer":6,"item":"raw","order":1,"points":2,"receipt":"1-2","units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"trade","agent_id":2,"payload":{"action_no":1,"buyer":7,"item":"raw","order":2,"points":2,"receipt":"2-2","units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"trade","agent_id":3,"payload":{"action_no":1,"buyer":8,"item":"raw","order":3,"points":2,"receipt":"3-2","units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"trade","agent_id":4,"payload":{"action_no":1,"buyer":9,"item":"raw","order":4,"points":2,"receipt":"4-2","units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"rejected","agent_id":5,"payload":{"action_no":1,"order":5,"reason":"insufficient stock or funds"},"tick":2,"tick_seed":7446490626940187297}
+{"action":"rejected","agent_id":6,"payload":{"action_no":1,"order":6,"reason":"insufficient stock or funds"},"tick":2,"tick_seed":7446490626940187297}
+{"action":"rejected","agent_id":7,"payload":{"action_no":1,"order":7,"reason":"insufficient stock or funds"},"tick":2,"tick_seed":7446490626940187297}
+{"action":"rejected","agent_id":8,"payload":{"action_no":1,"order":8,"reason":"insufficient stock or funds"},"tick":2,"tick_seed":7446490626940187297}
+{"action":"rejected","agent_id":9,"payload":{"action_no":1,"order":9,"reason":"insufficient stock or funds"},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":5,"payload":{"order":0,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":6,"payload":{"order":1,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":7,"payload":{"order":2,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":8,"payload":{"order":3,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":9,"payload":{"order":4,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":0,"payload":{"order":5,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":1,"payload":{"order":6,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":2,"payload":{"order":7,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":3,"payload":{"order":8,"units":2},"tick":2,"tick_seed":7446490626940187297}
+{"action":"due","agent_id":4,"payload":{"order":9,"units":2},"tick":2,"tick_seed":7446490626940187297}

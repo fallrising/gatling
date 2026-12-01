@@ -1,0 +1,425 @@
+{
+  "baseline": {
+    "ticks": 2,
+    "status": "COMPLETED",
+    "sha256": "c555043539d0f06a6f8cb6a7c19f5ced75be69402166d4f4b687275bf24463af",
+    "agents": {
+      "0": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "1": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "2": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "3": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "4": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "5": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "6": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "7": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "8": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "9": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      }
+    },
+    "fulfilled": 5,
+    "due": 10,
+    "invalid": 5
+  },
+  "paired": {
+    "ticks": 2,
+    "status": "COMPLETED",
+    "sha256": "22aca0777f04fba92fc73fe0b6cea262b80caefc195d5f929213341f9b3622ae",
+    "agents": {
+      "0": {
+        "gather": 1,
+        "process": 0,
+        "trade": 2,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "1": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "2": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "3": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "4": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "5": {
+        "gather": 0,
+        "process": 2,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "6": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "7": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "8": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "9": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      }
+    },
+    "fulfilled": 6,
+    "due": 10,
+    "invalid": 4
+  },
+  "swapped": {
+    "ticks": 2,
+    "status": "COMPLETED",
+    "sha256": "a58a837de7b747e8e0a899a41a7e1f432b239f12ce4063938059d3debaef0d80",
+    "agents": {
+      "0": {
+        "gather": 2,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "1": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "2": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "3": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "4": {
+        "gather": 1,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "5": {
+        "gather": 0,
+        "process": 1,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "6": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "7": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "8": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "9": {
+        "gather": 0,
+        "process": 1,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      }
+    },
+    "fulfilled": 5,
+    "due": 10,
+    "invalid": 5
+  },
+  "ac1": {
+    "status": "MATCH",
+    "hashes": [
+      "c555043539d0f06a6f8cb6a7c19f5ced75be69402166d4f4b687275bf24463af",
+      "c555043539d0f06a6f8cb6a7c19f5ced75be69402166d4f4b687275bf24463af"
+    ]
+  },
+  "ac2": {
+    "status": "REPRODUCIBILITY_BROKEN",
+    "hashes": [
+      "a7678444fe1002fa7ee21ca156ede9fe8ab96cb9532542d06b043a7dda34aada",
+      "c555043539d0f06a6f8cb6a7c19f5ced75be69402166d4f4b687275bf24463af"
+    ],
+    "first_difference": [
+      {
+        "tick": 2,
+        "agent_id": 0,
+        "source": "simulation.py:25 clock_units"
+      },
+      {
+        "tick": 2,
+        "agent_id": 0,
+        "source": "simulation.py:25 clock_units"
+      }
+    ]
+  },
+  "ac3": {
+    "agents": {
+      "0": {
+        "gather": 0,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "1": {
+        "gather": 0,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "2": {
+        "gather": 0,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "3": {
+        "gather": 0,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "4": {
+        "gather": 0,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 0,
+        "due": 1
+      },
+      "5": {
+        "gather": 0,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "6": {
+        "gather": 0,
+        "process": 0,
+        "trade": 1,
+        "wait": 0,
+        "invalid": 0,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "7": {
+        "gather": 0,
+        "process": 0,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "8": {
+        "gather": 0,
+        "process": 0,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      },
+      "9": {
+        "gather": 0,
+        "process": 0,
+        "trade": 0,
+        "wait": 0,
+        "invalid": 1,
+        "fulfilled": 1,
+        "due": 1
+      }
+    },
+    "fulfilled": 7,
+    "due": 10,
+    "invalid": 4
+  }
+}

@@ -1,0 +1,1 @@
+請審查 fallrising/gatling 的 Draft PR（分支 `lab/10-agent-simulation`）。來源 commit 為 `178bf90b60d62789ea1fe36530149201376c90d0`。先讀 `runs/10-agent-simulation/run.json` 與同目錄的 `comparison.json`，再依 `plans/orchestration-designs/10-agent-simulation/README.md` 從新目錄重跑。核對同 seed 的逐位元重放、假時鐘首次差異、十單的 7/10 與重放後餘額，再評估 5/10、6/10、5/10 的席位交換結果。請回報最新 head、CI 與審查發現，供 owner 決定是否合併。

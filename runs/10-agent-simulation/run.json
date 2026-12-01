@@ -5,14 +5,45 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/10-agent-simulation",
   "owner": "Codex",
-  "status": "running",
+  "status": "in_review",
   "conditions": {
     "fixed": "Offline ten-agent economy, seed 42, frozen integer-valued decisions",
     "variable": "Policy selection at two paired seats"
   },
-  "evidence": [],
-  "updated_at": "2026-12-01T19:04:35.861163+00:00",
-  "outcome": {},
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/10-agent-simulation -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/10-agent-simulation/test_simulation.py"
+      ],
+      "summary": "8 tests passed, including process exit, version and view misses, tick limit and receipt replay."
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/10-agent-simulation/experiment.py run NEW_DIRECTORY",
+      "exit_code": 0,
+      "paths": [
+        "runs/10-agent-simulation/comparison.json",
+        "runs/10-agent-simulation/evidence/hand/events.jsonl"
+      ],
+      "summary": "Two independent complete experiments produced byte-identical comparison reports."
+    },
+    {
+      "command": "Repository worker test suites for queue, ops and simulator",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6, 24 and 12 regression tests passed."
+    }
+  ],
+  "updated_at": "2026-12-01T19:08:28.564969+00:00",
+  "outcome": {
+    "ac1": "MATCH",
+    "ac2": "REPRODUCIBILITY_BROKEN at tick 2, agent 0, clock_units",
+    "ac3": "7 of 10 fulfilled, 3 stockouts, 1 replay rejected",
+    "comparison": "Fixed 5/10, paired 6/10, swapped 5/10. Synthetic policies at seed 42."
+  },
+  "human_decision": "Owner review and merge decision.",
+  "next_prompt": "runs/10-agent-simulation/next.md"
 }
