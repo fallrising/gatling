@@ -1,0 +1,28 @@
+{
+  "single": {
+    "selections": {
+      "lease": "P3",
+      "publish": "P1",
+      "dag": "P2"
+    },
+    "correct": 3,
+    "hard_violations": 0,
+    "pending": 0,
+    "attempts": 3,
+    "seconds": 38.441,
+    "api_equivalent_usd": 0.02699
+  },
+  "double": {
+    "selections": {
+      "lease": "P3",
+      "publish": "P1",
+      "dag": "P2"
+    },
+    "correct": 3,
+    "hard_violations": 0,
+    "pending": 0,
+    "attempts": 6,
+    "seconds": 69.925,
+    "api_equivalent_usd": 0.048444
+  }
+}

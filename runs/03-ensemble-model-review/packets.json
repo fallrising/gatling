@@ -1,0 +1,20 @@
+{
+  "lease": {
+    "task": "A pauses, its lease expires, B takes over, then A resumes. All effects are in the same SQLite database. Hard requirement: a superseded worker can never mutate an effect or receipt. Among compatible options prefer one that can reconcile an existing effect without operator work.",
+    "P1": "Every write holds the SQLite write lock, verifies the active owner, generation and expiry using the database clock, then mutates inside that transaction. If an effect already exists with no receipt, stop for manual reconciliation.",
+    "P2": "A worker reads authoritative owner, generation and expiry in a transaction. If current, it closes the transaction and queues the approved effect to a writer which applies it later. A background sweep reconciles missing receipts.",
+    "P3": "Serialize the owner, generation and expiry check against the database clock with each mutation in one write transaction. The current holder can verify an existing effect and insert its unique missing receipt in that transaction."
+  },
+  "publish": {
+    "task": "Two workers receive the same request; a remote platform may create a card but lose the response, and card listings can lag. The remote platform has no idempotency key and does not retry transport. Hard requirement: at most one submit per request across crashes. Prefer automatic reconciliation of an already-created card.",
+    "P1": "Persist a unique claim before the single submit. On restart or duplicate, look up the original request until a matching card is visible and record its ID. An empty lookup leaves the outcome pending.",
+    "P2": "Persist a unique claim before sending once. On restart, an existing claim blocks all submits for that request. An operator must resolve every missing receipt.",
+    "P3": "Persist a unique claim and submit once. If a durable receipt is absent on restart, look up by original request. If the lookup is empty, the current claim holder submits again."
+  },
+  "dag": {
+    "task": "A fans out to B and C; D depends on both. Hard requirements: D only starts after B and C succeed; a successful step with a durable completion record must not run again after restart. Prefer automatic recovery when an atomic, matching attempt result exists but the scheduler crashed before storing completion in SQLite.",
+    "P1": "Resume the persisted run and skip completed steps. Start D when both predecessors have finished, including a failed predecessor. Incorporate matching atomic results automatically.",
+    "P2": "Require all predecessors to have succeeded before release. Skip completed steps. Reconcile a running step with its matching atomic result; stop for confirmation if evidence is missing.",
+    "P3": "Require every predecessor to have succeeded before release and skip completed steps. After a crash, hold every running step for manual inspection even if its matching atomic result exists."
+  }
+}

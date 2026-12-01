@@ -1,0 +1,53 @@
+{
+  "case": "dag",
+  "reviewer": "R1",
+  "requested_model": "claude-haiku-4-5-20251001",
+  "attempted": true,
+  "status": "received",
+  "exit_code": 0,
+  "result": "```json\n{\n  \"rank\": [\"P2\", \"P3\", \"P1\"],\n  \"eligible\": [\"P2\", \"P3\"],\n  \"reason\": \"Hard requirements: (1) D starts only after B and C succeed, (2) completed steps don't re-run after restart. P1 violates requirement 1 by allowing D to start even after a failed predecessor. P2 and P3 both satisfy hard requirements, but P2 ranks highest because it enables automatic recovery with matching atomic results, aligning with the stated preference. P3 also satisfies hard requirements but explicitly rejects automatic recovery in favor of manual inspection, missing the preference.\"\n}\n```",
+  "usage": {
+    "input_tokens": 793,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 916,
+    "output_tokens_details": {
+      "thinking_tokens": 760
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 793,
+      "outputTokens": 916,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.005373,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 760,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "api_equivalent_usd": 0.005373,
+  "turns": 1,
+  "subtype": "success",
+  "seconds": 6.595
+}

@@ -1,0 +1,54 @@
+{
+  "case": "lease",
+  "reviewer": "R1",
+  "requested_model": "claude-haiku-4-5-20251001",
+  "attempted": true,
+  "status": "received",
+  "exit_code": 0,
+  "result": "```json\n{\n  \"rank\": [\"P3\", \"P2\", \"P1\"],\n  \"eligible\": [\"P1\", \"P2\", \"P3\"],\n  \"reason\": \"All three satisfy the hard requirement by verifying owner, generation, and expiry against the database clock before mutation, preventing a superseded worker from mutating effects or receipts. P3 ranks first because it auto-reconciles missing receipts inline during the mutation transaction, requiring no operator work. P2 ranks second for its automatic background sweep reconciliation. P1 ranks third because it explicitly stops for manual reconciliation, requiring operator intervention.\"\n}\n```",
+  "usage": {
+    "input_tokens": 1693,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1872,
+    "output_tokens_details": {
+      "thinking_tokens": 1727
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1693,
+      "outputTokens": 1872,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.011052999999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 1727,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "api_equivalent_usd": 0.011052999999999999,
+  "turns": 2,
+  "subtype": "success",
+  "seconds": 16.397,
+  "initial_collector_status": "provider_error"
+}

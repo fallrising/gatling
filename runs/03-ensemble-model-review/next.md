@@ -1,0 +1,1 @@
+在 fallrising/gatling 審閱 PR #122（lab/03-ensemble-model-review）。六票已收齊。從 repo 根目錄執行 python3 -B runs/03-ensemble-model-review/score.py runs/03-ensemble-model-review/receipts，與 comparison.json 比對；依預登記提交 a979edd0234b899765f567854d4ff47f82b6ff11 的門檻，核對雙評額外成本及租約反例。回報 owner 是否合併實驗紀錄，執行合併前取得明確授權。

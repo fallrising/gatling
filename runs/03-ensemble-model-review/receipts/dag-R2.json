@@ -1,0 +1,53 @@
+{
+  "case": "dag",
+  "reviewer": "R2",
+  "requested_model": "claude-haiku-4-5-20251001",
+  "attempted": true,
+  "status": "received",
+  "exit_code": 0,
+  "result": "```json\n{\n  \"rank\": [\"P2\", \"P3\", \"P1\"],\n  \"eligible\": [\"P2\", \"P3\"],\n  \"reason\": \"P1 violates the hard requirement by allowing D to start when a predecessor has failed ('including a failed predecessor'). Both P2 and P3 require all predecessors to succeed and skip completed steps. P2 ranks first because it aligns with the stated preference for automatic recovery ('Reconcile a running step with its matching atomic result'), whereas P3 explicitly rejects automatic recovery by holding all running steps for manual inspection even when atomic results exist. P1 is ineligible.\"\n}\n```",
+  "usage": {
+    "input_tokens": 792,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 830,
+    "output_tokens_details": {
+      "thinking_tokens": 676
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 792,
+      "outputTokens": 830,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.004942,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 676,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "api_equivalent_usd": 0.004942,
+  "turns": 1,
+  "subtype": "success",
+  "seconds": 6.932
+}

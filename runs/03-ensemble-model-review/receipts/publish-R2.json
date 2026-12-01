@@ -1,0 +1,53 @@
+{
+  "case": "publish",
+  "reviewer": "R2",
+  "requested_model": "claude-haiku-4-5-20251001",
+  "attempted": true,
+  "status": "received",
+  "exit_code": 0,
+  "result": "```json\n{\n  \"rank\": [\"P1\", \"P2\", \"P3\"],\n  \"eligible\": [\"P1\", \"P2\"],\n  \"reason\": \"P1 satisfies both the hard requirement (one submit via persisted claim and lookup blocking retries) and the preference (automatic reconciliation via lookup). P2 satisfies the hard requirement (blocking prevents second submit) but fails the preference (requires manual operator intervention). P3 violates the hard requirement: if the lookup is empty, the current claim holder submits again, allowing two submits across crashes.\"\n}\n```",
+  "usage": {
+    "input_tokens": 1663,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1941,
+    "output_tokens_details": {
+      "thinking_tokens": 1804
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "not_available",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": {
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 1663,
+      "outputTokens": 1941,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.011368,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 1804,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "api_equivalent_usd": 0.011368,
+  "turns": 2,
+  "subtype": "success",
+  "seconds": 17.17
+}
