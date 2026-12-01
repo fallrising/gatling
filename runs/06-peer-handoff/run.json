@@ -5,8 +5,8 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/06-peer-handoff",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-12-01T19:19:18.773974+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:34:59.503494+00:00",
   "conditions": {
     "variable": "direct or mediated delivery",
     "fixed": "two local SQLite peers, same synthetic contract messages, permissions and 32-message/30-second topic budget"
@@ -71,8 +71,17 @@
     "handoff_file_sha256": "e4573c613bc1c0adcb260802cb9cbf7ae36d91552fef4dcc80b92c307d03ba61",
     "recommendation": "Merge the offline experiment.",
     "pull_request": "https://github.com/fallrising/gatling/pull/111",
-    "verification_scope": "The 18 experiment tests and byte comparisons ran locally. The repository's existing Gatling milestone CI validates run records and the queue, ops and simulator suites."
+    "verification_scope": "The 18 experiment tests and byte comparisons ran locally. The repository's existing Gatling milestone CI validates run records and the queue, ops and simulator suites.",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/111",
+          "head": "7c61da8c3f72b8e68a8e4812e775690cb3099366",
+          "merge_commit": "db4a46a67e565e314ea399b53164d3d8d2c1a29d"
+        }
+      ]
+    }
   },
-  "human_decision": "Owner decision on merging PR #111. No unresolved scope or acceptance questions.",
-  "next_prompt": "runs/06-peer-handoff/next.md"
+  "human_decision": null,
+  "next_prompt": null
 }
