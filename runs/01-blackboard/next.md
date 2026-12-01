@@ -1,1 +1,1 @@
-在 fallrising/gatling 的 lab/01-blackboard 複查 PR #105。依實驗 README 自動重跑 two-candidates 和 revised-spec 的三個 checkpoint，核對 runs/01-blackboard/checkpoint-results.json 裡每組的目前候選、交接狀態、缺值，以及首次與複驗結果。
+共享工單實驗已由 [PR #105](https://github.com/fallrising/gatling/pull/105) 合併。自動接手、歷史候選與中斷時點的驗證結果見 [run.json](run.json)。真人接手量測依 owner 決定延後。
