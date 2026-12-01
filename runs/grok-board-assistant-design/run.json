@@ -1,0 +1,18 @@
+{
+  "run_id": "grok-board-assistant-design",
+  "case_id": "grok-board-assistant-design",
+  "plan": "plans/grok-board-assistant/PRD.md",
+  "source_sha": "f15b571cb8a6975d7db66e857316c9392a799619",
+  "branch": "plan/grok-board-assistant",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T19:19:35.576941+00:00",
+  "conditions": {
+    "scope": "Two design documents for scheduled board summaries and event-directed replies. No runtime, live Bot or deployment.",
+    "plan": "Review AC traceability, local links, milestone records and latest-head CI. Estimated 10–20 active minutes; stop on change of scope or unresolved owner decision."
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/grok-board-assistant-design/next.md"
+}

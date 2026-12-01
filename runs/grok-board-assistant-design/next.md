@@ -1,0 +1,1 @@
+請在 fallrising/gatling 查閱 plan/grok-board-assistant 分支（合併後讀 main）的 runs/grok-board-assistant-design/run.json。基準為 f15b571cb8a6975d7db66e857316c9392a799619。本輪只審閱 plans/grok-board-assistant 的 PRD 與 SDD，核對每項產品條件是否有可觀察的測試，將缺口或接受決定回報在本輪 PR。後續實作由 owner 另行交辦。
