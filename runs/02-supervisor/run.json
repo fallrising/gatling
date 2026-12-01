@@ -1,0 +1,20 @@
+{
+  "run_id": "02-supervisor",
+  "case_id": "02-supervisor",
+  "plan": "plans/orchestration-designs/02-supervisor/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/02-supervisor",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:50:32.192856+00:00",
+  "conditions": {
+    "variable": "單 worker 依序處理或主管有界委派",
+    "fixed": "三個子題、替身輸出、獨立 reviewer rubric 及每組 1000 合成步上限",
+    "tools": "Codex、Python 標準函式庫與 SQLite，本機 fixture",
+    "context": "讀取指定 SDD、同目錄 PRD、設計索引、協作規則及 01 認領紀錄格式。"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
