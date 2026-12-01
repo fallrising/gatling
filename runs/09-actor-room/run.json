@@ -5,14 +5,48 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/09-actor-room",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T18:58:20.857205+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:02:22.349616+00:00",
   "conditions": {
     "variable": "Unload idle actors after one second or retain them",
-    "fixed": "Local SQLite, synthetic build and review roles, same traces and budgets"
+    "fixed": "Local SQLite, synthetic build and review roles, same traces and budgets",
+    "environment": "Python 3.13.5, standard-library sqlite3, local filesystem. Synthetic two-day clock and measured wall latency.",
+    "context": "Read repository instructions, selected PRD/SDD and adjacent run record format."
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/09-actor-room/ -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/09-actor-room/test_actor_room.py",
+        "plans/orchestration-designs/09-actor-room/actor_room.py"
+      ],
+      "summary": "11 passed, including concurrent sends, isolation, atomic fanout and both process-death windows."
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/09-actor-room/experiment.py",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/09-actor-room/experiment.py",
+        "runs/09-actor-room/comparison.json"
+      ],
+      "summary": "8 paired traces, 2280 delivered per arm. Mailbox digests and final states matched in all pairs."
+    },
+    {
+      "command": "Repository worker CI unittest commands",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6 queue, 24 ops and 12 simulator tests passed locally."
+    }
+  ],
+  "outcome": {
+    "ac1": "500 + 500 concurrent sends across unload: contiguous sequences and final counter 1000.",
+    "ac2": "Two denied replies; build remained at cursor 1, value 7. Owner acceptance recorded separately.",
+    "crash": "Exit before COMMIT or after COMMIT before wake. Each restart ended with one source advance, one destination letter and one destination advance.",
+    "comparison": "Retain: 24 resident-actor observations across 16 snapshots. Unload: zero. Latencies are single-machine measurements."
+  },
+  "human_decision": "Owner review and merge decision.",
+  "next_prompt": "runs/09-actor-room/next.md"
 }

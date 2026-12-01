@@ -1,0 +1,242 @@
+{
+  "traces": {
+    "single-build": {
+      "retain": {
+        "state": {
+          "build": 2,
+          "review": 0
+        },
+        "messages": 2,
+        "mail_sha256": "bae669c5ef51069bed4627aa3df3531978beec0740c95df58825a7d2d4112622",
+        "idle_residents": [
+          1,
+          1
+        ],
+        "next_day_first_commit_us": 173.638
+      },
+      "unload": {
+        "state": {
+          "build": 2,
+          "review": 0
+        },
+        "messages": 2,
+        "mail_sha256": "bae669c5ef51069bed4627aa3df3531978beec0740c95df58825a7d2d4112622",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 160.078
+      }
+    },
+    "single-review": {
+      "unload": {
+        "state": {
+          "build": 0,
+          "review": 2
+        },
+        "messages": 2,
+        "mail_sha256": "75086e4b3bc2620bcba4ed2f327328fc44af87af871dcd3eae5762c7bbd0f05a",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 155.458
+      },
+      "retain": {
+        "state": {
+          "build": 0,
+          "review": 2
+        },
+        "messages": 2,
+        "mail_sha256": "75086e4b3bc2620bcba4ed2f327328fc44af87af871dcd3eae5762c7bbd0f05a",
+        "idle_residents": [
+          1,
+          1
+        ],
+        "next_day_first_commit_us": 152.278
+      }
+    },
+    "alternating": {
+      "retain": {
+        "state": {
+          "build": 4,
+          "review": 4
+        },
+        "messages": 8,
+        "mail_sha256": "38a1127585ee4bd032776b673e5a5e438682870018d05cd476727e552be5c82f",
+        "idle_residents": [
+          2,
+          2
+        ],
+        "next_day_first_commit_us": 136.619
+      },
+      "unload": {
+        "state": {
+          "build": 4,
+          "review": 4
+        },
+        "messages": 8,
+        "mail_sha256": "38a1127585ee4bd032776b673e5a5e438682870018d05cd476727e552be5c82f",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 140.649
+      }
+    },
+    "build-burst": {
+      "unload": {
+        "state": {
+          "build": 1000,
+          "review": 0
+        },
+        "messages": 1000,
+        "mail_sha256": "9a5c12d98b9668512b72dc50b77cff0c20c810f94ba294afb2b37e6491b1e13a",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 183.828
+      },
+      "retain": {
+        "state": {
+          "build": 1000,
+          "review": 0
+        },
+        "messages": 1000,
+        "mail_sha256": "9a5c12d98b9668512b72dc50b77cff0c20c810f94ba294afb2b37e6491b1e13a",
+        "idle_residents": [
+          1,
+          1
+        ],
+        "next_day_first_commit_us": 212.468
+      }
+    },
+    "review-burst": {
+      "retain": {
+        "state": {
+          "build": 0,
+          "review": 256
+        },
+        "messages": 256,
+        "mail_sha256": "4130fcfc18f7105f1f9c80f22acd484cf929234ad7ad84cb423f5e3430db5c22",
+        "idle_residents": [
+          1,
+          1
+        ],
+        "next_day_first_commit_us": 164.898
+      },
+      "unload": {
+        "state": {
+          "build": 0,
+          "review": 256
+        },
+        "messages": 256,
+        "mail_sha256": "4130fcfc18f7105f1f9c80f22acd484cf929234ad7ad84cb423f5e3430db5c22",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 149.248
+      }
+    },
+    "mixed-burst": {
+      "unload": {
+        "state": {
+          "build": 332,
+          "review": 168
+        },
+        "messages": 500,
+        "mail_sha256": "6a3e8205d78b14314ed2976b4d968f550c0c0f6c12aecbcb048791435ce7d3df",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 166.778
+      },
+      "retain": {
+        "state": {
+          "build": 332,
+          "review": 168
+        },
+        "messages": 500,
+        "mail_sha256": "6a3e8205d78b14314ed2976b4d968f550c0c0f6c12aecbcb048791435ce7d3df",
+        "idle_residents": [
+          2,
+          2
+        ],
+        "next_day_first_commit_us": 147.958
+      }
+    },
+    "forward": {
+      "retain": {
+        "state": {
+          "build": 16,
+          "review": 16
+        },
+        "messages": 32,
+        "mail_sha256": "46488e759093465d6e1c1d50951085fa537a94b9a3407c3147dabf0f92591a23",
+        "idle_residents": [
+          2,
+          2
+        ],
+        "next_day_first_commit_us": 186.408
+      },
+      "unload": {
+        "state": {
+          "build": 16,
+          "review": 16
+        },
+        "messages": 32,
+        "mail_sha256": "46488e759093465d6e1c1d50951085fa537a94b9a3407c3147dabf0f92591a23",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 170.668
+      }
+    },
+    "mixed-forward": {
+      "unload": {
+        "state": {
+          "build": 240,
+          "review": 240
+        },
+        "messages": 480,
+        "mail_sha256": "976b2274358e53b9ae84a28e6702be4c684fabd98d6e5fa6b30f60d578511792",
+        "idle_residents": [
+          0,
+          0
+        ],
+        "next_day_first_commit_us": 166.788
+      },
+      "retain": {
+        "state": {
+          "build": 240,
+          "review": 240
+        },
+        "messages": 480,
+        "mail_sha256": "976b2274358e53b9ae84a28e6702be4c684fabd98d6e5fa6b30f60d578511792",
+        "idle_residents": [
+          2,
+          2
+        ],
+        "next_day_first_commit_us": 233.697
+      }
+    }
+  },
+  "summary": {
+    "retain": {
+      "messages": 2280,
+      "idle_resident_samples": 24,
+      "sample_count": 16,
+      "median_next_day_first_commit_us": 169.268
+    },
+    "unload": {
+      "messages": 2280,
+      "idle_resident_samples": 0,
+      "sample_count": 16,
+      "median_next_day_first_commit_us": 163.428
+    }
+  }
+}

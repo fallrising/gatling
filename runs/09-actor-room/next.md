@@ -1,0 +1,1 @@
+在 fallrising/gatling 的 `lab/09-actor-room` 分支複核 Actor 房間實驗（來源 `178bf90b60d62789ea1fe36530149201376c90d0`）。讀 `runs/09-actor-room/run.json` 與其中的證據，在 `plans/orchestration-designs/09-actor-room` 執行 `python3 -B -m unittest -v` 和 `python3 -B experiment.py`。回報 AC1、AC2、兩個崩潰窗口是否通過，以及八條軌跡兩組的 mailbox 摘要是否與紀錄相符，供 owner 決定是否合併。
