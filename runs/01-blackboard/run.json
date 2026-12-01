@@ -5,8 +5,8 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/01-blackboard",
   "owner": "Codex",
-  "status": "in_review",
-  "updated_at": "2026-12-01T19:34:21.082969+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:47:53.490157+00:00",
   "conditions": {
     "variable": "兩份工作紀錄或一份共享工單",
     "fixed": "同一狀態快照、兩個合成 repo、測試時鐘、兩名 worker，各組十分鐘上限",
@@ -108,8 +108,17 @@
     "AC2": "舊世代、偽造世代和錯誤持有者的 append、submit、handoff 均被拒絕；前後快照相同。",
     "AC3": "標準案例及兩種含歷史工單均通過。歷史案例四個 mock 與四個真實 LLM 接手，五欄均正確，未回報舊值。",
     "limitations": "標準工單做了六輪耗時對照；歷史工單各做一輪，驗證辨認有效資料。耗時含 CLI 與網路。真人作業延後。",
-    "partial_handoff": "依 submission ID、規格與摘要決定交接狀態；目前候選尚無交接時回報缺欄，新規格完全沒有候選時另有回報。"
+    "partial_handoff": "依 submission ID、規格與摘要決定交接狀態；目前候選尚無交接時回報缺欄，新規格完全沒有候選時另有回報。",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/105",
+          "head": "ad3176570379b242f7d7e93fcdf2a0f7b05859f9",
+          "merge_commit": "f3fb6be29a0edb3d47ccd6f270ff00830010c8c4"
+        }
+      ]
+    }
   },
-  "human_decision": "依 owner 指示延後人工驗收。",
-  "next_prompt": "runs/01-blackboard/next.md"
+  "human_decision": null,
+  "next_prompt": null
 }
