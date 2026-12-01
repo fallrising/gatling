@@ -1,0 +1,18 @@
+{
+  "run_id": "04-dag-agent-handoff",
+  "case_id": "04-dag",
+  "plan": "plans/orchestration-designs/04-dag/agent-handoff/README.md",
+  "source_sha": "be1f0471f1ac3ba9b499da0ed7567053e9334026",
+  "branch": "lab/04-dag-agent-handoff",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T19:35:11.694080+00:00",
+  "conditions": {
+    "graph": "build → verify；相同交付 SHA、乾淨 verifier、兩個有界 agent 呼叫",
+    "scope": "本機固定程式任務。真人試點延後。"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
