@@ -11,6 +11,7 @@ python3 -B plans/orchestration-designs/03-ensemble/ensemble.py /tmp/ensemble-dem
 
 | 執行目錄內的路徑 | 用途 |
 | --- | --- |
+| `spec.md` | 開始產案時保存的題目與規則。各案取得同一版本，兩組裁決使用這份快照。執行期間對來源的編輯從下一輪起生效。 |
 | `ctx/P*/`、`mapping.json` | 私有產案輸入、原稿或失敗紀錄，以及公開案號對照 |
 | `adjudication/input/P*.anon.md` | 裁決器讀取的匿名案；內容為固定格式 JSON |
 | `single/`、`cross/` | 各組的報告與權威評審紀錄；報告行號對應 JSONL |

@@ -54,7 +54,9 @@ def render_fixture(ctx):
 def generate(spec, n, root, *, render=render_fixture):
     if not 1 <= n <= 5:
         raise ValueError("N must be between 1 and 5")
+    spec_bytes = spec.read_bytes()
     root.mkdir(mode=0o700)
+    (root / "spec.md").write_bytes(spec_bytes)
     proposals = []
     for i, letter in enumerate("abcde"[:n], 1):
         ctx = root / "ctx" / f"P{i}"
@@ -62,7 +64,7 @@ def generate(spec, n, root, *, render=render_fixture):
         marker = INPUT_MARK if i == 1 else ""
         proposal = Proposal(ctx.name, ctx, marker)
         proposals.append(proposal)
-        (ctx / "spec.md").write_bytes(spec.read_bytes())
+        (ctx / "spec.md").write_bytes(spec_bytes)
         try:
             fixture = read(HERE / "fixtures" / f"{letter}.json")
         except (OSError, ValueError) as exc:
@@ -280,8 +282,8 @@ def adjudicate(anon_dir, spec, *, reviewers=("R1", "R2"), destination=None):
 
 
 def run(root, n=3, seed=None, *, render=render_fixture):
-    spec = HERE / "spec.md"
-    proposals = generate(spec, n, root, render=render)
+    proposals = generate(HERE / "spec.md", n, root, render=render)
+    spec = root / "spec.md"
     directory = anonymize(proposals, rng=random.Random(seed) if seed is not None else None)
     arms = {}
     for name, reviewers in [("single", ("R1",)), ("cross", ("R1", "R2"))]:
