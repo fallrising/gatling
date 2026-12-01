@@ -5,8 +5,8 @@
   "source_sha": "8dadf62659a8696510b19daa6fd305a4551d8a9a",
   "branch": "docs/orchestration-designs",
   "owner": "codex-lead",
-  "status": "in_review",
-  "updated_at": "2026-12-01T18:40:10.437797+00:00",
+  "status": "accepted",
+  "updated_at": "2026-12-01T19:22:26.738233+00:00",
   "conditions": {
     "scope": "Ten standalone PRD/SDD pairs; document design only",
     "planned_routes": [
@@ -75,7 +75,17 @@
     "scope": "Design documents submitted for review. Proposed experiments have no observed outcome.",
     "review": "Independent in-environment reviewer returned ACCEPT after repairs: separate isolation and anonymity canaries with positive controls, actor send and source cursor in one transaction, single complete cache key with negative fixtures.",
     "cost": "Aggregate provider spend unknown.",
-    "draft_pr": "https://github.com/fallrising/gatling/pull/104"
+    "draft_pr": "https://github.com/fallrising/gatling/pull/104",
+    "acceptance": {
+      "pull_requests": [
+        {
+          "url": "https://github.com/fallrising/gatling/pull/104",
+          "head": "f23f886183025f142ed0fc11d113bcdd207565a9",
+          "merge_commit": "178bf90b60d62789ea1fe36530149201376c90d0"
+        }
+      ],
+      "scope": "Owner accepted ten PRD/SDD pairs; no prototype outcomes implied."
+    }
   },
   "human_decision": null,
   "next_prompt": "runs/orchestration-designs/next.md"
