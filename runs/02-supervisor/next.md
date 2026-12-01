@@ -1,1 +1,1 @@
-請審查 fallrising/gatling 的 lab/02-supervisor 工作分支，以 178bf90b60d62789ea1fe36530149201376c90d0 為規格基準。從 runs/02-supervisor/run.json 取得送審範圍，依 plans/orchestration-designs/02-supervisor/README.md 重跑測試及兩組對照，對照 runs/02-supervisor/comparison.json。唯一任務是逐項判定 AC1 深度拒絕、AC2 預算拒絕、AC3 修訂後重新審查，向 owner 回報每項結果與差異，供決定是否合併現有 Draft PR。
+請複核 fallrising/gatling 的 Draft PR #106（lab/02-supervisor）。以 178bf90b60d62789ea1fe36530149201376c90d0 的 SDD 為基準，讀 runs/02-supervisor/run.json，依實驗 README 重跑 11 項測試及兩組對照。核對格式錯誤的摘要有 fail 收據、root 保持開啟、修訂後另取 pass 收據，以及 comparison.json 與提交版一致，再向 owner 回報是否可合併。

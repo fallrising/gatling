@@ -23,7 +23,12 @@ RUBRIC = {"inventory": ("deps", ["cache", "db"]), "patch": ("callers", ["api", "
 
 def judge(candidate):
     key, required = RUBRIC[candidate["acceptance_ref"]]
-    values = candidate["output"].get(key, [])
+    output = candidate["output"]
+    if not isinstance(output, dict):
+        return "fail", f"輸出應為 JSON 物件，並以 {key} 欄位提供字串陣列"
+    values = output.get(key)
+    if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
+        return "fail", f"{key} 應為字串陣列"
     if sorted(values) == required:
         return "pass", f"{key} 符合清單"
     return "fail", f"{key} 預期 {required}，實得 {values}"

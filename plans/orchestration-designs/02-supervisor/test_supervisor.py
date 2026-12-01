@@ -120,6 +120,46 @@ class SupervisorTest(unittest.TestCase):
         self.assertEqual(artifact.read_bytes(), before)
         self.assertEqual(self.s.inspect()["state"], "closed")
 
+    def test_ac3_malformed_output_gets_fail_receipt_until_corrected(self):
+        task = self.child()
+        worker = self.assign(task)
+        malformed = [
+            {"entrypoints": {"api": False, "cli": False}},
+            {"entrypoints": None},
+            {"entrypoints": ["api", 0]},
+            {"entrypoints": "api"},
+            {},
+            ["api", "cli"],
+        ]
+        for revision, output in enumerate(malformed, 1):
+            with self.subTest(output=output):
+                worker.run_worker(revision, output, 1)
+                receipt = self.s.queue_review(worker.job, revision)
+                self.r.submit_review(receipt, *judge(self.r.candidate(receipt)))
+                export(self.path)
+                reviews = json.loads((self.directory / "review_queue.json").read_text())
+                review = reviews[-1]
+                self.assertEqual((review["id"], review["revision"], review["verdict"]),
+                                 (receipt, revision, "fail"))
+                self.assertIn("entrypoints", review["notes"])
+                self.assertIn("字串陣列", review["notes"])
+                with self.assertRaisesRegex(ProtocolError, "REVIEW_NOT_PASSED"):
+                    self.s.accept(receipt)
+                self.assertEqual(self.s.inspect(task)["state"], "needs_work")
+                with self.assertRaisesRegex(ProtocolError, "WORK_OPEN"):
+                    self.s.finish_root()
+                self.assertEqual(self.s.inspect()["state"], "open")
+
+        revision = len(malformed) + 1
+        worker.run_worker(revision, {"entrypoints": ["cli", "api"]}, 1)
+        receipt = self.s.queue_review(worker.job, revision)
+        with self.assertRaisesRegex(ProtocolError, "REVIEW_NOT_PASSED"):
+            self.s.accept(receipt)
+        self.r.submit_review(receipt, *judge(self.r.candidate(receipt)))
+        self.s.accept(receipt)
+        self.s.finish_root()
+        self.assertEqual(self.s.inspect()["state"], "closed")
+
     def test_v1_pass_receipt_cannot_close_v2_even_after_restart(self):
         task = self.child()
         w = self.assign(task)
