@@ -1,0 +1,1 @@
+在 fallrising/gatling 的 lab/03-ensemble-model-review 分支接續 #122。先讀 runs/03-ensemble-model-review/run.json、protocol.md 與 receipts，核對預登記提交 a979edd0234b899765f567854d4ff47f82b6ff11。用 score.py 對現有票據離線計分，依預先固定的門檻向 owner 回報每題選案、額外成本及是否值得擴大。已收的票只供回讀。
