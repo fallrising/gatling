@@ -1,0 +1,1 @@
+請核對 fallrising/gatling 的 PR #109（https://github.com/fallrising/gatling/pull/109）。這個 PR 交付 08-swarm 的離線排程、預算與整合試點。讀 PR 最新 head 的 runs/08-swarm/run.json、observations.json 及 replay.json，再依 plans/orchestration-designs/08-swarm 的 PRD 核對 AC1–AC3、兩項 CLI 回歸和該 head 的 CI。給 owner 一個合併建議，等待 owner 明確授權。

@@ -1,0 +1,192 @@
+{
+  "flat": {
+    "args": [
+      "--mode",
+      "flat"
+    ],
+    "exit_code": 0,
+    "status": "complete",
+    "submitted": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8"
+    ],
+    "pending": [],
+    "failed": {},
+    "budget": {
+      "limit": 100,
+      "reserved": 0,
+      "used": 48
+    },
+    "peak_active": 3,
+    "global_fixture": true,
+    "timings_ns": {
+      "conflict_rework": 0,
+      "integration": 1652010,
+      "planning": 112228
+    },
+    "conflicts": [],
+    "stopped_at": null
+  },
+  "tree": {
+    "args": [],
+    "exit_code": 0,
+    "status": "complete",
+    "submitted": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8"
+    ],
+    "pending": [],
+    "failed": {},
+    "budget": {
+      "limit": 100,
+      "reserved": 0,
+      "used": 48
+    },
+    "peak_active": 3,
+    "global_fixture": true,
+    "timings_ns": {
+      "conflict_rework": 0,
+      "integration": 1462922,
+      "planning": 109689
+    },
+    "conflicts": [],
+    "stopped_at": null
+  },
+  "low": {
+    "args": [
+      "--budget",
+      "10"
+    ],
+    "exit_code": 0,
+    "status": "partial",
+    "submitted": [
+      "t1"
+    ],
+    "pending": [
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8"
+    ],
+    "failed": {},
+    "budget": {
+      "limit": 10,
+      "reserved": 0,
+      "used": 6
+    },
+    "peak_active": 1,
+    "global_fixture": true,
+    "timings_ns": {
+      "conflict_rework": 0,
+      "integration": 280437,
+      "planning": 97319
+    },
+    "conflicts": [],
+    "stopped_at": 6
+  },
+  "crash": {
+    "args": [
+      "--crash",
+      "t1"
+    ],
+    "exit_code": 0,
+    "status": "partial",
+    "submitted": [
+      "t2",
+      "t3",
+      "t5",
+      "t6",
+      "t7",
+      "t8"
+    ],
+    "pending": [
+      "t1",
+      "t4"
+    ],
+    "failed": {
+      "t1": "injected worker crash"
+    },
+    "budget": {
+      "limit": 100,
+      "reserved": 0,
+      "used": 39
+    },
+    "peak_active": 3,
+    "global_fixture": true,
+    "timings_ns": {
+      "conflict_rework": 0,
+      "integration": 1007327,
+      "planning": 84319
+    },
+    "conflicts": [],
+    "stopped_at": null
+  },
+  "conflict": {
+    "args": [
+      "--conflict"
+    ],
+    "exit_code": 1,
+    "status": "conflict",
+    "submitted": [],
+    "pending": [
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8"
+    ],
+    "failed": {},
+    "budget": {
+      "limit": 100,
+      "reserved": 0,
+      "used": 48
+    },
+    "peak_active": 3,
+    "global_fixture": false,
+    "timings_ns": {
+      "conflict_rework": 6239,
+      "integration": 231779,
+      "planning": 103659
+    },
+    "conflicts": [
+      {
+        "incompatible_consumers_by_writer": {
+          "t1": [
+            "t5"
+          ],
+          "t5": [
+            "t1"
+          ]
+        },
+        "owners": [
+          "module-a",
+          "module-b"
+        ],
+        "path": "shared/interface.json",
+        "tasks": [
+          "t1",
+          "t5"
+        ]
+      }
+    ],
+    "stopped_at": null
+  }
+}
