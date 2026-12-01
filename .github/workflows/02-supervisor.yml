@@ -1,0 +1,29 @@
+name: Bounded supervisor experiment
+
+on:
+  pull_request:
+    paths:
+      - 'plans/orchestration-designs/02-supervisor/**'
+      - 'runs/02-supervisor/**'
+      - '.github/workflows/02-supervisor.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      LAB: plans/orchestration-designs/02-supervisor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test supervisor protocol
+        run: python3 -B -m unittest discover -s "$LAB" -v
+      - name: Reproduce baseline and bounded results
+        run: |
+          work=$(mktemp -d)
+          python3 -B "$LAB/experiment.py" --compare "$work"
+          diff -u runs/02-supervisor/comparison.json "$work/comparison.json"
