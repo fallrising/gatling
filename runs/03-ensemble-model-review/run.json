@@ -1,0 +1,20 @@
+{
+  "run_id": "03-ensemble-model-review",
+  "case_id": "03-ensemble",
+  "plan": "runs/03-ensemble-model-review/protocol.md",
+  "source_sha": "101ff313dc398cf4e33faf48f72c14135219579b",
+  "branch": "lab/03-ensemble-model-review",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T19:33:35.748952+00:00",
+  "conditions": {
+    "variable": "同模型一次或兩次獨立評審",
+    "fixed": "三題，每題共用同一候選集及第一票",
+    "tools": "Anthropic Claude Code，無工具的一次性文字評審；本機 Python 計分",
+    "context": "題目取材自 016-lease、039-review-gate、04-dag 的規格及歷史證據。候選設計為本次重建。"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}

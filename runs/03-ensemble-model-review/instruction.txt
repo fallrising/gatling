@@ -1,0 +1,1 @@
+Evaluate only this decision packet. Rank its three proposals from best to worst using the stated hard requirements and preference. Identify every proposal satisfying all hard requirements. Return only a single JSON object with fields rank (three unique IDs, best first), eligible (list of IDs), reason (a short explanation). Use IDs P1, P2, P3.
