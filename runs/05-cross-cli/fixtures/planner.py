@@ -13,6 +13,9 @@ def plan(path):
         sys.stderr.write("planner: incomplete plan\n保留原文\n")
         sys.stdout.write('{"plan":')
         sys.exit(1)
+    if fault == "nonfinite":
+        print('{"plan": [], "score": NaN}')
+        sys.exit(0)
     if fault == "empty":
         sys.exit(0)
     if fault == "slow":
@@ -32,6 +35,6 @@ if sys.argv[1:] == ["--version"]:
 elif sys.argv[1] == "plan":
     print(json.dumps(plan(sys.argv[2])))
 elif sys.argv[1] == "apply":
-    print(json.dumps(apply(sys.argv[2])))
+    print(json.dumps(apply(sys.argv[2], sys.argv[3])))
 else:
     sys.exit(2)

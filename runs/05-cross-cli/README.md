@@ -21,6 +21,8 @@ python3 -B -m unittest discover -s runs/05-cross-cli -v
 | `supervisor_state.json` | 顯示目前步驟、已完成步數及 blocked 原因。只有兩步都完成時 CLI 才以 0 結束。 |
 | `effects.json` | 本機查回替身。以 effect_key 查到 `confirmed` 才可跨步。測試在兩次 `invoke` 之間移除既有紀錄，驗證主管在建立第二步工作目錄前停止。 |
 
-每步共用 5 秒和 stdout、stderr 各 64 KiB，含版本探針。超時記 124，超量記 125，保留上限內的原文及停止原因。主管在工作目錄執行版本查詢，再核對接手包和必要產物的摘要。缺檔時，停止原因會指出檔名。
+每步共用 5 秒和 stdout、stderr 各 64 KiB，含版本探針。超時記 124，超量記 125，保留上限內的原文及停止原因。主管先在新工作目錄查詢 CLI 版本，再把第一步記下的接手包 SHA-256 傳給第二步。接手 CLI 逐一核對實際讀入的 manifest 和產物，再套用改名並檢查 Python 語法。缺檔時，日誌保留該 CLI 的版本、exit 與 stderr，主管狀態指出檔名。
 
 自動測試用 `Supervisor.invoke(step_id)` 注入步間故障，以 `aggregate()`、實際產物與日誌交叉驗證。可回讀的兩組成功紀錄及 AC1 故障紀錄存於 [evidence](evidence/)。
+
+本輪從正常入口重跑基線、試驗組與半截 JSON 故障。三份執行日誌各自與首輪逐位元相同。新增的三個反例分別檢查含 NaN 的 stdout、以 Python 保留字作為改名目標、以及接手前缺少來源檔時的診斷。兩組產物摘要與反例結果見 [複驗紀錄](evidence/verification.json)。

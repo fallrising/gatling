@@ -30,12 +30,20 @@ def raw(data):
     return data.decode("utf-8", errors="surrogateescape")
 
 
+def finite_number(token):
+    number = float(token)
+    if not math.isfinite(number):
+        raise ValueError(f"non-finite JSON number: {token}")
+    return number
+
+
 def normalize(step, response, parser):
     result = dict(cli_id=step["cli_id"], step_id=step["step_id"], exit_code=response.exit_code,
                   stdout_raw=raw(response.stdout), stderr_raw=raw(response.stderr),
                   payload=None, status="error")
     try:
-        payload = json.loads(response.stdout.decode("utf-8"))
+        payload = json.loads(response.stdout.decode("utf-8"), parse_constant=finite_number,
+                             parse_float=finite_number)
         if parser == "json-result-envelope":
             if not isinstance(payload, dict) or "result" not in payload:
                 raise ValueError("missing result envelope")
@@ -115,15 +123,6 @@ class Supervisor:
         write(manifest, packet)
         self.packet_digest = digest(manifest)
 
-    def verify_packet(self):
-        manifest = self.out / "handoff/handoff.json"
-        if digest(manifest) != self.packet_digest:
-            raise ValueError("handoff.json digest mismatch")
-        for name, metadata in read(manifest)["artifacts"].items():
-            if digest(manifest.parent / name) != metadata["sha256"]:
-                raise ValueError(f"{name} digest mismatch")
-        return manifest
-
     def execute(self, step):
         cli_id = step["cli_id"]
         adapter = read(ROOT / "adapters" / f"{cli_id}.yaml")
@@ -148,9 +147,9 @@ class Supervisor:
         else:
             limits["stdout"] -= len(probe.stdout)
             limits["stderr"] -= len(probe.stderr)
-            input_path = self.out / "task.json" if self.position == 0 else self.verify_packet()
-            response = capture(cmd + [arg.replace("{input}", str(input_path)) for arg in args],
-                               cwd, deadline, limits)
+            input_path = self.out / "task.json" if self.position == 0 else self.out / "handoff/handoff.json"
+            command_args = [arg.format(input=input_path, sha256=self.packet_digest) for arg in args]
+            response = capture(cmd + command_args, cwd, deadline, limits)
             result = normalize(step, response, cap["stdout"])
             reason = response.reason
         journal.update(process_exit=response.process_exit, reason=reason, normalized=result)
@@ -170,7 +169,10 @@ class Supervisor:
             self.check_effects()
             result, reason = self.execute(step)
             if result["status"] != "success":
-                self.block(reason or f"{step_id}: {result['status']} (exit {result['exit_code']})")
+                message = reason or f"{step_id}: {result['status']} (exit {result['exit_code']})"
+                if step_id == "apply" and result["stderr_raw"].strip():
+                    message += " — " + result["stderr_raw"].strip().splitlines()[-1]
+                self.block(message)
                 return
             self.effects.extend(result.get("effect_keys", []))
             if self.position == 0:

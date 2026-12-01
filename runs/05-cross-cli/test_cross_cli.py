@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 import tempfile
 import time
@@ -101,7 +102,7 @@ class Experiment(unittest.TestCase):
                 run.invoke("apply")
                 self.assertIn(artifact, run.aggregate()["reason"])
                 self.assertEqual(run.aggregate()["status"], "error")
-                self.assertEqual(len(self.journal(run)), 1)
+                self.assertIn(artifact, self.journal(run)[-1]["normalized"]["stderr_raw"])
                 self.assertFalse((run.out / "apply/counter.py").exists())
 
     def test_tampering_blocks(self):
@@ -188,6 +189,48 @@ class Experiment(unittest.TestCase):
         self.assertEqual(run.aggregate()["status"], "error")
         self.assertIn("outside writable scope", self.journal(run)[1]["normalized"]["stderr_raw"])
         self.assertEqual(list((run.out / "apply").iterdir()), [])
+
+    def cli(self, name, arm="trial"):
+        task_path = self.root / "task.json"
+        write(task_path, self.task)
+        out = self.root / name
+        proc = subprocess.run([sys.executable, "-B", str(ROOT / "supervisor.py"),
+                               "--arm", arm, "--out", str(out), "--task", str(task_path)],
+                              capture_output=True, text=True, timeout=15)
+        return out, proc.returncode, json.loads(proc.stdout)
+
+    def test_nonfinite_json_stops_before_handoff(self):
+        self.task["fixture"] = "nonfinite"
+        out, code, summary = self.cli("nonfinite")
+        self.assertEqual((code, summary["status"]), (1, "error"))
+        result = json.loads((out / "run_log.ndjson").read_text())["normalized"]
+        self.assertEqual((result["status"], result["exit_code"]), ("parse_error", 0))
+        self.assertIn("NaN", result["stdout_raw"])
+        self.assertIsNone(result["payload"])
+        self.assertFalse((out / "handoff").exists())
+        self.assertFalse((out / "apply").exists())
+
+    def test_keyword_rename_cannot_succeed(self):
+        self.task["to"] = "class"
+        for arm in ("baseline", "trial"):
+            with self.subTest(arm=arm):
+                out, code, summary = self.cli(arm, arm)
+                self.assertEqual((code, summary["status"], summary["current_step"]), (1, "error", "apply"))
+                self.assertFalse((out / "apply/counter.py").exists())
+
+    def test_missing_source_preserves_receiver_diagnostic(self):
+        run = self.start()
+        run.invoke("plan")
+        (run.out / "handoff/counter.py").unlink()
+        run.invoke("apply")
+        records = self.journal(run)
+        self.assertEqual(len(records), 2)
+        receiver = records[-1]
+        self.assertEqual(receiver["version_probe"]["stdout_raw"], "1.0\n")
+        result = receiver["normalized"]
+        self.assertEqual((result["cli_id"], result["status"]), ("refactor", "error"))
+        self.assertIn("counter.py", run.aggregate()["reason"])
+        self.assertFalse((run.out / "apply/counter.py").exists())
 
     def test_refuse_to_reuse_run(self):
         self.start()

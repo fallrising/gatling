@@ -4,7 +4,7 @@
     "1.0": {
       "executable": "refactor.py",
       "version_args": ["--version"],
-      "inputs": {"apply": ["--handoff", "{input}"]},
+      "inputs": {"apply": ["--handoff", "{input}", "--sha256", "{sha256}"]},
       "stdout": "json-result-envelope",
       "resume": false,
       "cancel": "process-group"

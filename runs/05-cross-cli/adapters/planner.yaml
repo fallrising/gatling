@@ -4,7 +4,7 @@
     "1.0": {
       "executable": "planner.py",
       "version_args": ["--version"],
-      "inputs": {"plan": ["plan", "{input}"], "apply": ["apply", "{input}"]},
+      "inputs": {"plan": ["plan", "{input}"], "apply": ["apply", "{input}", "{sha256}"]},
       "stdout": "json-object",
       "resume": true,
       "cancel": "process-group"

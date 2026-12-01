@@ -6,7 +6,7 @@
   "branch": "lab/05-cross-cli",
   "owner": "Codex",
   "status": "in_review",
-  "updated_at": "2026-12-01T19:02:47.014964+00:00",
+  "updated_at": "2026-12-01T19:17:42.056633+00:00",
   "conditions": {
     "variable": "Second executor: planner A or refactor B",
     "fixed": "Identical versioned handoff, two local subprocess steps, 5 seconds and 64 KiB per stream per step",
@@ -20,7 +20,7 @@
       "paths": [
         "runs/05-cross-cli/test_cross_cli.py"
       ],
-      "summary": "16 offline tests including AC1–AC3, unknown effects, version checks, step/time/stream limits."
+      "summary": "19/19 offline tests passed, including three separate regression tests. On the prior implementation the three regressions produced four failures (keyword rename failed in both arms)."
     },
     {
       "command": "supervisor.py --arm baseline and --arm trial in distinct new directories",
@@ -39,13 +39,25 @@
         "runs/05-cross-cli/evidence/partial.ndjson"
       ],
       "summary": "Expected negative control: aggregate error, 0 completed, original stderr retained; no downstream call."
+    },
+    {
+      "command": "Run supervisor.py in fresh directories for baseline, trial, partial JSON, nonfinite JSON and keyword tasks; invoke plan/apply with the source removed between steps for the missing-artifact case.",
+      "exit_code": 0,
+      "paths": [
+        "runs/05-cross-cli/evidence/verification.json",
+        "runs/05-cross-cli/test_cross_cli.py"
+      ],
+      "summary": "Compared each fixed-control NDJSON with the original committed evidence. All three are byte-identical. Both success arms produced the original edited-source digest. All new negative cases blocked with no edit."
     }
   ],
   "outcome": {
     "AC1": "error on exit 1 plus truncated JSON; stderr and parse detail retained",
     "AC2": "identical normalized plan payload consumed by both second executors",
-    "AC3": "non-resuming executor checked version, read identical packet, produced the same edit; missing required artifact blocked with its name"
+    "AC3": "Receiver verified the exact manifest bytes against the first-step digest and verified both artifacts. A missing file blocked before editing; receiver version, exit and stderr were recorded.",
+    "reviewed_from": "d7889bcc4ba01e6fe87fedcf2758037a297adabe",
+    "draft_pr": "https://github.com/fallrising/gatling/pull/112",
+    "recommendation": "Merge the offline experiment; fixed controls reproduced and all counterexample regressions passed."
   },
-  "human_decision": "Owner review of the offline protocol experiment.",
+  "human_decision": "Owner to decide whether to merge PR #112; no open experiment-scope or acceptance decisions.",
   "next_prompt": "runs/05-cross-cli/next.md"
 }
