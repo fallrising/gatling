@@ -6,65 +6,113 @@ import json
 import os
 import subprocess
 import time
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from blackboard import Blackboard
-from moderator import grade, interview
+from moderator import grade_trial, interview
 from mock_receiver import recover  # Retain the original in-process replay entry point.
 
 
-def synthetic_repo(root, name, filename, content):
-    path = root / name
-    path.mkdir(parents=True)
+@dataclass(frozen=True)
+class Stage:
+    revision: str
+    api_content: bytes
+    todo: str
+    question: str
+    accepted: bool
+
+
+INITIAL = Stage("r2", b"v2\n", "Run the v2 contract check.", "Keep v1 for one release?", False)
+SCENARIOS = {
+    "single": (INITIAL,),
+    "two-candidates": (INITIAL, Stage("r2", b"v2\nvalidation=strict\n", "Archive the strict v2 contract report.",
+                                      "When should strict validation become the default?", True)),
+    "revised-spec": (replace(INITIAL, accepted=True),
+                     Stage("r3", b"v3\n", "Run the v3 migration check.", "How long should v2 stay available?", False)),
+}
+
+
+def fixture_git(path, *args):
     env = dict(os.environ, GIT_AUTHOR_DATE="2000-01-01T00:00:00Z",
                GIT_COMMITTER_DATE="2000-01-01T00:00:00Z",
                GIT_AUTHOR_NAME="Fixture", GIT_AUTHOR_EMAIL="fixture@example.invalid",
                GIT_COMMITTER_NAME="Fixture", GIT_COMMITTER_EMAIL="fixture@example.invalid",
                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=path, env=env, text=True).strip()
-    git("init", "--quiet", "--initial-branch=main", "--object-format=sha1")
+    return subprocess.check_output(["git", *args], cwd=path, env=env, text=True).strip()
+
+
+def commit_file(path, filename, content):
     (path / filename).write_bytes(content)
-    git("add", filename)
-    git("commit", "--quiet", "-m", "Fixed trial snapshot")
-    return git("rev-parse", "HEAD")
+    fixture_git(path, "add", filename)
+    fixture_git(path, "commit", "--quiet", "-m", "Fixed trial snapshot")
+    return fixture_git(path, "rev-parse", "HEAD")
 
 
-def prepare(root, sender_times=None):
+def synthetic_repo(root, name, filename, content):
+    path = root / name
+    path.mkdir(parents=True)
+    fixture_git(path, "init", "--quiet", "--initial-branch=main", "--object-format=sha1")
+    return commit_file(path, filename, content)
+
+
+def build_ticket(root, board, stages):
+    frontend = synthetic_repo(root, "frontend", "view.txt", b"api=v2\n")
+    api = synthetic_repo(root, "api", "version.txt", stages[0].api_content)
+    board.create("REQ-A", stages[0].revision, "Coordinate frontend and api")
+    worker = board.worker("A")
+    answers = []
+    for index, stage in enumerate(stages):
+        if index:
+            api = commit_file(root / "api", "version.txt", stage.api_content)
+            previous_rev = stages[index - 1].revision
+            if previous_rev != stage.revision:
+                board.revise("REQ-A", previous_rev, stage.revision)
+        manifest = f"frontend {frontend}\napi {api}\n".encode()
+        # The host's oracle comes from the scripted actions and Git objects.
+        answers.append({"revision": stage.revision, "candidate": hashlib.sha256(manifest).hexdigest(),
+                        "todo": stage.todo, "question": stage.question, "accepted": stage.accepted})
+        generation = worker.claim("REQ-A", stage.revision, 60)
+        lease = ("REQ-A", stage.revision, generation)
+        worker.append(*lease, "Pin API v2." if index == 0 else "Pin the updated API commit.")
+        submission = f"S{index + 1}"
+        digest = worker.submit(*lease, submission, manifest)
+        start = time.monotonic()
+        worker.handoff(*lease, summary="Both revisions pinned.", decision="Check the contract before review.",
+                       refs=[digest], todo=stage.todo, question=stage.question,
+                       effect=("review" if index == 0 else f"review-{submission}", "local review receipt"))
+        handoff_seconds = time.monotonic() - start
+        if stage.accepted:
+            board.reviewer("fixture-reviewer").accept("REQ-A", stage.revision, submission, digest)
+    return answers, handoff_seconds
+
+
+def prepare(root, sender_times=None, scenario="single"):
+    stages = SCENARIOS[scenario]
     root.mkdir(exist_ok=True, parents=True)
     if any(root.iterdir()):
         raise ValueError("use an empty trial directory")
-    frontend = synthetic_repo(root, "frontend", "view.txt", b"api=v2\n")
-    api = synthetic_repo(root, "api", "version.txt", b"v2\n")
-    manifest = f"frontend {frontend}\napi {api}\n".encode()
-    answer = {"revision": "r2", "candidate": hashlib.sha256(manifest).hexdigest(),
-              "todo": "Run the v2 contract check.", "question": "Keep v1 for one release?",
-              "accepted": False}
-    (root / "answer.json").write_text(json.dumps(answer, indent=2))
     board = Blackboard(root / "authority.sqlite", clock=lambda: 1000)
-    board.create("REQ-A", "r2", "Coordinate frontend and api")
-    worker = board.worker("A")
-    generation = worker.claim("REQ-A", "r2", 60)
-    worker.append("REQ-A", "r2", generation, "Pin API v2.")
-    digest = worker.submit("REQ-A", "r2", generation, "S1", manifest)
-    start = time.monotonic()
-    worker.handoff("REQ-A", "r2", generation, summary="Both revisions pinned.",
-                   decision="Check the contract before review.", refs=[digest],
-                   todo=answer["todo"], question=answer["question"], effect=("review", "local review receipt"))
-    handoff_seconds = time.monotonic() - start
+    answers, handoff_seconds = build_ticket(root, board, stages)
+    (root / "answer.json").write_text(json.dumps(answers[-1], indent=2))
+    if len(answers) > 1:
+        (root / "history.json").write_text(json.dumps({"scenario": scenario, "previous": answers[:-1]}, indent=2))
     start = time.monotonic()
     shared = board.project(root / "shared", "REQ-A")
     shared_seconds = time.monotonic() - start
     start = time.monotonic()
     with board.transaction(write=False) as db:
         snapshot = board._snapshot(db, "REQ-A")
+        contents = db.execute("SELECT digest, content FROM artifact WHERE ticket=?", ("REQ-A",)).fetchall()
     baseline = root / "baseline"
     baseline.mkdir()
     artifacts = baseline / "artifacts"
     artifacts.mkdir()
-    (artifacts / digest).write_bytes(manifest)
-    (artifacts / digest).chmod(0o444)
+    for digest, content in contents:
+        path = artifacts / digest
+        path.write_bytes(content)
+        path.chmod(0o444)
     for name, keys in (("frontend", ("ticket", "decision", "artifact", "submission")),
                        ("api", ("handoff", "outbox", "acceptance"))):
         (baseline / f"{name}.json").write_text(json.dumps({key: snapshot[key] for key in keys}, indent=2))
@@ -76,25 +124,24 @@ def prepare(root, sender_times=None):
     return {"baseline": sorted(baseline.glob("*.json")), "shared": [shared]}
 
 
-def measure(root):
+def measure(root, scenario="single"):
     sender_times = {}
-    arms = prepare(root, sender_times)
+    arms = prepare(root, sender_times, scenario)
     results = {}
     for arm, paths in arms.items():
         results[arm] = asyncio.run(interview(paths))
         results[arm]["sender"] = sender_times[arm]
-    expected = json.loads((root / "answer.json").read_text())
-    for result in results.values():
-        grade(result, expected)
+    grade_trial(root, results)
     return results
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="retain the two arms and answer key here")
+    parser.add_argument("--scenario", choices=SCENARIOS, default="single")
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
-        result = measure(args.output or Path(temp))
+        result = measure(args.output or Path(temp), args.scenario)
     if args.output:
         (args.output / "report.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

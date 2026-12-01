@@ -6,7 +6,7 @@
   "branch": "lab/01-blackboard",
   "owner": "Codex",
   "status": "in_review",
-  "updated_at": "2026-12-01T19:17:49.870155+00:00",
+  "updated_at": "2026-12-01T19:24:09.874166+00:00",
   "conditions": {
     "variable": "兩份工作紀錄或一份共享工單",
     "fixed": "同一狀態快照、兩個合成 repo、測試時鐘、兩名 worker，各組十分鐘上限",
@@ -22,9 +22,10 @@
         "plans/orchestration-designs/01-blackboard/blackboard.py",
         "plans/orchestration-designs/01-blackboard/test_moderator.py",
         "plans/orchestration-designs/01-blackboard/mock_receiver.py",
-        "plans/orchestration-designs/01-blackboard/moderator.py"
+        "plans/orchestration-designs/01-blackboard/moderator.py",
+        "plans/orchestration-designs/01-blackboard/test_history.py"
       ],
-      "summary": "16 個離線測試通過；含交替實際呼叫順序、配對差值與保留失敗回答。"
+      "summary": "18 個離線測試通過。包含兩個歷史工單案例的端到端接手、兩組資料與成果一致性、舊值及混合錯答的分欄驗證。"
     },
     {
       "command": "python3 -B plans/orchestration-designs/01-blackboard/replay.py",
@@ -52,14 +53,34 @@
         "runs/01-blackboard/claude-pairs.json"
       ],
       "summary": "固定同一批材料，兩組各先跑三輪。每組 6/6 次答對五欄，零補述。基線與共享耗時中位數分別 3.305 秒、3.227 秒；配對差（共享減基線）中位數 −0.137 秒，共享有 5/6 輪較快。"
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/01-blackboard/replay.py --scenario two-candidates --output /tmp/gatling-105-dec02-history-two-candidates && python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/gatling-105-dec02-history-two-candidates --model claude-haiku-5-5",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/replay.py",
+        "plans/orchestration-designs/01-blackboard/moderator.py",
+        "runs/01-blackboard/history-results.json"
+      ],
+      "summary": "two-candidates 的基線與共享組皆答對五欄。每組 mock 依規則請求一次補述，真實 LLM 均為零次。"
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/01-blackboard/replay.py --scenario revised-spec --output /tmp/gatling-105-dec02-history-revised-spec && python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/gatling-105-dec02-history-revised-spec --model claude-haiku-5-5",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/replay.py",
+        "plans/orchestration-designs/01-blackboard/moderator.py",
+        "runs/01-blackboard/history-results.json"
+      ],
+      "summary": "revised-spec 的基線與共享組皆答對五欄。每組 mock 依規則請求一次補述，真實 LLM 均為零次。"
     }
   ],
   "outcome": {
     "AC1": "兩個同步 claim 僅一方成功，另一方 busy。",
     "AC2": "舊世代、偽造世代和錯誤持有者的 append、submit、handoff 均被拒絕；前後快照相同。",
-    "AC3": "兩組 mock 及兩組真實 Claude 接手皆答對五項；候選已提交、尚未接受。",
-    "limitations": "六輪為同一份合成材料的重複量測，CLI 啟動、模型推論和網路皆計入耗時；其他任務、模型及真人交接尚待驗證。交出方製作材料只量一次。"
+    "AC3": "標準案例及兩種含歷史工單均通過。歷史案例四個 mock 與四個真實 LLM 接手，五欄均正確，未回報舊值。",
+    "limitations": "標準工單做了六輪耗時對照；歷史工單各做一輪，驗證辨認有效資料。耗時含 CLI 與網路。真人作業延後。"
   },
-  "human_decision": "審閱實驗實作與離線驗證結果。",
+  "human_decision": "依 owner 指示延後人工驗收。",
   "next_prompt": "runs/01-blackboard/next.md"
 }

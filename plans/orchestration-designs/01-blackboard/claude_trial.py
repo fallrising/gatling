@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from moderator import GUIDANCE, grade
+from moderator import GUIDANCE, grade_trial
 
 
 SYSTEM = """You are the incoming engineer. Your only task data is the assigned packet.
@@ -63,10 +63,9 @@ def measure(trial, model, order=("baseline", "shared")):
     arms = {"baseline": sorted((trial / "baseline").glob("*.json")),
             "shared": [trial / "shared" / "REQ-A" / "ticket.json"]}
     results = {arm: receive(arms[arm], model) for arm in order}
-    key = json.loads((trial / "answer.json").read_text())
+    grade_trial(trial, results)
     mock = json.loads((trial / "report.json").read_text())
     for arm, result in results.items():
-        grade(result, key)
         result["sender"] = mock[arm]["sender"]
     return results
 

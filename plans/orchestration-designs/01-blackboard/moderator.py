@@ -69,3 +69,19 @@ def grade(result, expected):
     result["correct"] = (result["status"] == "answered"
                          and result["elapsed_seconds"] <= result["limit_seconds"]
                          and all(result["fields_correct"].values()))
+
+
+def grade_trial(trial, results):
+    expected = json.loads((trial / "answer.json").read_text())
+    history_file = trial / "history.json"
+    history = json.loads(history_file.read_text()) if history_file.is_file() else None
+    for result in results.values():
+        grade(result, expected)
+        if history:
+            answer = result["response"] or {}
+            result["scenario"] = history["scenario"]
+            result["stale_fields"] = [
+                key for key, correct in result["fields_correct"].items()
+                if not correct and any(type(answer.get(key)) is type(old[key]) and answer[key] == old[key]
+                                       for old in history["previous"])
+            ]

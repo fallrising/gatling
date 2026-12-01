@@ -22,6 +22,25 @@ python3 -B plans/orchestration-designs/01-blackboard/replay.py
 
 要保存材料與 `report.json`，可在第二個命令加上 `--output /tmp/blackboard-trial`，指定空目錄。若另做真人接手，只交付 `baseline/` 或 `shared/REQ-A/` 其中之一，主持人保管 `answer.json` 和報告。每位接手者限時十分鐘；如需競領，每人最多嘗試兩次，無進展即交還 owner。
 
+## 帶歷史紀錄的接手
+
+`replay.py --scenario` 可選以下案例。它們透過 SQLite 服務實際建立提交與交接，兩組包含相同的新舊成果檔。接受動作由程式中的複查者替身執行。
+
+| 案例 | 接手時可見的歷史 | 應辨認的狀態 |
+| --- | --- | --- |
+| `single`（預設） | 一筆 r2 提交 | S1 尚未接受 |
+| `two-candidates` | r2 下 S1 與 S2 各有獨立的摘要、待辦與待決問題 | S2 是目前候選，已接受 |
+| `revised-spec` | 已接受的 r2/S1 與交接紀錄保留在工單，r3/S2 有新的待辦與待決問題 | S2 是目前候選，尚未接受 |
+
+例如以下命令產生改版案例，並以兩個 mock 自動接手。要驗證另一種歷史，換用 `two-candidates` 並指定新的空目錄。
+
+```sh
+python3 -B plans/orchestration-designs/01-blackboard/replay.py --scenario revised-spec --output /tmp/blackboard-r3-trial
+python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/blackboard-r3-trial --model claude-haiku-5-5
+```
+
+歷史案例的報告會列出 `stale_fields`，記錄回答錯誤且與歷史值完全相符的欄位。主持人保管 `answer.json` 與 `history.json`，兩組接手者只取得各自的資料包。交出方的時間包含當前交接與產生該組完整資料包，歷史事件的建立在計時前完成。離線測試也會故意送入舊答案，驗證評分器確實能抓到過時欄位。
+
 ## 用真實 LLM 接手
 
 以下兩個命令先產生固定材料與 mock 報告，再以已登入的 Claude Code CLI 跑一次相同對照。第一個命令需要一個空的輸出目錄。第二個命令會將合成材料送往模型服務；CI 平時只跑離線測試。
