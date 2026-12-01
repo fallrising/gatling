@@ -1,0 +1,24 @@
+{
+  "run_id": "orchestration-designs",
+  "case_id": "ten-orchestration-design-documents",
+  "plan": "plans/orchestration-designs/README.md",
+  "source_sha": "8dadf62659a8696510b19daa6fd305a4551d8a9a",
+  "branch": "docs/orchestration-designs",
+  "owner": "codex-lead",
+  "status": "running",
+  "updated_at": "2026-12-01T18:31:00.100198+00:00",
+  "conditions": {
+    "scope": "Ten standalone PRD/SDD pairs; document design only",
+    "planned_routes": [
+      "Claude Code Opus 5.5 technical direction",
+      "Antigravity Neon product direction",
+      "Cursor Agent document implementation",
+      "Pi opencode/glm-5.3 and openai/gpt-6.2-sol document implementation"
+    ],
+    "budget": "Estimated 25–40 active minutes. Single text contribution per advisor/builder with 4-minute wall timeout; one separate final review. No nested delegation. Unknown actual spend. Stop affected route on access denial or mismatch."
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": "runs/orchestration-designs/next.md"
+}
