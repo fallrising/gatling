@@ -1,0 +1,20 @@
+{
+  "run_id": "01-blackboard",
+  "case_id": "01-blackboard",
+  "plan": "plans/orchestration-designs/01-blackboard/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/01-blackboard",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:49:52.511560+00:00",
+  "conditions": {
+    "variable": "兩份工作紀錄或一份共享工單",
+    "fixed": "同一狀態快照、兩個合成 repo、測試時鐘、兩名 worker，各組十分鐘上限",
+    "tools": "Codex、Python 標準函式庫、SQLite；本機離線替身",
+    "context": "讀取指定 SDD、同目錄 PRD、設計索引與 repo 協作規則；未使用其他 run 的候選產物。"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
