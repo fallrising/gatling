@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from actor_room import Conflict, MailboxFull, Room, Stopped, encode
+from experiment import compare
 
 
 class ActorRoomTests(unittest.TestCase):
@@ -77,11 +78,67 @@ class ActorRoomTests(unittest.TestCase):
         self.assertEqual(self.state("review")[:2], (1, 1))
         self.assertEqual(self.room.send("build", "overflow", "add", 1), 1001)
 
+    def test_self_send_yields_to_other_ready_actor(self):
+        self.room.send("build", "fanout", "report", [
+            {"to": "build", "amount": 1}, {"to": "review", "amount": 7},
+        ])
+        for i in range(120):
+            self.room.send("build", str(i), "add", 1)
+        self.room.turn()
+        self.assertEqual(self.state("build")[:2], (100, 100))
+        self.room.turn()
+        self.assertEqual(self.state("review")[:2], (1, 7))
+        self.assertEqual(self.state("build")[:2], (100, 100))
+        self.room.drain()
+        self.assertEqual(self.state("build")[:2], (122, 122))
+
+    def test_arrival_after_idle_deadline_without_scheduler_tick(self):
+        self.room.send("build", "initial", "add", 1)
+        self.room.drain()
+        self.now = 1
+        self.room.send("build", "next", "add", 1)
+        self.assertNotIn("build", self.room.resident)
+        self.room.drain()
+        self.assertEqual(self.state("build")[:2], (2, 2))
+
+    def test_forward_after_destination_idle_deadline_mid_turn(self):
+        self.room.send("build", "initial", "add", 1)
+        self.room.drain()
+        self.room.send("review", "first", "add", 1)
+        self.room.send("review", "fwd", "report", [{"to": "build", "amount": 1}])
+
+        def advance_after_commit(point):
+            if point == "after_commit":
+                self.now = 1
+        self.room.checkpoint = advance_after_commit
+        self.room.turn()
+        self.assertNotIn("build", self.room.resident)
+        self.room.drain()
+        self.assertEqual(self.state("build")[:2], (2, 2))
+        self.assertEqual(self.state("review")[:2], (2, 2))
+
+    def test_scheduler_delay_counts_towards_turn_deadline(self):
+        self.room.send("build", "one", "add", 1)
+        self.room.send("build", "two", "add", 1)
+        # Model a descheduled worker between the first and second lock acquisition.
+        room = self.room
+        class DelayedReacquisition(threading.Condition):
+            def __enter__(condition):
+                result = super().__enter__()
+                if room.resident.get("build") == (1, 1):
+                    self.now = 2
+                return result
+        room.changed = DelayedReacquisition()
+        room.turn()
+        self.assertEqual(self.state("build")[:2], (1, 1))
+        room.drain()
+        self.assertEqual(self.state("build")[:2], (2, 2))
+
     def test_turn_time_budget(self):
-        def tick():
-            self.now += .5
-            return self.now
-        self.room.clock = tick
+        def tick(point):
+            if point == "after_commit":
+                self.now += .5
+        self.room.checkpoint = tick
         for i in range(12):
             self.room.send("build", str(i), "add", 1)
         self.room.turn()
@@ -169,12 +226,35 @@ class ActorRoomTests(unittest.TestCase):
             self.room.send("build", "one", "add", 1)
             wait_until(lambda: self.room.resident.get("build") == (1, 1))
             wait_until(lambda: not self.room.resident)
-            self.room.send("build", "two", "add", 1)
-            wait_until(lambda: self.room.resident.get("build") == (2, 2))
+            self.room.send("build", "two", "report", [
+                {"to": "build", "amount": 2}, {"to": "review", "amount": 7},
+            ])
+            wait_until(lambda: self.state("build")[:2] == (3, 4)
+                       and self.state("review")[:2] == (1, 7))
+            self.room.accept("build", 3, "owner")
         finally:
             self.room.close()
             worker.join(2)
         self.assertFalse(worker.is_alive())
+        self.open_room()
+        self.assertFalse(self.room.turn())
+        self.assertEqual(self.state("build")[:2], (3, 4))
+        self.assertEqual(self.state("review")[:2], (1, 7))
+        self.assertEqual(tuple(self.room.db.execute("SELECT * FROM acceptance").fetchone()),
+                         ("build", 3, "owner"))
+
+
+class FixedTraceTests(unittest.TestCase):
+    def test_replay_matches_saved_control_and_treatment(self):
+        record = Path(__file__).resolve().parents[3] / "runs/09-actor-room/comparison.json"
+        expected = json.loads(record.read_text())["traces"]
+        actual = compare()["traces"]
+        self.assertEqual(actual.keys(), expected.keys())
+        for trace, arms in expected.items():
+            for arm, original in arms.items():
+                with self.subTest(trace=trace, arm=arm):
+                    for key in ("state", "messages", "mail_sha256", "idle_residents"):
+                        self.assertEqual(actual[trace][arm][key], original[key], key)
 
 
 if __name__ == "__main__":

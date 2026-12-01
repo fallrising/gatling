@@ -156,6 +156,7 @@ class Room:
         if not isinstance(msg_id, str) or not msg_id:
             raise ValueError("expected nonempty message ID")
         with self.changed:
+            self.expire()
             with self.transaction():
                 try:
                     seq = self.enqueue(to, encode(["external", msg_id]), encode([kind, payload]))
@@ -206,6 +207,8 @@ class Room:
             self.db.execute("SAVEPOINT attempt")
             try:
                 result = handle(actor, value, *json.loads(row["body"]))
+                if result.outgoing:
+                    self.expire()
                 updated = self.db.execute("""
                     UPDATE state SET last_seq=?,value=?,failures=0 WHERE actor=? AND last_seq=?
                 """, (row["seq"], result.value, actor, last_seq))
@@ -254,16 +257,20 @@ class Room:
             if not self.ready:
                 return False
             actor = self.ready.popleft()
-        start = self.clock()
+            deadline = self.clock() + 2
         for _ in range(100):
             with self.changed:
                 if self.closing:
                     return False
-                if not self.deliver(actor) or self.clock() - start >= 2:
+                if self.clock() >= deadline or not self.deliver(actor):
                     break
         with self.changed:
             if self.closing:
                 return False
+            # Arrivals during this turn may already have queued this actor.
+            # Yield behind every other actor that became ready during the turn.
+            if actor in self.ready:
+                self.ready.remove(actor)
             if self.pending(actor):
                 self.schedule(actor)
             elif self.unload and actor in self.resident:
