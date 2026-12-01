@@ -42,7 +42,7 @@ def initialize(db):
         CREATE TABLE history(id INTEGER PRIMARY KEY, source INTEGER NOT NULL, at INTEGER NOT NULL,
             kind TEXT NOT NULL, card TEXT NOT NULL, entity TEXT NOT NULL, data TEXT NOT NULL);
         CREATE INDEX pages ON history(source, at, id);
-        CREATE INDEX versions ON history(kind, entity, id);
+        CREATE INDEX versions ON history(kind, entity, at, id);
         CREATE TABLE projection(card TEXT PRIMARY KEY, version INTEGER, observed INTEGER, data TEXT);
         CREATE TABLE scan_cursor(source INTEGER PRIMARY KEY, last_upper INTEGER NOT NULL DEFAULT -1,
             upper INTEGER, at INTEGER, stable_id INTEGER);
@@ -101,10 +101,16 @@ def comment(db, repo, issue, kind, number, comment_id, body, at, *, author="deve
     return record(db, repo, card_key(repo, issue), "comment", key, data, at)
 
 
+# All source consumers resolve versions with the same (source time, stable ID) order.
+LATEST_HISTORY = """SELECT h.* FROM history h WHERE h.id=(
+    SELECT v.id FROM history v WHERE v.kind=h.kind AND v.entity=h.entity
+    ORDER BY v.at DESC,v.id DESC LIMIT 1)"""
+
+
 def latest(db, kind, entity):
     count(db, "source_reads")
     return db.execute(
-        "SELECT * FROM history WHERE kind=? AND entity=? ORDER BY id DESC LIMIT 1", (kind, entity)
+        "SELECT * FROM history WHERE kind=? AND entity=? ORDER BY at DESC,id DESC LIMIT 1", (kind, entity)
     ).fetchone()
 
 
@@ -120,7 +126,10 @@ def seed(db):
             key = card_key(repo, issue)
             db.execute("INSERT INTO configured VALUES (?,?)", (key, repo))
             link = thread_link(repo, "pr", pr)
+            clause_text = "Verify AC2 with a targeted test on the candidate head."
             check = {
+                "spec_revision": "S2",
+                "clause_digest": digest(clause_text),
                 "head": "H1" if issue == 107 else "H2",
                 "ac": "AC2",
                 "result": "pass",
@@ -134,7 +143,7 @@ def seed(db):
                 "spec_revision": "S2",
                 "clauses": {
                     "AC2": {
-                        "text": "Verify AC2 with a targeted test on the candidate head.",
+                        "text": clause_text,
                         "url": f"fixture://spec/{issue}/S2#AC2",
                         "available": True,
                     }
@@ -165,7 +174,15 @@ def evidence(card, ac):
     clause_ref = clause.get("url") if clause.get("available") and clause.get("text") else None
     checks = [c for c in pr["checks"] if c.get("ac") == ac]
     detail = f"PR {pr['number']} {pr['url']} head {pr['head']}; SDD {card['spec_revision']} {clause_ref or '(clause unavailable)'}."
-    current = [c for c in checks if c["head"] == pr["head"] and c.get("available") and c.get("url")]
+    current = [
+        c
+        for c in checks
+        if c["head"] == pr["head"]
+        and c.get("available")
+        and c.get("url")
+        and c.get("spec_revision") == card["spec_revision"]
+        and c.get("clause_digest") == digest(clause.get("text") or "")
+    ]
     receipts = encode(checks)
     if clause_ref and current and all(c["result"] == "pass" for c in current):
         return "ok", f"{detail} {ac} passed. Receipts: {receipts}"

@@ -62,34 +62,62 @@ def replay(path, events):
         receiver(intake.scan, 120, full=True).result()
         run_workers(121)
 
-    with closing(store.connect(path)) as db:
-        times = db.execute("""SELECT h.entity AS key,h.at AS source_time,r.state,d.created,a.at,p.confirmed,p.permalink
-            FROM history h LEFT JOIN requests r ON r.key=h.entity
-            LEFT JOIN drafts d ON d.key=r.key AND d.generation=r.generation
-            LEFT JOIN approvals a ON a.key=d.key AND a.generation=d.generation
-            LEFT JOIN publications p ON p.key=r.key
-            WHERE h.kind='comment' AND json_extract(h.data,'$.author')='developer' ORDER BY h.entity""").fetchall()
-        latency = []
-        for r in times:
+        return publisher(observe_terminal, 180).result()
+
+
+def observe_terminal(db, now):
+    """At the scheduled deadline, look up publications without granting another submission."""
+    for row in db.execute("SELECT key FROM publications ORDER BY key").fetchall():
+        publication.readback(db, row["key"], now)
+    with store.transaction(db):
+        store.count(db, "source_reads")
+        sources = db.execute(f"""SELECT h.* FROM ({store.LATEST_HISTORY}) h JOIN configured c USING(card)
+            WHERE h.kind='comment' ORDER BY h.entity""").fetchall()
+        latency, unknown = [], []
+        public_replies = 0
+        for row in sources:
+            if json.loads(row["data"])["author"] == "board-bot":
+                public_replies += 1
+                continue
+            card = store.read_card(db, row["card"])
+            if not intake.eligible(db, row, card):
+                continue
+            r = db.execute(
+                """SELECT r.state,d.created,d.digest,a.at,p.confirmed,p.permalink
+                FROM requests r LEFT JOIN publications p USING(key)
+                LEFT JOIN drafts d ON d.key=r.key AND d.generation=coalesce(p.generation,r.generation)
+                LEFT JOIN approvals a ON a.key=d.key AND a.generation=d.generation WHERE r.key=?""",
+                (row["entity"],),
+            ).fetchone()
+            state = r["state"] if r else "unseen"
+            if state != "answered":
+                unknown.append(row["entity"])
             latency.append(
                 {
-                    "key": json.loads(r["key"]),
-                    "mention_to_draft": elapsed(r["source_time"], r["created"]),
-                    "draft_to_approval": elapsed(r["created"], r["at"]),
-                    "approval_to_readback": elapsed(r["at"], r["confirmed"]),
-                    "permalink": r["permalink"],
+                    "key": json.loads(row["entity"]),
+                    "state": state,
+                    "draft_digest": r["digest"] if r else None,
+                    "mention_to_draft": elapsed(row["at"], r["created"]) if r else None,
+                    "draft_to_approval": elapsed(r["created"], r["at"]) if r else None,
+                    "approval_to_readback": elapsed(r["at"], r["confirmed"]) if r else None,
+                    "permalink": r["permalink"] if r else None,
                 }
             )
-        return {
-            "observed_until": 180,
+        result = {
+            "observed_until": now,
             "latency": latency,
             "metrics": dict(db.execute("SELECT * FROM metrics")),
             "private_counts": store.summary(db)["counts"],
             "human_approvals": db.execute("SELECT count(*) FROM approvals").fetchone()[0],
             "reservations": db.execute("SELECT count(*) FROM publications").fetchone()[0],
-            "public_replies": db.execute("SELECT count(*) FROM replies").fetchone()[0],
-            "unknown_requests": [r["key"] for r in times if r["state"] != "answered"],
+            "public_replies": public_replies,
+            "unknown_requests": unknown,
         }
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS replay_observations(at INTEGER PRIMARY KEY, result TEXT NOT NULL)"
+        )
+        db.execute("INSERT INTO replay_observations VALUES (?,?)", (now, store.encode(result)))
+        return result
 
 
 def elapsed(start, end):

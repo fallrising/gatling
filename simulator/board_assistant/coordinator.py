@@ -42,28 +42,46 @@ def claim(db, now, lease=15):
             "comment": json.loads(row["data"]),
             "card": card,
             "revision": row["id"],
+            "source_observed": max(row["at"], card["source_time"]) if card else row["at"],
         }
 
 
-def compose(job, now):
+# The offline model recognizes evidence questions positively. An unfamiliar AC-bearing
+# instruction needs owner clarification before it can become a claim about a passing test.
+EVIDENCE_QUESTION = re.compile(
+    r"(?:(?:please\s+)?(?:verify|check|review|show)(?:\s+(?:the\s+)?evidence\s+for)?\s+"
+    r"|(?:請)?(?:核對|查驗|檢查|確認)\s*|(?:did|does)\s+)?"
+    r"(?:H\d+\s*(?:的\s*)?)?AC\s*\d+"
+    r"(?:\s*(?:的)?(?:證據|專測|是否通過|通過了嗎|過了嗎)|\s+(?:pass|evidence))?[?？。.!]?",
+    re.IGNORECASE,
+)
+OWNER_ACTION = re.compile(
+    r"同意|批准|取消|放寬|合併|改規格|派工|修改|變更|更改|修訂|撤銷|調整|移除|"
+    r"\b(approve[ds]?|cancel|merge|relax|dispatch|waive|drop|remove|change|revise)\b",
+    re.IGNORECASE,
+)
+
+
+def compose(job):
     data = job["comment"]
-    question = data["body"]
-    product = bool(
-        re.search(
-            r"放寬|合併|改規格|派工|KC 同意|\b(merge|relax|dispatch|change spec)\b", question, re.IGNORECASE
-        )
-    )
+    question = data["body"].removeprefix("/ask-grok").strip()
     match = re.search(r"AC\s*(\d+)", question, re.IGNORECASE)
+    product = bool(OWNER_ACTION.search(question))
     if product:
         answer = "KC must decide the requested change. The existing acceptance criteria still apply."
-    elif match:
+    elif match and EVIDENCE_QUESTION.fullmatch(question):
         _, answer = evidence(job["card"], "AC" + match[1])
+    elif match:
+        product = True
+        answer = "KC clarification needed: verify existing evidence or revise the requirement?"
     else:
         answer = "Please specify the SDD acceptance criterion to verify."
-    return product, reply_body(job["key"], data["origin"], job["card"], now, answer)
+    return product, reply_body(
+        job["key"], data["origin"], job["card"], job["source_observed"], job["binding"], answer
+    )
 
 
-def reply_body(key, origin, card, now, answer):
+def reply_body(key, origin, card, observed, binding, answer):
     version = "Card version unknown."
     if card:
         candidates = ", ".join(f"PR {p['number']} {p['head']} {p['url']}" for p in card["candidates"])
@@ -73,15 +91,16 @@ def reply_body(key, origin, card, now, answer):
             PREFIX,
             f"Request {key}",
             f"Original {origin}",
-            f"Source: offline issue/PR and SDD evidence, observed t={now}.",
+            f"Source: offline issue/PR and SDD evidence, source observation t={observed}.",
             version,
+            f"Reviewed version {digest(binding)}",
             answer,
         ]
     )
 
 
 def finish(db, job, now):
-    product, body = compose(job, now)
+    product, body = compose(job)
     key, gen = job["key"], job["generation"]
     with transaction(db):
         req = db.execute("SELECT generation,state FROM requests WHERE key=?", (key,)).fetchone()

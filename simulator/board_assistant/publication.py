@@ -4,7 +4,7 @@ import json
 
 from .coordinator import reply_body, snapshot
 from .intake import eligible, ingest, invalidate
-from .store import comment, count, digest, read_card, transaction
+from .store import LATEST_HISTORY, comment, count, digest, read_card, transaction
 
 
 def review(db, key):
@@ -68,22 +68,24 @@ def readback(db, key, now, *, timeout=False, expired=False):
         ).fetchone()
         if not d:
             return None
-        if d["permalink"]:
-            return d["permalink"]
         count(db, "source_reads")
         matches = (
             []
             if timeout
             else db.execute(
-                """SELECT id FROM replies
-            WHERE thread=? AND key=? AND binding=? AND body=?""",
-                (d["thread"], key, d["binding"], d["body"]),
+                f"""SELECT json_extract(data,'$.origin') AS permalink FROM ({LATEST_HISTORY})
+                    WHERE kind='comment' AND json_extract(data,'$.thread')=?
+                    AND json_extract(data,'$.author')='board-bot' AND json_extract(data,'$.body')=?""",
+                (d["thread"], d["body"]),
             ).fetchall()
         )
         if len(matches) == 1:
-            link = f"{d['thread']}#reply-{matches[0][0]}"
+            link = matches[0]["permalink"]
             valid = current(db, d, now)
-            db.execute("UPDATE publications SET permalink=?,confirmed=? WHERE key=?", (link, now, key))
+            db.execute(
+                "UPDATE publications SET permalink=?,confirmed=coalesce(confirmed,?) WHERE key=?",
+                (link, now, key),
+            )
             if valid:
                 db.execute("UPDATE publications SET reason=NULL WHERE key=?", (key,))
                 db.execute("UPDATE requests SET state='answered',reason=NULL WHERE key=?", (key,))
@@ -96,7 +98,9 @@ def readback(db, key, now, *, timeout=False, expired=False):
             reason = "Multiple matching replies"
         else:
             reason = d["reason"] or "No matching reply"
-        db.execute("UPDATE publications SET reason=? WHERE key=?", (reason, key))
+        db.execute(
+            "UPDATE publications SET reason=?,permalink=NULL,confirmed=NULL WHERE key=?", (reason, key)
+        )
         db.execute("UPDATE requests SET state='needs_recheck' WHERE key=?", (key,))
         return None
 
@@ -153,7 +157,7 @@ def draft_decision_reply(db, key, private_receipt, public_text, now):
         ).fetchone()
         if not decision:
             return None
-        body = reply_body(key, req["origin"], read_card(db, req["card"]), now, public_text)
+        body = reply_body(key, req["origin"], read_card(db, req["card"]), now, draft["binding"], public_text)
         generation = draft["generation"] + 1
         db.execute("UPDATE requests SET generation=? WHERE key=?", (generation, key))
         db.execute(

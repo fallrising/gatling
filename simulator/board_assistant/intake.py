@@ -3,7 +3,17 @@
 import json
 import re
 
-from .store import PERIOD, PREFIX, count, digest, encode, latest, read_card, transaction
+from .store import (
+    LATEST_HISTORY,
+    PERIOD,
+    PREFIX,
+    count,
+    digest,
+    encode,
+    latest,
+    read_card,
+    transaction,
+)
 
 
 def binding(revision, card):
@@ -15,6 +25,7 @@ def binding(revision, card):
             "question_revision": revision,
             "spec_revision": card["spec_revision"],
             "candidates": [(p["number"], p["head"]) for p in card["candidates"]],
+            "receipt_scope": "spec-clause-head",
             "evidence_digest": digest(encode([card["clauses"], card["candidates"]])),
         }
     )
@@ -176,8 +187,7 @@ def scan(db, now, *, full=False, size=32):
         with transaction(db):
             # Also finds late-visible comments whose timestamps predate the overlap.
             count(db, "source_reads")
-            rows = db.execute("""SELECT h.* FROM history h JOIN configured c USING(card)
-                WHERE h.id=(SELECT max(v.id) FROM history v WHERE v.kind=h.kind AND v.entity=h.entity)
-                ORDER BY h.id""").fetchall()
+            rows = db.execute(f"""SELECT h.* FROM ({LATEST_HISTORY}) h
+                JOIN configured c USING(card) ORDER BY h.id""").fetchall()
             for row in rows:
                 ingest(db, row, now)

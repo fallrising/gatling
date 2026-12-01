@@ -9,6 +9,8 @@
           101,
           53
         ],
+        "state": "answered",
+        "draft_digest": "0910fbf8426e5b4f49f432ce4f20380e5bd716f66c01647b5df3b43e148ec1f8",
         "mention_to_draft": 53,
         "draft_to_approval": 27,
         "approval_to_readback": 1,
@@ -21,6 +23,8 @@
           102,
           53
         ],
+        "state": "answered",
+        "draft_digest": "8d6ce15123d24a62b7c4b89676dd73b5298c52e4a99131c3a910447faa14c0f8",
         "mention_to_draft": 43,
         "draft_to_approval": 27,
         "approval_to_readback": 1,
@@ -28,7 +32,7 @@
       }
     ],
     "metrics": {
-      "source_reads": 90,
+      "source_reads": 99,
       "model_calls": 2
     },
     "private_counts": {
@@ -52,6 +56,8 @@
           101,
           53
         ],
+        "state": "answered",
+        "draft_digest": "0910fbf8426e5b4f49f432ce4f20380e5bd716f66c01647b5df3b43e148ec1f8",
         "mention_to_draft": 3,
         "draft_to_approval": 77,
         "approval_to_readback": 1,
@@ -64,6 +70,8 @@
           102,
           53
         ],
+        "state": "answered",
+        "draft_digest": "8d6ce15123d24a62b7c4b89676dd73b5298c52e4a99131c3a910447faa14c0f8",
         "mention_to_draft": 43,
         "draft_to_approval": 27,
         "approval_to_readback": 1,
@@ -71,7 +79,7 @@
       }
     ],
     "metrics": {
-      "source_reads": 92,
+      "source_reads": 101,
       "model_calls": 2
     },
     "private_counts": {
