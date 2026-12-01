@@ -1,1 +1,1 @@
-在 fallrising/gatling 的 lab/01-blackboard 分支複查共享工單實驗（來源 178bf90b60d62789ea1fe36530149201376c90d0）。先讀 runs/01-blackboard/run.json 及 plans/orchestration-designs/01-blackboard/README.md，再執行其中兩個命令。回報 AC1 至 AC3 的結果與限制，以及收到舊世代提交後工單是否改變。此輪只需複查。
+在 fallrising/gatling 的 Draft PR #105 工作分支 lab/01-blackboard 上複查自動交接對照（規格來源 178bf90b60d62789ea1fe36530149201376c90d0）。從 runs/01-blackboard/run.json 讀取本輪紀錄，依 plans/orchestration-designs/01-blackboard/README.md 重跑測試與兩組 mock；核對五欄評分、實際補述與交接雙方耗時，再與 runs/01-blackboard/replay.json 比較。

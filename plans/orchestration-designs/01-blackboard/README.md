@@ -1,13 +1,26 @@
 # 共享工單實驗
 
-在 repo 根目錄執行。需要 Python 3 和 Git，使用本機 SQLite。第一個命令驗證協定，第二個命令建立合成的 frontend、api Git repo，交接後以同一個讀取程式重播兩組資料。
+在 repo 根目錄執行。需要 Python 3 和 Git，使用本機 SQLite。第一個命令驗證協定，第二個命令啟動主持程式，從同一份合成的 frontend 與 api 狀態製作兩組資料，各自啟動一個全新的 mock 接手者。兩個命令都可離線執行。
 
 ```sh
 python3 -B -m unittest discover -s plans/orchestration-designs/01-blackboard -v
 python3 -B plans/orchestration-designs/01-blackboard/replay.py
 ```
 
-要自行接手，可在第二個命令加上 `--output /tmp/blackboard-trial`，指定空目錄。接手者只取得 `shared/REQ-A/` 或 `baseline/` 其中一組。十分鐘內回報規格版本、目前候選的 SHA-256、下一步與待決問題，另記耗時及向人求補述的次數。若需競領，每人最多嘗試兩次，仍無進展即交還 owner。計時結束後由主持人用 `answer.json` 核對。
+## 自動主持與評分
+
+基線組收到兩份工作紀錄，共享組收到一份工單，兩組都有相同的候選檔案。主持程式只複製該組資料到新的暫存工作目錄，執行受信任的本機 mock。每組的獨立程序都有 600 秒上限。兩組都結束後，主持程式才開啟答案檔，比對規格版本、候選 SHA-256、下一步、待決問題及該候選是否已接受。五項分別評分，錯答、漏答、逾時與程序錯誤會讓重播命令以非零狀態結束。
+
+輸出包含每組的原始回答與逐欄結果。收到補述請求時，主持程式只回覆固定的查閱規則，將問題與回覆記入 `clarifications`；`clarification_count` 統計實際請求。標準案例只有一份提交，多候選測試會走一次提問與回覆，並檢查接受紀錄是否對應當前候選。
+
+| 報告欄位 | 計時範圍（秒） |
+| --- | --- |
+| `elapsed_seconds` | 從啟動接手程序到回答並退出，包含補述往返，逾時即停止 |
+| `sender.handoff_seconds` | 交出方把摘要、決策、成果引用與待辦寫成一次交接的共同耗時 |
+| `sender.packet_seconds` | 從相同狀態產生該組紀錄與候選檔的耗時 |
+| `sender.total_seconds` | 共同交接加該組製作耗時；合成 repo 與候選的建立在計時前完成 |
+
+要保存材料與 `report.json`，可在第二個命令加上 `--output /tmp/blackboard-trial`，指定空目錄。若另做真人接手，只交付 `baseline/` 或 `shared/REQ-A/` 其中之一，主持人保管 `answer.json` 和報告。每位接手者限時十分鐘；如需競領，每人最多嘗試兩次，無進展即交還 owner。
 
 ## 工單怎麼讀
 
@@ -17,4 +30,4 @@ python3 -B plans/orchestration-designs/01-blackboard/replay.py
 
 `Blackboard` 由可信的本機驅動程式持有，負責建立工單、發給各角色綁定身分的介面及提供時鐘。worker 用 claim 取得世代，再呼叫 append、submit 或 handoff。每次寫入在 SQLite 寫交易內核對持有者、世代、規格與租約。複查介面接受指定的有效摘要。工單目錄是呼叫 project 時產生的唯讀快照，SQLite 保存權威狀態。這個同程序角色模型適用於離線協定測試。
 
-兩組使用同一份狀態及候選。基線分兩份紀錄，共享組用一份工單。重播輸出的時間是程式讀檔與還原答案的耗時，人工補述次數固定為零。真人接手所需時間及維護工單的成本仍待實測。
+本次計時使用單調時鐘，單位為秒。所得結果描述固定案例的 mock 接手與自動製作資料所需時間。真人閱讀、撰寫決策及詢問同事的耗時仍待實測。

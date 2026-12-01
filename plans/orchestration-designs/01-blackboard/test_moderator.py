@@ -1,0 +1,102 @@
+import asyncio
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from moderator import grade, interview
+from replay import measure, prepare
+
+
+class ModeratedHandoffTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "trial"
+
+    def test_both_fresh_receivers_answer_all_five_and_record_costs(self):
+        reports = measure(self.root)
+        for arm, count in (("baseline", 2), ("shared", 1)):
+            result = reports[arm]
+            self.assertTrue(result["correct"], result)
+            self.assertEqual(result["fields_correct"], dict.fromkeys(
+                ["revision", "candidate", "todo", "question", "accepted"], True))
+            self.assertIs(result["response"]["accepted"], False)
+            self.assertEqual(result["files_read"], count)
+            self.assertGreater(result["elapsed_seconds"], 0)
+            self.assertLess(result["elapsed_seconds"], 600)
+            self.assertEqual(result["clarifications"], [])
+            sender = result["sender"]
+            self.assertGreater(sender["handoff_seconds"], 0)
+            self.assertGreater(sender["packet_seconds"], 0)
+            self.assertEqual(sender["total_seconds"], sender["handoff_seconds"] + sender["packet_seconds"])
+
+    def test_private_grading_key_is_not_an_input_to_either_receiver(self):
+        def changed_key(root, timings):
+            arms = prepare(root, timings)
+            key = root / "answer.json"
+            expected = json.loads(key.read_text())
+            expected["revision"] = "grader-only-value"
+            key.write_text(json.dumps(expected))
+            return arms
+
+        with patch("replay.prepare", side_effect=changed_key):
+            results = measure(self.root)
+        for result in results.values():
+            self.assertEqual(result["response"]["revision"], "r2")
+            self.assertFalse(result["fields_correct"]["revision"])
+            self.assertFalse(result["correct"])
+
+    def test_only_assigned_packet_delivered_to_each_receiver(self):
+        arms = prepare(self.root)
+        probe = self.root.parent / "probe.py"
+        probe.write_text("import json, os, sys\nfrom pathlib import Path\n"
+                         "print(json.dumps({'answer': {'names': sorted(os.listdir()), "
+                         "'argc': len(sys.argv), 'cwd': str(Path.cwd())}}))")
+        for arm, paths in arms.items():
+            reply = asyncio.run(interview(paths, receiver=probe))["response"]
+            self.assertEqual(reply["names"], sorted(["artifacts", *(p.name for p in paths)]))
+            self.assertEqual(reply["argc"], 1)
+            self.assertNotIn(self.root, Path(reply["cwd"]).parents)
+
+    def test_clarification_and_current_candidate_acceptance(self):
+        shared = prepare(self.root)["shared"]
+        packet = json.loads(shared[0].read_text())
+        current = packet["submission"][0]
+        packet["submission"].insert(0, dict(current, id="older"))
+        older = {"submission": "older", "digest": current["digest"], "reviewer": "owner"}
+        packet["acceptance"] = [older]
+        shared[0].chmod(0o644)
+        for accepted in (False, True):
+            if accepted:
+                packet["acceptance"].append(dict(older, submission=current["id"]))
+            shared[0].write_text(json.dumps(packet))
+            reply = asyncio.run(interview(shared))
+            self.assertEqual(reply["status"], "answered")
+            self.assertIs(reply["response"]["accepted"], accepted)
+            self.assertEqual(reply["clarification_count"], 1)
+            self.assertTrue(reply["clarifications"][0]["reply"])
+
+    def test_wrong_missing_or_mistyped_answer_fails_per_field(self):
+        expected = {"revision": "r3", "candidate": "correct", "accepted": False}
+        result = {"status": "answered", "response": {"revision": "r3", "accepted": 0},
+                  "elapsed_seconds": 1, "limit_seconds": 600}
+        grade(result, expected)
+        self.assertFalse(result["correct"])
+        self.assertEqual(result["fields_correct"], {"revision": True, "candidate": False, "accepted": False})
+        result["response"]["candidate"] = "wrong"
+        grade(result, expected)
+        self.assertFalse(result["fields_correct"]["candidate"])
+
+    def test_timeout_and_malformed_reply_are_reported(self):
+        paths = prepare(self.root)["baseline"]
+        agent = self.root.parent / "receiver.py"
+        for code, limit, status in [("import time; time.sleep(20)", 0.1, "timeout"),
+                                    ("print('invalid JSON')", 10, "receiver_error")]:
+            agent.write_text(code)
+            result = asyncio.run(interview(paths, receiver=agent, limit=limit))
+            grade(result, json.loads((self.root / "answer.json").read_text()))
+            self.assertEqual(result["status"], status)
+            self.assertFalse(result["correct"])
+            self.assertFalse(any(result["fields_correct"].values()))

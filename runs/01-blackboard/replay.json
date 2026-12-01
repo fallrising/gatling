@@ -1,28 +1,62 @@
 {
   "baseline": {
-    "correct": true,
-    "elapsed_seconds": 3.6739278584718704e-05,
-    "within_600s": true,
-    "human_clarifications": 0,
+    "agent": "mock",
+    "limit_seconds": 600,
     "files_read": 2,
+    "clarifications": [],
     "response": {
       "revision": "r2",
       "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
       "todo": "Run the v2 contract check.",
-      "question": "Keep v1 for one release?"
-    }
+      "question": "Keep v1 for one release?",
+      "accepted": false
+    },
+    "status": "answered",
+    "elapsed_seconds": 0.017225500661879778,
+    "within_600s": true,
+    "clarification_count": 0,
+    "sender": {
+      "handoff_seconds": 0.0002283770591020584,
+      "packet_seconds": 0.0003559761680662632,
+      "total_seconds": 0.0005843532271683216
+    },
+    "fields_correct": {
+      "revision": true,
+      "candidate": true,
+      "todo": true,
+      "question": true,
+      "accepted": true
+    },
+    "correct": true
   },
   "shared": {
-    "correct": true,
-    "elapsed_seconds": 1.829909160733223e-05,
-    "within_600s": true,
-    "human_clarifications": 0,
+    "agent": "mock",
+    "limit_seconds": 600,
     "files_read": 1,
+    "clarifications": [],
     "response": {
       "revision": "r2",
       "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
       "todo": "Run the v2 contract check.",
-      "question": "Keep v1 for one release?"
-    }
+      "question": "Keep v1 for one release?",
+      "accepted": false
+    },
+    "status": "answered",
+    "elapsed_seconds": 0.016281310934573412,
+    "within_600s": true,
+    "clarification_count": 0,
+    "sender": {
+      "handoff_seconds": 0.0002283770591020584,
+      "packet_seconds": 0.00047523388639092445,
+      "total_seconds": 0.0007036109454929829
+    },
+    "fields_correct": {
+      "revision": true,
+      "candidate": true,
+      "todo": true,
+      "question": true,
+      "accepted": true
+    },
+    "correct": true
   }
 }

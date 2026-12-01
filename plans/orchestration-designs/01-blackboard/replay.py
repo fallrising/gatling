@@ -1,15 +1,17 @@
 """Rebuild both local trial arms from one snapshot. Run with a fresh output directory."""
 import argparse
+import asyncio
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from blackboard import Blackboard
+from moderator import grade, interview
+from mock_receiver import recover  # Retain the original in-process replay entry point.
 
 
 def synthetic_repo(root, name, filename, content):
@@ -29,7 +31,7 @@ def synthetic_repo(root, name, filename, content):
     return git("rev-parse", "HEAD")
 
 
-def prepare(root):
+def prepare(root, sender_times=None):
     root.mkdir(exist_ok=True, parents=True)
     if any(root.iterdir()):
         raise ValueError("use an empty trial directory")
@@ -37,7 +39,8 @@ def prepare(root):
     api = synthetic_repo(root, "api", "version.txt", b"v2\n")
     manifest = f"frontend {frontend}\napi {api}\n".encode()
     answer = {"revision": "r2", "candidate": hashlib.sha256(manifest).hexdigest(),
-              "todo": "Run the v2 contract check.", "question": "Keep v1 for one release?"}
+              "todo": "Run the v2 contract check.", "question": "Keep v1 for one release?",
+              "accepted": False}
     (root / "answer.json").write_text(json.dumps(answer, indent=2))
     board = Blackboard(root / "authority.sqlite", clock=lambda: 1000)
     board.create("REQ-A", "r2", "Coordinate frontend and api")
@@ -45,43 +48,44 @@ def prepare(root):
     generation = worker.claim("REQ-A", "r2", 60)
     worker.append("REQ-A", "r2", generation, "Pin API v2.")
     digest = worker.submit("REQ-A", "r2", generation, "S1", manifest)
+    start = time.monotonic()
     worker.handoff("REQ-A", "r2", generation, summary="Both revisions pinned.",
                    decision="Check the contract before review.", refs=[digest],
                    todo=answer["todo"], question=answer["question"], effect=("review", "local review receipt"))
+    handoff_seconds = time.monotonic() - start
+    start = time.monotonic()
     shared = board.project(root / "shared", "REQ-A")
-    snapshot = json.loads(shared.read_text())
+    shared_seconds = time.monotonic() - start
+    start = time.monotonic()
+    with board.transaction(write=False) as db:
+        snapshot = board._snapshot(db, "REQ-A")
     baseline = root / "baseline"
     baseline.mkdir()
-    shutil.copytree(shared.parent / "artifacts", baseline / "artifacts")
+    artifacts = baseline / "artifacts"
+    artifacts.mkdir()
+    (artifacts / digest).write_bytes(manifest)
+    (artifacts / digest).chmod(0o444)
     for name, keys in (("frontend", ("ticket", "decision", "artifact", "submission")),
                        ("api", ("handoff", "outbox", "acceptance"))):
         (baseline / f"{name}.json").write_text(json.dumps({key: snapshot[key] for key in keys}, indent=2))
+    baseline_seconds = time.monotonic() - start
+    if sender_times is not None:
+        for arm, packet_seconds in (("baseline", baseline_seconds), ("shared", shared_seconds)):
+            sender_times[arm] = {"handoff_seconds": handoff_seconds, "packet_seconds": packet_seconds,
+                                 "total_seconds": handoff_seconds + packet_seconds}
     return {"baseline": sorted(baseline.glob("*.json")), "shared": [shared]}
 
 
-def recover(paths):
-    """The same scripted successor in both arms. Its only inputs are the assigned logs."""
-    facts = {}
-    for path in paths:
-        facts.update(json.loads(path.read_text()))
-    ticket = facts["ticket"]
-    candidate = next(row for row in facts["submission"] if row["id"] == ticket["current_submission"])
-    handoff = next(row for row in reversed(facts["handoff"]) if row["rev"] == ticket["spec_rev"])
-    return {"revision": ticket["spec_rev"], "candidate": candidate["digest"],
-            "todo": handoff["todo"], "question": handoff["question"]}
-
-
 def measure(root):
-    arms = prepare(root)
-    expected = json.loads((root / "answer.json").read_text())
+    sender_times = {}
+    arms = prepare(root, sender_times)
     results = {}
     for arm, paths in arms.items():
-        start = time.perf_counter()
-        response = recover(paths)
-        elapsed = time.perf_counter() - start
-        results[arm] = {"correct": response == expected, "elapsed_seconds": elapsed,
-                        "within_600s": elapsed <= 600, "human_clarifications": 0,
-                        "files_read": len(paths), "response": response}
+        results[arm] = asyncio.run(interview(paths))
+        results[arm]["sender"] = sender_times[arm]
+    expected = json.loads((root / "answer.json").read_text())
+    for result in results.values():
+        grade(result, expected)
     return results
 
 
@@ -91,6 +95,8 @@ def main():
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
         result = measure(args.output or Path(temp))
+    if args.output:
+        (args.output / "report.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
     return 0 if all(row["correct"] and row["within_600s"] for row in result.values()) else 1
 
