@@ -53,3 +53,11 @@
 ### 切換執行者
 
 能力清單以 CLI 與版本為鍵，登記支援的輸入格式、resume 與取消方式。接手包帶 task_id、attempt_id、base、規格版、可寫範圍、產物摘要和未決問題。接手者在乾淨工作目錄先查版本再讀資料。基線與試驗組均傳同一份接手包；只將第二段的執行介面從本機假 CLI A 改為 B，每段 5 秒、輸出各限 64 KiB，超限停止。exit 非零優先記 error 並保留 parse_error 細節；exit 零但格式缺失才以 parse_error 結算。AC3 以不支援 resume 的 B 處理第二步，只讀接手包取得同一版本，缺少必要 artifact 即 blocked。
+
+## 接入任務隊列與 harness（整合待驗）
+
+每個外部 CLI 步驟對應一次有界 harness 呼叫，承接上游的邏輯工作鍵。04 的 DAG 節點若正好對應此步，兩者共用 task 與 attempt，adapter 不另入列。獨立線性流程以 run、step_id、固定輸入版本識別工作。worker 按已批准的 CLI／版本、參數模板、冷啟動或 resume 能力啟動程序，傳入獨立目錄；捕捉 exit、原始 stderr、限量 stdout 及測試收據。保留 CliResult v1，由外層回報附上世代、版本與產物摘要。
+
+驗收時令 A 超時、B 冷啟動接手已確認可重算的步驟。只有 B 的有效且可解析結果能推進；exit 0 但產物或必要測試收據缺失時停止。遇未知效果時先查回，owner 從收據能辨別解析失敗、測試失敗與舊世代拒收。[首個 DAG 呼叫方](../04-dag/SDD.md)
+
+帶不可重放動作時，啟動前先登記效果意圖；若 CLI 已啟動而 worker 在提交前崩潰，接手者只查證，啟動計數應維持一次。認領、產物提交、對帳與多機門檻見[共用執行契約](../../task-scheduler-lab/workflow-harness.md)。
