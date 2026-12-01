@@ -1,1 +1,3 @@
-請從 [Gatling PR #114](https://github.com/fallrising/gatling/pull/114) 的最新 head 接續 owner 審查。這是依 `178bf90b60d62789ea1fe36530149201376c90d0` 實作的十代理離線經濟試點。讀 `runs/10-agent-simulation/run.json` 與 `comparison.json`，依實驗 README 重跑 11 項測試及三組分工對照，並核對 PR 本文連結的 CI 與 head。請確認同 seed 重放、假時鐘來源行、七單履約與收據重放，以及三個新增回歸案例，將審查結果回報給 owner 決定是否合併。
+十代理經濟試點已驗收。[PR #114](https://github.com/fallrising/gatling/pull/114) 的 head 為 `c28d244c7a440c3c9aa5e911e3ca693964cb33e3`，已於 `3f9517f46192ca387abf75e594ae0ea4de6d440a` 合併至 main。[原版 CI](https://github.com/fallrising/gatling/actions/runs/46724531674)
+
+若 owner 要求複查，請在 fallrising/gatling 讀取 `runs/10-agent-simulation/run.json`。原分支是 `lab/10-agent-simulation`，設計來源為 `178bf90b60d62789ea1fe36530149201376c90d0`。依實驗 README 在新目錄重跑測試與固定對照，對照同一 run 目錄保存的 `comparison.json` 和七組事件日誌，回報重跑版本、測試結果與任何差異。
