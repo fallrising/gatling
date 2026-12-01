@@ -130,24 +130,25 @@ class SwarmTest(unittest.TestCase):
         )
 
     def test_shared_path_with_missing_peer_stays_pending(self):
-        for label, args, expected in [
-            ("budget", ["--budget", "10"], []),
-            ("crash", ["--crash", "t5"], ["t2", "t3", "t6", "t7"]),
-        ]:
-            with self.subTest(label=label):
-                self.root = self.root.parent / label
-                self.assertEqual(self.cli("--conflict", *args).returncode, 0)
-                report = swarm.read(self.root / "results/integration-report.json")
-                self.assertEqual([r["task_id"] for r in report["done"]], expected)
-                self.assertIn("t1", report["pending"])
-                self.assertIn("t4", report["pending"])
-                self.assertEqual(report["held_paths"], {swarm.SHARED: ["t5"]})
-                self.assertTrue((self.root / "candidates/t1/patch.json").is_file())
-                tree = swarm.read(self.root / "results/assembled.json")
-                self.assertEqual(tree[swarm.SHARED], {"version": 1})
-                self.assertEqual(self.cli("--resume-integration").returncode, 0)
-                replay = swarm.read(self.root / "results/integration-report.json")
-                self.assertEqual(replay["done"], report["done"])
+        for mode in ("flat", "tree"):
+            for label, args, expected in [
+                ("budget", ["--budget", "10"], []),
+                ("crash", ["--crash", "t5"], ["t2", "t3", "t6", "t7"]),
+            ]:
+                with self.subTest(mode=mode, label=label):
+                    self.root = self.root.parent / f"{mode}-{label}"
+                    self.assertEqual(self.cli("--mode", mode, "--conflict", *args).returncode, 0)
+                    report = swarm.read(self.root / "results/integration-report.json")
+                    self.assertEqual([r["task_id"] for r in report["done"]], expected)
+                    self.assertIn("t1", report["pending"])
+                    self.assertIn("t4", report["pending"])
+                    self.assertEqual(report["held_paths"], {swarm.SHARED: ["t5"]})
+                    self.assertTrue((self.root / "candidates/t1/patch.json").is_file())
+                    tree = swarm.read(self.root / "results/assembled.json")
+                    self.assertEqual(tree[swarm.SHARED], {"version": 1})
+                    self.assertEqual(self.cli("--resume-integration").returncode, 0)
+                    replay = swarm.read(self.root / "results/integration-report.json")
+                    self.assertEqual(replay["done"], report["done"])
 
     def test_edited_candidate_cannot_bypass_an_existing_outbox_id(self):
         for state in ("confirmed", "unknown"):
@@ -177,6 +178,54 @@ class SwarmTest(unittest.TestCase):
                     swarm.write(receipt, record)
                 self.assertEqual(self.cli("--resume-integration").returncode, 0)
                 self.assertEqual(len(swarm.read(report_path)["done"]), 8)
+
+    def test_invalid_candidate_refreshes_report_from_receipts(self):
+        for label, broken, missing_receipt in (
+            ("truncated", "{", True),
+            ("absent", None, False),
+            ("wrong_paths", "{}", False),
+            ("wrong_shape", '{"repo-1/package.json": null}', False),
+        ):
+            with self.subTest(label=label):
+                self.root = self.root.parent / label
+                self.assertEqual(self.cli().returncode, 0)
+                results = self.root / "results"
+                report_path = results / "integration-report.json"
+                done = swarm.read(report_path)["done"]
+                record = done[0]
+                candidate = self.root / record["patch_path"]
+                original = candidate.read_bytes()
+                assembled = (results / "assembled.json").read_bytes()
+                outbox = self.root / "outbox"
+                intents = {p.name: p.read_bytes() for p in outbox.iterdir()}
+                receipt = results / (record["submit_id"] + ".json")
+                if missing_receipt:
+                    receipt.unlink()
+                if broken is None:
+                    candidate.unlink()
+                else:
+                    candidate.write_text(broken)
+
+                replay = self.cli("--resume-integration")
+                self.assertEqual(replay.returncode, 1)
+                report = swarm.read(report_path)
+                self.assertEqual(report["status"], "export_unknown" if missing_receipt else "candidate_invalid")
+                self.assertIn("t1", report["candidate_errors"])
+                self.assertIsNone(report["global_fixture"])
+                self.assertEqual(report["unknown_submit_id"], record["submit_id"] if missing_receipt else None)
+                self.assertEqual(report["done"], done[1:] if missing_receipt else done)
+                self.assertEqual(report["pending"], ["t1"] if missing_receipt else [])
+                self.assertEqual({p.name: p.read_bytes() for p in outbox.iterdir()}, intents)
+                self.assertEqual((results / "assembled.json").read_bytes(), assembled)
+                self.assertEqual(receipt.exists(), not missing_receipt)
+
+                candidate.write_bytes(original)
+                if missing_receipt:
+                    self.assertEqual(self.cli("--resume-integration").returncode, 1)
+                    self.assertEqual(swarm.read(report_path)["status"], "export_unknown")
+                    swarm.write(receipt, record)
+                self.assertEqual(self.cli("--resume-integration").returncode, 0)
+                self.assertEqual(swarm.read(report_path)["done"], done)
 
     def test_invalid_graph_rejected_before_launch(self):
         self.tasks[0]["deps"] = ["t4"]

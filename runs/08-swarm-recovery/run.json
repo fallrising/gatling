@@ -5,15 +5,36 @@
   "source_sha": "902f4eb15b9852aa6e4924c9928cf1f000f255c7",
   "branch": "lab/08-swarm-recovery",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T19:44:28.050644+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:46:04.858750+00:00",
   "conditions": {
     "variable": "分別重現候選無法讀取時的恢復，以及不同規劃模式下缺少共用路徑寫入者。",
     "fixed": "沿用八件離線 fixture、既有 CLI 和 outbox 格式。",
     "context": "承接 #109 合併後的獨立複核。"
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/08-swarm -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/08-swarm/test_swarm.py"
+      ],
+      "summary": "修正前六個子案例失敗；修正後 11 項測試全過，含恢復、重試及兩種規劃模式。"
+    },
+    {
+      "command": "在基準與送審版本用相同 tasks.jsonl 各跑 README 的五組 CLI，比對退出碼與輸出目錄的所有 JSON，排除 planning_ns 與 timings_ns。",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/08-swarm/README.md",
+        "runs/08-swarm/observations.json"
+      ],
+      "summary": "flat/tree/low/crash/conflict 分別比對 29/29/8/23/13 個 JSON 檔案；退出碼依序為 0/0/0/0/1。"
+    }
+  ],
+  "outcome": {
+    "recovery": "截斷候選與遺失回執會更新報告為 7 件已確認、1 件待查；還原兩者後再取得 8 件結果。",
+    "shared_paths": "兩種規劃模式在衝突加低預算時都提交 0 件，t5 崩潰時只提交 4 件獨立工作。"
+  },
+  "human_decision": "審查本輪修正並決定是否合併。",
+  "next_prompt": "runs/08-swarm-recovery/next.md"
 }

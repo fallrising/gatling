@@ -1,0 +1,1 @@
+請複核 fallrising/gatling 的 lab/08-swarm-recovery 工作分支，以 902f4eb15b9852aa6e4924c9928cf1f000f255c7 為基準。從 runs/08-swarm-recovery/run.json 取得驗收紀錄，核對候選截斷加回執遺失會更新權威報告，以及平面和兩層規劃會保留缺少寫入者的共用路徑。請重跑 08-swarm CLI 回歸並向 owner 回報是否可合併。
