@@ -1,0 +1,18 @@
+{
+  "run_id": "06-peer-handoff",
+  "case_id": "06-peer-handoff",
+  "plan": "plans/orchestration-designs/06-peer-handoff/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/06-peer-handoff",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:56:33.174873+00:00",
+  "conditions": {
+    "variable": "direct or mediated delivery",
+    "fixed": "two local SQLite peers, same synthetic contract messages, permissions and 32-message/30-second topic budget"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
