@@ -1,0 +1,18 @@
+{
+  "run_id": "harness-execution-contract",
+  "case_id": "eleven-sdd-queue-harness",
+  "plan": "plans/task-scheduler-lab/README.md",
+  "source_sha": "bb284c93c5cc34a618b62f0f1c26879a676f09a5",
+  "branch": "docs/harness-execution-contract",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T19:41:23.921506+00:00",
+  "conditions": {
+    "scope": "Update 10 orchestration SDDs and Grok board SDD with job boundaries, worker/harness responsibilities, failure criteria and scale-out. Document milestone only.",
+    "review": "One bounded text-only architecture consultation with Claude Code Opus 5.5 then one agy Neon product consultation, up to 4 minutes each. Independent final document review. No nested agents."
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": "runs/harness-execution-contract/next.md"
+}
