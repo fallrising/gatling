@@ -1,0 +1,1 @@
+請從 [Gatling PR #114](https://github.com/fallrising/gatling/pull/114) 的最新 head 接續 owner 審查。這是依 `178bf90b60d62789ea1fe36530149201376c90d0` 實作的十代理離線經濟試點。讀 `runs/10-agent-simulation/run.json` 與 `comparison.json`，依實驗 README 重跑 11 項測試及三組分工對照，並核對 PR 本文連結的 CI 與 head。請確認同 seed 重放、假時鐘來源行、七單履約與收據重放，以及三個新增回歸案例，將審查結果回報給 owner 決定是否合併。

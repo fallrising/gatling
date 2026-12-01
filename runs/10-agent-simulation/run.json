@@ -1,0 +1,52 @@
+{
+  "run_id": "10-agent-simulation",
+  "case_id": "10-agent-simulation",
+  "plan": "plans/orchestration-designs/10-agent-simulation/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/10-agent-simulation",
+  "owner": "Codex",
+  "status": "in_review",
+  "conditions": {
+    "fixed": "Offline ten-agent economy, seed 42, frozen integer-valued decisions",
+    "variable": "Policy selection at two paired seats"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/10-agent-simulation -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/10-agent-simulation/test_simulation.py"
+      ],
+      "summary": "11 experiment tests passed locally. Three added regressions reproduced on 3fb6dfca4754852ee5af46c8efdf0dde2fb4c436: stale prefix receipt falsely confirmed, null frozen value raised TypeError, ill-formed receipt aborted the tick. Each now passes through the receipt CLI or the frozen engine."
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/10-agent-simulation/experiment.py run NEW_DIRECTORY",
+      "exit_code": 0,
+      "paths": [
+        "runs/10-agent-simulation/comparison.json",
+        "runs/10-agent-simulation/evidence/hand/events.jsonl"
+      ],
+      "summary": "After the repairs, the run CLI reproduced all seven archived events logs, all seven decision-source logs and comparison.json byte for byte. Receipt CLI confirmed the complete hash in both live and exported directories."
+    },
+    {
+      "command": "Repository worker test suites for queue, ops and simulator",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6, 24 and 12 regression tests passed."
+    }
+  ],
+  "updated_at": "2026-12-01T19:16:49.288288+00:00",
+  "outcome": {
+    "ac1": "Both seed-42 baseline hashes c555043539d0f06a6f8cb6a7c19f5ced75be69402166d4f4b687275bf24463af.",
+    "ac2": "Clock 100/200 traded 1/2 units. Distinct hashes; REPRODUCIBILITY_BROKEN first at tick 2, agent 0, simulation.py:25 clock_units.",
+    "ac3": "7 of 10 fulfilled, 3 stockouts, 1 replay rejected. Replaying a settled trade preserves all balances and order fills (80 points total).",
+    "comparison": "Fixed 5/10, paired 6/10, swapped 5/10. Synthetic policies at seed 42.",
+    "crash": "Missing key, changed rules or changed view stop before committing a partial tick; process exit and torn JSONL recover the committed prefix. External receipt unknown stops.",
+    "limit": "Nonconverging run requested 1001 ticks, stopped at 1000 with 10000 wait actions and verified partial-log SHA-256."
+  },
+  "human_decision": "Recommend merging this offline pilot. No outstanding specification or acceptance decisions. Owner approval is pending.",
+  "next_prompt": "runs/10-agent-simulation/next.md",
+  "pull_request": "https://github.com/fallrising/gatling/pull/114"
+}
