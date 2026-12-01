@@ -1,0 +1,17 @@
+test_only_wakeup_changes (test_durable.ComparisonTest.test_only_wakeup_changes) ... ok
+test_ac1_kill_and_restart (test_durable.ProtocolTest.test_ac1_kill_and_restart) ... ok
+test_ac2_unknown_after_apply_survives_replay (test_durable.ProtocolTest.test_ac2_unknown_after_apply_survives_replay) ... ok
+test_concurrent_replays (test_durable.ProtocolTest.test_concurrent_replays) ... ok
+test_empty_and_conflicting_delivery (test_durable.ProtocolTest.test_empty_and_conflicting_delivery) ... ok
+test_five_second_watchdog_reaps_stopped_worker (test_durable.ProtocolTest.test_five_second_watchdog_reaps_stopped_worker) ... ok
+test_lookup_unknown_blocks_send_and_later_events (test_durable.ProtocolTest.test_lookup_unknown_blocks_send_and_later_events) ... ok
+test_lost_reply_and_revision_scoped_acceptance (test_durable.ProtocolTest.test_lost_reply_and_revision_scoped_acceptance) ... ok
+test_outbox_failure_rolls_back_checkpoint_and_consumption (test_durable.ProtocolTest.test_outbox_failure_rolls_back_checkpoint_and_consumption) ... ok
+test_receiver_idempotence_and_payload_mismatch (test_durable.ProtocolTest.test_receiver_idempotence_and_payload_mismatch) ... ok
+test_reconcile_kill_after_receiver_commit (test_durable.ProtocolTest.test_reconcile_kill_after_receiver_commit) ... ok
+test_stale_worker_exits_without_consuming_its_event (test_durable.ProtocolTest.test_stale_worker_exits_without_consuming_its_event) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.839s
+
+OK

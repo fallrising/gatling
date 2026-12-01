@@ -1,0 +1,1 @@
+請審查 fallrising/gatling 的 lab/07-durable-wakeup 分支與對應 Draft PR。這次實驗用兩個本機 SQLite 資料庫重放 CI 失敗，檢查中斷後效果是否只生效一次，以及無法查回時是否停待人工。請讀 plans/orchestration-designs/07-durable-wakeup/SDD.md、該目錄 README 與 runs/07-durable-wakeup/replay.json，重跑該目錄的 python3 -B -m unittest -v，核對最新 head 的 CI，再於本次對話回報 AC1、AC2、兩臂空跑與處理延遲，以及是否建議 owner 接受這個離線實驗。

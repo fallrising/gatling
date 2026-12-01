@@ -5,14 +5,36 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/07-durable-wakeup",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T18:57:12.993761+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:01:49.012993+00:00",
   "conditions": {
     "variable": "Polling or enqueue-triggered wake",
     "fixed": "Same ten offline CI traces over two simulated days, SQLite protocol, fault points and budgets"
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
-  "next_prompt": null
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -v -s plans/orchestration-designs/07-durable-wakeup",
+      "exit_code": 0,
+      "paths": [
+        "runs/07-durable-wakeup/tests.txt"
+      ]
+    },
+    {
+      "command": "python3 -B plans/orchestration-designs/07-durable-wakeup/replay.py",
+      "exit_code": 0,
+      "paths": [
+        "runs/07-durable-wakeup/replay.json"
+      ]
+    }
+  ],
+  "outcome": {
+    "tests_passed": 12,
+    "ac1": "Revision 1 survived SIGKILL, one receiver effect after replay.",
+    "ac2": "Manual hold persisted across replay, one send, two lookups, no acceptance.",
+    "poll_empty": 25,
+    "enqueue_empty": 0,
+    "owner_acceptances": 0
+  },
+  "human_decision": "Owner review of offline protocol and comparison pending.",
+  "next_prompt": "runs/07-durable-wakeup/next.md"
 }

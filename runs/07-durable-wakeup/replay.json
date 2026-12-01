@@ -1,0 +1,208 @@
+{
+  "poll": {
+    "runs": 40,
+    "empty": 25,
+    "status": {
+      "confirmed": 8,
+      "manual": 2
+    },
+    "effects": 9,
+    "sends": 9,
+    "accepted": 0,
+    "processed": 10,
+    "latency_minutes": {
+      "failure-01": 65,
+      "failure-02": 4,
+      "failure-03": 71,
+      "failure-04": 54,
+      "failure-05": 51,
+      "failure-06": 59,
+      "failure-07": 60,
+      "failure-08": 45,
+      "failure-09": 19,
+      "failure-10": 37
+    },
+    "median_minutes": 52.5,
+    "max_minutes": 71,
+    "receipts": [
+      [
+        72,
+        "failure-01",
+        "confirmed"
+      ],
+      [
+        216,
+        "failure-02",
+        "killed"
+      ],
+      [
+        360,
+        "failure-02",
+        "confirmed"
+      ],
+      [
+        576,
+        "failure-03",
+        "manual"
+      ],
+      [
+        720,
+        "failure-03",
+        "manual"
+      ],
+      [
+        864,
+        "failure-04",
+        "confirmed"
+      ],
+      [
+        1152,
+        "failure-05",
+        "confirmed"
+      ],
+      [
+        1224,
+        "failure-05",
+        "confirmed"
+      ],
+      [
+        1512,
+        "failure-06",
+        "confirmed"
+      ],
+      [
+        1800,
+        "failure-07",
+        "killed"
+      ],
+      [
+        1944,
+        "failure-07",
+        "confirmed"
+      ],
+      [
+        2160,
+        "failure-08",
+        "manual"
+      ],
+      [
+        2304,
+        "failure-08",
+        "manual"
+      ],
+      [
+        2520,
+        "failure-09",
+        "confirmed"
+      ],
+      [
+        2808,
+        "failure-10",
+        "confirmed"
+      ]
+    ]
+  },
+  "enqueue": {
+    "runs": 15,
+    "empty": 0,
+    "status": {
+      "confirmed": 8,
+      "manual": 2
+    },
+    "effects": 9,
+    "sends": 9,
+    "accepted": 0,
+    "processed": 10,
+    "latency_minutes": {
+      "failure-01": 0,
+      "failure-02": 0,
+      "failure-03": 0,
+      "failure-04": 0,
+      "failure-05": 0,
+      "failure-06": 0,
+      "failure-07": 0,
+      "failure-08": 0,
+      "failure-09": 0,
+      "failure-10": 0
+    },
+    "median_minutes": 0.0,
+    "max_minutes": 0,
+    "receipts": [
+      [
+        7,
+        "failure-01",
+        "confirmed"
+      ],
+      [
+        212,
+        "failure-02",
+        "killed"
+      ],
+      [
+        356,
+        "failure-02",
+        "confirmed"
+      ],
+      [
+        505,
+        "failure-03",
+        "manual"
+      ],
+      [
+        650,
+        "failure-03",
+        "manual"
+      ],
+      [
+        810,
+        "failure-04",
+        "confirmed"
+      ],
+      [
+        1101,
+        "failure-05",
+        "confirmed"
+      ],
+      [
+        1102,
+        "failure-05",
+        "confirmed"
+      ],
+      [
+        1453,
+        "failure-06",
+        "confirmed"
+      ],
+      [
+        1740,
+        "failure-07",
+        "killed"
+      ],
+      [
+        1890,
+        "failure-07",
+        "confirmed"
+      ],
+      [
+        2115,
+        "failure-08",
+        "manual"
+      ],
+      [
+        2259,
+        "failure-08",
+        "manual"
+      ],
+      [
+        2501,
+        "failure-09",
+        "confirmed"
+      ],
+      [
+        2771,
+        "failure-10",
+        "confirmed"
+      ]
+    ]
+  }
+}

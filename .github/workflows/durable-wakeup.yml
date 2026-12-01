@@ -1,0 +1,18 @@
+name: Durable wakeup experiment
+on:
+  pull_request:
+    paths:
+      - 'plans/orchestration-designs/07-durable-wakeup/**'
+      - 'runs/07-durable-wakeup/**'
+      - '.github/workflows/durable-wakeup.yml'
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -v -s plans/orchestration-designs/07-durable-wakeup
