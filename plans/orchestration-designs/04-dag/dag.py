@@ -125,8 +125,7 @@ def states(db, run_id):
 def claim(db, run_id, plan, policy):
     with transaction(db):
         current = states(db, run_id)
-        if "waiting" in current.values() or list(current.values()).count("running") >= LIMIT:
-            return None
+        can_launch = "waiting" not in current.values() and list(current.values()).count("running") < LIMIT
         by_id = {node.id: node for node in plan.nodes}
         order = plan.order if policy == "dag" else by_id
         for node_id in order:
@@ -141,7 +140,7 @@ def claim(db, run_id, plan, policy):
                            (run_id, node.id))
                 current[node.id] = "skipped"
                 continue
-            if policy == "dag" and any(state != "succeeded" for state in deps):
+            if not can_launch or (policy == "dag" and any(state != "succeeded" for state in deps)):
                 continue
             attempt = db.execute("""UPDATE step SET state='running', attempt=attempt+1, detail=NULL
                 WHERE runId=? AND nodeId=? AND state='pending' RETURNING attempt""",

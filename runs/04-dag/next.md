@@ -1,1 +1,1 @@
-請在 fallrising/gatling 的 lab/04-dag 分支審查 04 有界 DAG 實驗。基準為 178bf90b60d62789ea1fe36530149201376c90d0。先讀 runs/04-dag/run.json 與 comparison.json，再依 plans/orchestration-designs/04-dag/README.md 重跑測試與八組配對案例。唯一任務是核對 AC1–AC3、實際錯序啟動數及人工驗收狀態，在對話回報差異，交由 owner 決定是否合併。
+請到 fallrising/gatling 的 lab/04-dag 分支審查 #113 合併後的失敗傳遞修正。原始設計基準 178bf90b60d62789ea1fe36530149201376c90d0，本次修正從 f15b571cb8a6975d7db66e857316c9392a799619 接續。請讀 runs/04-dag/run.json，重跑 04-dag 的 11 項測試及八組固定對照，核對 B 等待時 C、D 是否跳過、是否有新啟動，以及原比較報表的差異。向 owner 回報修正是否可合併。
