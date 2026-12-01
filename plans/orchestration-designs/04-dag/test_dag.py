@@ -151,6 +151,26 @@ class DagTest(unittest.TestCase):
             run = dag.execute(self.root, "demo", plan, "dag")
         self.assertTrue(all(s["state"] == "succeeded" for s in run["steps"].values()))
 
+    def test_failure_propagates_while_another_confirmation_is_pending(self):
+        self.compile(graph([("A", "", "timeout"), ("B", "", "timeout"),
+                            ("C", "AB", "ok"), ("D", "C", "ok"), ("E", "", "ok")]))
+        run = self.cli("run", self.path, self.root, "demo", expected=2)
+        self.assertEqual([run["steps"][n]["state"] for n in "AB"], ["waiting", "waiting"])
+
+        self.cli("confirm", self.root, "demo", "A", 1, "failed")
+        run = self.cli("resume", self.path, self.root, "demo", expected=2)
+        self.assertEqual({n: s["state"] for n, s in run["steps"].items()},
+                         dict(A="failed", B="waiting", C="skipped", D="skipped", E="pending"))
+        self.assertEqual(sorted(p.name for p in self.folder.glob("*.start.json")),
+                         ["A.1.start.json", "B.1.start.json"])
+
+        self.cli("confirm", self.root, "demo", "B", 1, "succeeded")
+        run = self.cli("resume", self.path, self.root, "demo", expected=2)
+        self.assertEqual(run["steps"]["E"]["state"], "succeeded")
+        self.assertEqual(sorted(p.name for p in self.folder.glob("*.start.json")),
+                         ["A.1.start.json", "B.1.start.json", "E.1.start.json"])
+        self.assertIsNone(run["owner"])
+
     def test_timeout_stops_until_confirmation(self):
         plan = self.compile(graph([("A", "", "timeout"), ("B", "A", "ok")]))
         run = dag.execute(self.root, "demo", plan, "dag")
