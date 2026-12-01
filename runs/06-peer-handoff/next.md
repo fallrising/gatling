@@ -1,0 +1,1 @@
+在 fallrising/gatling 的 lab/06-peer-handoff 分支複驗兩個本機節點的契約交接。起點是 178bf90b60d62789ea1fe36530149201376c90d0。請先讀 runs/06-peer-handoff/run.json，再按同目錄 README.md 在空目錄重跑測試與兩組對照，回報重送是否只套用一次、同票是否只交接一次、分票是否保留舊 holder，以及比較檔和交接文件能否逐位元重現。

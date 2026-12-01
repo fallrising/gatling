@@ -5,14 +5,47 @@
   "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
   "branch": "lab/06-peer-handoff",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T18:56:33.174873+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:01:47.122194+00:00",
   "conditions": {
     "variable": "direct or mediated delivery",
     "fixed": "two local SQLite peers, same synthetic contract messages, permissions and 32-message/30-second topic budget"
   },
-  "evidence": [],
-  "outcome": null,
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s runs/06-peer-handoff -v",
+      "exit_code": 0,
+      "paths": [
+        "runs/06-peer-handoff/test_handoff.py"
+      ],
+      "summary": "13 tests passed, including AC1, AC2, crash rollback, restart, concurrent finalize and both limits"
+    },
+    {
+      "command": "python3 -B runs/06-peer-handoff/replay.py <empty directory>",
+      "exit_code": 0,
+      "paths": [
+        "runs/06-peer-handoff/evidence/comparison.json",
+        "runs/06-peer-handoff/evidence/handoff.md"
+      ]
+    },
+    {
+      "command": "Repository worker CI test commands",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "Queue 6, ops 24, simulator 12 passed locally"
+    }
+  ],
+  "outcome": {
+    "agreement": "both routes produce the same certificate and activate beta",
+    "split": "both routes remain undecided with alpha as holder",
+    "intermediary_forwards": {
+      "mediated": 8,
+      "direct": 0
+    },
+    "latency": "simulated 1 ms/hop"
+  },
   "human_decision": null,
-  "next_prompt": null
+  "next_prompt": "runs/06-peer-handoff/next.md"
 }
