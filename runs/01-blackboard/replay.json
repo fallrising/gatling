@@ -12,13 +12,13 @@
       "accepted": false
     },
     "status": "answered",
-    "elapsed_seconds": 0.017225500661879778,
+    "elapsed_seconds": 0.016989993397146463,
     "within_600s": true,
     "clarification_count": 0,
     "sender": {
-      "handoff_seconds": 0.0002283770591020584,
-      "packet_seconds": 0.0003559761680662632,
-      "total_seconds": 0.0005843532271683216
+      "handoff_seconds": 0.0002630772069096565,
+      "packet_seconds": 0.0004205540753901005,
+      "total_seconds": 0.000683631282299757
     },
     "fields_correct": {
       "revision": true,
@@ -42,13 +42,13 @@
       "accepted": false
     },
     "status": "answered",
-    "elapsed_seconds": 0.016281310934573412,
+    "elapsed_seconds": 0.016576286870986223,
     "within_600s": true,
     "clarification_count": 0,
     "sender": {
-      "handoff_seconds": 0.0002283770591020584,
-      "packet_seconds": 0.00047523388639092445,
-      "total_seconds": 0.0007036109454929829
+      "handoff_seconds": 0.0002630772069096565,
+      "packet_seconds": 0.0006839721463620663,
+      "total_seconds": 0.0009470493532717228
     },
     "fields_correct": {
       "revision": true,

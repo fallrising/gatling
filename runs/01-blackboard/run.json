@@ -6,11 +6,11 @@
   "branch": "lab/01-blackboard",
   "owner": "Codex",
   "status": "in_review",
-  "updated_at": "2026-12-01T19:08:18.867039+00:00",
+  "updated_at": "2026-12-01T19:14:32.393436+00:00",
   "conditions": {
     "variable": "兩份工作紀錄或一份共享工單",
     "fixed": "同一狀態快照、兩個合成 repo、測試時鐘、兩名 worker，各組十分鐘上限",
-    "tools": "Codex、Python 標準函式庫、SQLite、兩個獨立的離線 mock 接手程序。",
+    "tools": "Codex、Python、SQLite、本機 mock、Claude Code 2.1.333；實跑兩組均回報 claude-haiku-5-5。",
     "context": "沿用 PR #105 的本機實驗，依 owner 要求把交接對照、五欄評分與計時納入自動測試。"
   },
   "evidence": [
@@ -24,7 +24,7 @@
         "plans/orchestration-designs/01-blackboard/mock_receiver.py",
         "plans/orchestration-designs/01-blackboard/moderator.py"
       ],
-      "summary": "14 tests passed，包含 6 個自動主持測試。"
+      "summary": "15 tests passed；包含 Claude CLI 輸入隔離與補述協定的離線測試。"
     },
     {
       "command": "python3 -B plans/orchestration-designs/01-blackboard/replay.py",
@@ -34,13 +34,22 @@
         "runs/01-blackboard/replay.json"
       ],
       "summary": "兩組均在 600 秒內答對五項；實際耗時、補述與交出方計時見 replay.json。"
+    },
+    {
+      "command": "以臨時主持程式對 replay.py --output 的同一批材料執行兩次獨立的 claude -p --model haiku。可重跑入口為 claude_trial.py <trial-dir> --model haiku。",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/claude_trial.py",
+        "runs/01-blackboard/claude-report.json"
+      ],
+      "summary": "兩組各一個真實回答，皆 5/5、零補述。基線 3.387 秒，共享 3.061 秒。"
     }
   ],
   "outcome": {
     "AC1": "兩個同步 claim 僅一方成功，另一方 busy。",
     "AC2": "舊世代、偽造世代和錯誤持有者的 append、submit、handoff 均被拒絕；前後快照相同。",
-    "AC3": "兩組 mock 各自只取得該組交接資料；五欄相符，正確識別目前候選尚未接受。",
-    "limitations": "交出方只量測自動寫入及資料製作；真人與 LLM 的閱讀、撰寫、補述成本尚未量測。"
+    "AC3": "兩組 mock 及兩組真實 Claude 接手皆答對五項；候選已提交、尚未接受。",
+    "limitations": "每種呈現方式各一次 LLM 接手，提示中提供完整的該組材料；未量測自行探索檔案、真人交接或人工整理成本。"
   },
   "human_decision": "審閱實驗實作與離線驗證結果。",
   "next_prompt": "runs/01-blackboard/next.md"

@@ -1,10 +1,12 @@
 import asyncio
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import claude_trial
 from moderator import grade, interview
 from replay import measure, prepare
 
@@ -47,6 +49,32 @@ class ModeratedHandoffTest(unittest.TestCase):
             self.assertEqual(result["response"]["revision"], "r2")
             self.assertFalse(result["fields_correct"]["revision"])
             self.assertFalse(result["correct"])
+
+    def test_claude_receiver_sends_one_packet_and_handles_clarification(self):
+        arms = prepare(self.root)
+        answer = {"revision": "from receiver"}
+        events = iter([{"clarify": "Which candidate?"}, {"answer": answer}])
+
+        def invoke(command, **kwargs):
+            self.assertEqual(command[command.index("--tools") + 1], "")
+            self.assertIn("--no-session-persistence", command)
+            payload = json.loads(kwargs["input"])
+            self.assertEqual(set(payload), {"packet", "clarifications"})
+            self.assertEqual(set(payload["packet"]), {"api.json", "frontend.json"} | {
+                "artifacts/" + entry.name for entry in (arms["baseline"][0].parent / "artifacts").iterdir()
+            })
+            self.assertEqual(list(Path(kwargs["cwd"]).iterdir()), [])
+            self.assertGreater(kwargs["timeout"], 0)
+            event = next(events)
+            self.assertEqual(len(payload["clarifications"]), int("answer" in event))
+            envelope = {"is_error": False, "result": json.dumps(event)}
+            return subprocess.CompletedProcess(command, 0, stdout=json.dumps(envelope), stderr="")
+
+        with patch("claude_trial.subprocess.run", side_effect=invoke):
+            result = claude_trial.receive(arms["baseline"], "haiku")
+        self.assertEqual(result["response"], answer)
+        self.assertEqual(result["clarification_count"], 1)
+        self.assertEqual(result["status"], "answered")
 
     def test_only_assigned_packet_delivered_to_each_receiver(self):
         arms = prepare(self.root)

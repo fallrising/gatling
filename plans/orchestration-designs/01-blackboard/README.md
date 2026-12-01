@@ -22,6 +22,17 @@ python3 -B plans/orchestration-designs/01-blackboard/replay.py
 
 要保存材料與 `report.json`，可在第二個命令加上 `--output /tmp/blackboard-trial`，指定空目錄。若另做真人接手，只交付 `baseline/` 或 `shared/REQ-A/` 其中之一，主持人保管 `answer.json` 和報告。每位接手者限時十分鐘；如需競領，每人最多嘗試兩次，無進展即交還 owner。
 
+## 用真實 LLM 接手
+
+以下兩個命令先產生固定材料與 mock 報告，再以已登入的 Claude Code CLI 跑一次相同對照。第一個命令需要一個空的輸出目錄。第二個命令會將合成材料送往模型服務；CI 平時只跑離線測試。
+
+```sh
+python3 -B plans/orchestration-designs/01-blackboard/replay.py --output /tmp/blackboard-llm-trial
+python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/blackboard-llm-trial --model haiku
+```
+
+每組以全新對話取得該組紀錄和候選檔的文字，使用相同提示，關閉工具及歷史對話載入。若模型要求補述，主持人重送該組材料與該組已發生的問答，計時沿用同一個十分鐘期限。兩組結束後才讀取答案評分。`claude-report.json` 保存逐欄結果、原始回答與 CLI 用量。接手耗時包含 CLI 啟動及網路往返；交出方沿用製作這批材料時的量測。
+
 ## 工單怎麼讀
 
 在共享組打開 `ticket.json`，從 `ticket.current_submission` 找到對應的 submission，依 digest 開啟同目錄的 `artifacts/<digest>`。這份候選清單包含兩個 repo 的 commit。當前規格的最後一筆 handoff 記錄決策脈絡、成果引用、下一步與待決問題。`acceptance` 保存複查者接受的提交。`outbox` 可查本機操作是否等待確認。
