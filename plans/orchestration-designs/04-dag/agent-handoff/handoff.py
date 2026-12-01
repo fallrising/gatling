@@ -131,6 +131,10 @@ def execute(state, base=None, *, interrupt_after_build=False):
         graph = plan(base)
         if git(REPO, "rev-parse", "--verify", base + "^{commit}") != base:
             raise ValueError("missing base commit")
+        if git(REPO, "ls-tree", base, "--", TARGET):
+            raise ValueError("the base already contains the delivery target")
+        if not git(REPO, "ls-tree", base, "--", TARGET.with_name("test_waiting.py")).startswith("100644 blob "):
+            raise ValueError("the base is missing test_waiting.py")
         state.mkdir(mode=0o700, parents=True, exist_ok=False)
     with dag.coordinator(state), closing(dag.connect(state, fresh)) as db:
         if fresh:

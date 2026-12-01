@@ -130,6 +130,16 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(handoff.execute(self.state), status)
         self.assertEqual(self.calls(), [build, verify])
 
+    def test_existing_delivery_rejected_before_agent_launch(self):
+        (self.repo / handoff.TARGET).write_text("already delivered")
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-qm", "Already delivered")
+        with self.assertRaisesRegex(ValueError, "already contains"):
+            handoff.execute(self.state, self.git(self.repo, "rev-parse", "HEAD"))
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.call_log.exists())
+
     def test_clean_verifier_and_completed_resume(self):
         self.assert_completed_once(handoff.execute(self.state, self.base))
 

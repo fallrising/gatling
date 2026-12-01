@@ -2,11 +2,11 @@
 
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import signal
 import subprocess
+from pathlib import Path
 
 
 MODEL = "gpt-6.2-sol"
@@ -80,7 +80,11 @@ def _attestation(events_path: Path, role: str, cwd: Path) -> dict:
                 and _test_command_matches(item.get("command"), cwd)
             ):
                 exit_code = item.get("exit_code")
-                if item.get("status") != "completed" or type(exit_code) is not int or exit_code != 0:
+                if (
+                    item.get("status") != "completed"
+                    or type(exit_code) is not int
+                    or exit_code != 0
+                ):
                     raise RuntimeError("Codex verify reported a failed test command")
                 passed_test = True
     if session is None or not completed:
@@ -106,7 +110,8 @@ def call_agent(cwd: Path, role: str, prompt: str, evidence_dir: Path) -> dict:
     events_path = evidence_dir / f"{role}.events.jsonl"
     stderr_path = evidence_dir / f"{role}.stderr.log"
     argv = [
-        "timeout", "-k", "5s", "180s",
+        # Kill the process group even if a descendant ignores SIGTERM.
+        "timeout", "--signal=KILL", "-k", "5s", "180s",
         "codex", "-a", "never", "--no-daemon",
         "--disable", "multi_agent", "--disable", "multi_agent_v2",
         "--disable", "apps", "--disable", "plugins", "--disable", "hooks",
@@ -140,4 +145,7 @@ def call_agent(cwd: Path, role: str, prompt: str, evidence_dir: Path) -> dict:
         raise RuntimeError(f"Codex {role} exceeded the 180-second host deadline")
     if process.returncode != 0:
         raise RuntimeError(f"Codex {role} exited with status {process.returncode}")
-    return _attestation(events_path, role, cwd)
+    try:
+        return _attestation(events_path, role, cwd)
+    except OSError:
+        raise RuntimeError(f"Codex {role} could not read its local events") from None
