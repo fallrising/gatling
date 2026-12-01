@@ -5,14 +5,42 @@
   "source_sha": "101ff313dc398cf4e33faf48f72c14135219579b",
   "branch": "lab/grok-board-assistant-pilot",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-01T19:33:09.860367+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:43:10.752057+00:00",
   "conditions": {
     "design_sha": "83caa22de8637d08f4b461a89f8522f84f1d55a0",
     "variable": "Poll only versus poll plus verified events. Single host, independent SQLite connections, ten synthetic cards, fixed clock and offline approvals."
   },
-  "evidence": [],
-  "outcome": null,
-  "human_decision": null,
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s simulator",
+      "exit_code": 0,
+      "paths": [
+        "simulator/test_board_assistant.py"
+      ],
+      "summary": "50 passed, including 38 board-assistant cases."
+    },
+    {
+      "command": "PYTHONPATH=simulator python3 -B -m board_assistant.replay",
+      "exit_code": 0,
+      "paths": [
+        "runs/grok-board-assistant-pilot/comparison.json"
+      ],
+      "summary": "Two independent 180-second synthetic traces."
+    },
+    {
+      "command": "Gatling milestone CI queue and ops unittest commands",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6 queue and 24 ops tests passed."
+    }
+  ],
+  "outcome": {
+    "scope": "Single-host offline AC1–AC6 fixtures passed.",
+    "report": "runs/grok-board-assistant-pilot/README.md"
+  },
+  "human_decision": "Review the offline pilot and fixture evidence.",
   "next_prompt": "runs/grok-board-assistant-pilot/next.md"
 }

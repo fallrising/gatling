@@ -1,0 +1,88 @@
+{
+  "poll": {
+    "observed_until": 180,
+    "latency": [
+      {
+        "key": [
+          17,
+          "issue",
+          101,
+          53
+        ],
+        "mention_to_draft": 53,
+        "draft_to_approval": 27,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/101#reply-1"
+      },
+      {
+        "key": [
+          17,
+          "issue",
+          102,
+          53
+        ],
+        "mention_to_draft": 43,
+        "draft_to_approval": 27,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/102#reply-2"
+      }
+    ],
+    "metrics": {
+      "source_reads": 90,
+      "model_calls": 2
+    },
+    "private_counts": {
+      "gap": 1,
+      "ok": 8,
+      "owner": 1,
+      "unknown": 0
+    },
+    "human_approvals": 2,
+    "reservations": 2,
+    "public_replies": 2,
+    "unknown_requests": []
+  },
+  "poll_and_event": {
+    "observed_until": 180,
+    "latency": [
+      {
+        "key": [
+          17,
+          "issue",
+          101,
+          53
+        ],
+        "mention_to_draft": 3,
+        "draft_to_approval": 77,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/101#reply-1"
+      },
+      {
+        "key": [
+          17,
+          "issue",
+          102,
+          53
+        ],
+        "mention_to_draft": 43,
+        "draft_to_approval": 27,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/102#reply-2"
+      }
+    ],
+    "metrics": {
+      "source_reads": 92,
+      "model_calls": 2
+    },
+    "private_counts": {
+      "gap": 1,
+      "ok": 8,
+      "owner": 1,
+      "unknown": 0
+    },
+    "human_approvals": 2,
+    "reservations": 2,
+    "public_replies": 2,
+    "unknown_requests": []
+  }
+}

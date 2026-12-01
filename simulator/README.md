@@ -48,3 +48,7 @@ python3 simulator/approval.py --compare runs/011-operation-approval/transcript.j
 案例中的 actor_id 是模擬 GitHub 提供的身分欄位，owner 與 Bot 使用不同 ID。actor_id 不從留言文字解析。工作包綁定 repo、PR、head、主機、服務、動作與健康檢查；每次改版產生新編號，人以「核定 op-…」批准具體版本。每筆事件重新連線到案例專屬 SQLite ledger，以交易核對當前版本並認領。收據記錄實際獲准的計畫與留言 ID。本輪的模擬效果止於建立收據，沒有服務執行器。
 
 [案例](approval-cases.json) · [結果、限制與下輪交接](../runs/011-operation-approval/README.md)
+
+## Grok 看板助手單機試點
+
+十張卡、私人總覽、原串草稿及單次送審使用獨立程序和 SQLite。執行方式、兩組延遲及故障收據見[試點結果](../runs/grok-board-assistant-pilot/README.md)。
