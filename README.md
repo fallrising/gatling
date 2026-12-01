@@ -6,6 +6,8 @@ fallrising 的多 agent 協作實驗庫。人決定問題、規格、驗收條�
 
 [十種多代理協作方案的 PRD 與 SDD](plans/orchestration-designs/README.md)整理各案的用途、成本、設計契約和可重現的試驗條件。
 
+[Grok 看板助手 PRD](plans/grok-board-assistant/PRD.md) · [單機多程序試驗 SDD](plans/grok-board-assistant/SDD.md)：巡覽十個 session、依據當前 PR 與 CI 回答原串提問、彙整待決事項。
+
 ## 手機與 Bot 運維入口
 
 | 主機 | 固定運維頻道 | 查服務 | 跑固定驗證 |
