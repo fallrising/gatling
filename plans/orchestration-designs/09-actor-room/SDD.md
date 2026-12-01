@@ -10,3 +10,11 @@
 | AC2 | 兩角色、建置值 7 | 審查嘗試直接讀寫建置 | 兩次拒絕；無值輸出、版本不變 |
 
 **跨角色發信的崩潰窗口。** handler 只回傳新狀態及待寄訊息。宿主將來源狀態、lastSeq 及目的 mailbox 的 enqueue 同時寫進同一個本機 SQLite 交易。目的訊息以 (roomId,sourceActor,sourceMsgId,ordinal) 產生穩定 ID；同 ID 異內容停箱。交易提交前 kill 並重播，B 只收一封、A 的游標前進一次；提交後尚未喚醒 B 就 kill，恢復掃描仍可找到那封信，不再 enqueue。同房間的交易邊界僅涵蓋本機收件箱。
+
+## 接入任務隊列與 harness（整合待驗）
+
+以 actor 的下一則可消費訊息為一件工作，鍵取 roomId、actorId、seq、msgId 與輸入版本。每個 actor 最多派出 lastSeq+1，一個世代的 handler 只看該 actor 快照和當前訊息；重啟後可由新世代重算。handler 交回候選新狀態與待發訊息，宿主核對有效結果及游標，在同一房間交易內寫狀態、游標及目的 mailbox，然後才釋出下一序號。
+
+驗收時讓同一 actor 的兩則訊息抵達，在第一則已產生候選、尚未套用時中斷。重播後來源游標只前進一次，目的端只見一封，下一則按序啟動；不同 actor 仍可並行。
+
+認領、產物提交、對帳與多機門檻見[共用執行契約](../../task-scheduler-lab/workflow-harness.md)。
