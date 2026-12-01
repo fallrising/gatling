@@ -1,0 +1,1 @@
+請審查 fallrising/gatling 的 lab/02-supervisor 工作分支，以 178bf90b60d62789ea1fe36530149201376c90d0 為規格基準。從 runs/02-supervisor/run.json 取得送審範圍，依 plans/orchestration-designs/02-supervisor/README.md 重跑測試及兩組對照，對照 runs/02-supervisor/comparison.json。唯一任務是逐項判定 AC1 深度拒絕、AC2 預算拒絕、AC3 修訂後重新審查，向 owner 回報每項結果與差異，供決定是否合併現有 Draft PR。
