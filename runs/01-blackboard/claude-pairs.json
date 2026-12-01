@@ -1,0 +1,740 @@
+[
+  {
+    "pair": 1,
+    "order": [
+      "baseline",
+      "shared"
+    ],
+    "results": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 400,
+                "cacheReadInputTokens": 1438,
+                "cacheCreationInputTokens": 358,
+                "webSearchRequests": 0,
+                "costUSD": 0.00028618000000000003,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 297,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 358,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00028618000000000003
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.1497839321382344,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.0003628660924732685,
+          "total_seconds": 0.0006713932380080223
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 357,
+                "cacheReadInputTokens": 1429,
+                "cacheCreationInputTokens": 359,
+                "webSearchRequests": 0,
+                "costUSD": 0.00026479,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 254,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 359,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00026479
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.0159805831499398,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.000621092040091753,
+          "total_seconds": 0.0009296191856265068
+        }
+      }
+    },
+    "shared_minus_baseline_seconds": -0.1338033489882946
+  },
+  {
+    "pair": 2,
+    "order": [
+      "shared",
+      "baseline"
+    ],
+    "results": {
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 476,
+                "cacheReadInputTokens": 1429,
+                "cacheCreationInputTokens": 357,
+                "webSearchRequests": 0,
+                "costUSD": 0.00032389,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 373,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 357,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00032389
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.1887225774116814,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.000621092040091753,
+          "total_seconds": 0.0009296191856265068
+        }
+      },
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 444,
+                "cacheReadInputTokens": 1438,
+                "cacheCreationInputTokens": 358,
+                "webSearchRequests": 0,
+                "costUSD": 0.00030818,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 341,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 358,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00030818
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.328201944939792,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.0003628660924732685,
+          "total_seconds": 0.0006713932380080223
+        }
+      }
+    },
+    "shared_minus_baseline_seconds": -0.13947936752811074
+  },
+  {
+    "pair": 3,
+    "order": [
+      "baseline",
+      "shared"
+    ],
+    "results": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 357,
+                "cacheReadInputTokens": 1438,
+                "cacheCreationInputTokens": 359,
+                "webSearchRequests": 0,
+                "costUSD": 0.00026488,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 254,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 359,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00026488
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 2.840514493174851,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.0003628660924732685,
+          "total_seconds": 0.0006713932380080223
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 424,
+                "cacheReadInputTokens": 1429,
+                "cacheCreationInputTokens": 358,
+                "webSearchRequests": 0,
+                "costUSD": 0.00029809,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 321,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 358,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00029809
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.294654505327344,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.000621092040091753,
+          "total_seconds": 0.0009296191856265068
+        }
+      }
+    },
+    "shared_minus_baseline_seconds": 0.454140012152493
+  },
+  {
+    "pair": 4,
+    "order": [
+      "shared",
+      "baseline"
+    ],
+    "results": {
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 399,
+                "cacheReadInputTokens": 1429,
+                "cacheCreationInputTokens": 358,
+                "webSearchRequests": 0,
+                "costUSD": 0.00028559,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 296,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 358,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00028559
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.0446803038939834,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.000621092040091753,
+          "total_seconds": 0.0009296191856265068
+        }
+      },
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 581,
+                "cacheReadInputTokens": 1438,
+                "cacheCreationInputTokens": 359,
+                "webSearchRequests": 0,
+                "costUSD": 0.00037688,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 478,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 359,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00037688
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.7285169740207493,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.0003628660924732685,
+          "total_seconds": 0.0006713932380080223
+        }
+      }
+    },
+    "shared_minus_baseline_seconds": -0.683836670126766
+  },
+  {
+    "pair": 5,
+    "order": [
+      "baseline",
+      "shared"
+    ],
+    "results": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 456,
+                "cacheReadInputTokens": 1438,
+                "cacheCreationInputTokens": 358,
+                "webSearchRequests": 0,
+                "costUSD": 0.00031418,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 353,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 358,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00031418
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.2821763772517443,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.0003628660924732685,
+          "total_seconds": 0.0006713932380080223
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 416,
+                "cacheReadInputTokens": 1429,
+                "cacheCreationInputTokens": 357,
+                "webSearchRequests": 0,
+                "costUSD": 0.00029389,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 313,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 357,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00029389
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.2654923810623586,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.000621092040091753,
+          "total_seconds": 0.0009296191856265068
+        }
+      }
+    },
+    "shared_minus_baseline_seconds": -0.016683996189385653
+  },
+  {
+    "pair": 6,
+    "order": [
+      "shared",
+      "baseline"
+    ],
+    "results": {
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 467,
+                "cacheReadInputTokens": 1429,
+                "cacheCreationInputTokens": 357,
+                "webSearchRequests": 0,
+                "costUSD": 0.00031939,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 364,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 357,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00031939
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.4014952522702515,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.000621092040091753,
+          "total_seconds": 0.0009296191856265068
+        }
+      },
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd\",\"todo\":\"Run the v2 contract check.\",\"question\":\"Keep v1 for one release?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 544,
+                "cacheReadInputTokens": 1438,
+                "cacheCreationInputTokens": 357,
+                "webSearchRequests": 0,
+                "costUSD": 0.00035798,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 441,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 357,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.00035798
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+          "todo": "Run the v2 contract check.",
+          "question": "Keep v1 for one release?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.573491625022143,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "sender": {
+          "handoff_seconds": 0.0003085271455347538,
+          "packet_seconds": 0.0003628660924732685,
+          "total_seconds": 0.0006713932380080223
+        }
+      }
+    },
+    "shared_minus_baseline_seconds": -0.1719963727518916
+  }
+]

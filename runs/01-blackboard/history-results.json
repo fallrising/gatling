@@ -1,0 +1,428 @@
+{
+  "two-candidates": {
+    "current": {
+      "revision": "r2",
+      "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+      "todo": "Archive the strict v2 contract report.",
+      "question": "When should strict validation become the default?",
+      "accepted": true
+    },
+    "previous": [
+      {
+        "revision": "r2",
+        "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+        "todo": "Run the v2 contract check.",
+        "question": "Keep v1 for one release?",
+        "accepted": false
+      }
+    ],
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.01935180090367794,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0002431171014904976,
+          "packet_seconds": 0.0003918847069144249,
+          "total_seconds": 0.0006350018084049225
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": []
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.015980562660843134,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0002431171014904976,
+          "packet_seconds": 0.0006479821167886257,
+          "total_seconds": 0.0008910992182791233
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": []
+      }
+    },
+    "claude": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9\",\"todo\":\"Archive the strict v2 contract report.\",\"question\":\"When should strict validation become the default?\",\"accepted\":true}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 404,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2686,
+                "webSearchRequests": 0,
+                "costUSD": 0.0007394000000000001,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 303,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2686,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0007394000000000001
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.1885106889531016,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0002431171014904976,
+          "packet_seconds": 0.0003918847069144249,
+          "total_seconds": 0.0006350018084049225
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r2\",\"candidate\":\"d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9\",\"todo\":\"Archive the strict v2 contract report.\",\"question\":\"When should strict validation become the default?\",\"accepted\":true}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 545,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2678,
+                "webSearchRequests": 0,
+                "costUSD": 0.0008083000000000001,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 444,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2678,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0008083000000000001
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r2",
+          "candidate": "d733350383837c6cb2e725c48f76c90b15f8d299a6bae3f112a67b555129c0d9",
+          "todo": "Archive the strict v2 contract report.",
+          "question": "When should strict validation become the default?",
+          "accepted": true
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.7047124481759965,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "two-candidates",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0002431171014904976,
+          "packet_seconds": 0.0006479821167886257,
+          "total_seconds": 0.0008910992182791233
+        }
+      }
+    }
+  },
+  "revised-spec": {
+    "current": {
+      "revision": "r3",
+      "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+      "todo": "Run the v3 migration check.",
+      "question": "How long should v2 stay available?",
+      "accepted": false
+    },
+    "previous": [
+      {
+        "revision": "r2",
+        "candidate": "ca611e2c0b7701ed0b6e33d9fd8987134862ab5709e601a9fd52a84db49d8cdd",
+        "todo": "Run the v2 contract check.",
+        "question": "Keep v1 for one release?",
+        "accepted": true
+      }
+    ],
+    "mock": {
+      "baseline": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 2,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.01892669592052698,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0002294778823852539,
+          "packet_seconds": 0.0003781351260840893,
+          "total_seconds": 0.0006076130084693432
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      },
+      "shared": {
+        "agent": "mock",
+        "limit_seconds": 600,
+        "files_read": 1,
+        "clarifications": [
+          {
+            "request": "Which submission should I report when the packet contains several?",
+            "reply": "Use ticket.current_submission and its matching digest. Use only your assigned records."
+          }
+        ],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 0.016264229081571102,
+        "within_600s": true,
+        "clarification_count": 1,
+        "sender": {
+          "handoff_seconds": 0.0002294778823852539,
+          "packet_seconds": 0.0005924929864704609,
+          "total_seconds": 0.0008219708688557148
+        },
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": []
+      }
+    },
+    "claude": {
+      "baseline": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "api.json",
+          "frontend.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r3\",\"candidate\":\"3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d\",\"todo\":\"Run the v3 migration check.\",\"question\":\"How long should v2 stay available?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 475,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2713,
+                "webSearchRequests": 0,
+                "costUSD": 0.0007803,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 372,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2713,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0007803
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.53479933924973,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0002294778823852539,
+          "packet_seconds": 0.0003781351260840893,
+          "total_seconds": 0.0006076130084693432
+        }
+      },
+      "shared": {
+        "agent": "Claude Code",
+        "model_requested": "claude-haiku-5-5",
+        "limit_seconds": 600,
+        "records": [
+          "ticket.json"
+        ],
+        "turns": [
+          {
+            "result": "{\"answer\":{\"revision\":\"r3\",\"candidate\":\"3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d\",\"todo\":\"Run the v3 migration check.\",\"question\":\"How long should v2 stay available?\",\"accepted\":false}}",
+            "modelUsage": {
+              "claude-haiku-5-5": {
+                "inputTokens": 2,
+                "outputTokens": 575,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 2703,
+                "webSearchRequests": 0,
+                "costUSD": 0.0008283,
+                "contextWindow": 1000000,
+                "maxOutputTokens": 128000,
+                "thinkingTokens": 472,
+                "cacheCreationEphemeral5mInputTokens": 0,
+                "cacheCreationEphemeral1hInputTokens": 2703,
+                "canonicalModel": "claude-haiku-5-5",
+                "provider": "firstParty",
+                "costBasis": "list"
+              }
+            },
+            "total_cost_usd": 0.0008283
+          }
+        ],
+        "clarifications": [],
+        "response": {
+          "revision": "r3",
+          "candidate": "3d7f4bcad67a61f385aa5f5ba626082b6075cb2f385cca55469cbb95ca92ae8d",
+          "todo": "Run the v3 migration check.",
+          "question": "How long should v2 stay available?",
+          "accepted": false
+        },
+        "status": "answered",
+        "elapsed_seconds": 3.4837961476296186,
+        "clarification_count": 0,
+        "fields_correct": {
+          "revision": true,
+          "candidate": true,
+          "todo": true,
+          "question": true,
+          "accepted": true
+        },
+        "correct": true,
+        "scenario": "revised-spec",
+        "stale_fields": [],
+        "sender": {
+          "handoff_seconds": 0.0002294778823852539,
+          "packet_seconds": 0.0005924929864704609,
+          "total_seconds": 0.0008219708688557148
+        }
+      }
+    }
+  }
+}
