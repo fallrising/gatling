@@ -76,6 +76,27 @@ class ModeratedHandoffTest(unittest.TestCase):
         self.assertEqual(result["clarification_count"], 1)
         self.assertEqual(result["status"], "answered")
 
+    def test_pairs_alternate_actual_calls_and_keep_failed_answers(self):
+        mock = measure(self.root)
+        (self.root / "report.json").write_text(json.dumps(mock))
+        expected = json.loads((self.root / "answer.json").read_text())
+        observed = []
+        def receiver(paths, model):
+            arm = "baseline" if len(paths) == 2 else "shared"
+            observed.append(arm)
+            answer = dict(expected)
+            if len(observed) == 3:
+                answer["accepted"] = True
+            return {"response": answer, "status": "answered", "limit_seconds": 600,
+                    "elapsed_seconds": 4 if arm == "baseline" else 3}
+        with patch("claude_trial.receive", side_effect=receiver):
+            pairs = claude_trial.measure_pairs(self.root, "offline", 2)
+        self.assertEqual(observed, ["baseline", "shared", "shared", "baseline"])
+        self.assertEqual([p["order"] for p in pairs], [observed[:2], observed[2:]])
+        self.assertEqual([p["shared_minus_baseline_seconds"] for p in pairs], [-1, -1])
+        self.assertTrue(pairs[0]["results"]["shared"]["correct"])
+        self.assertFalse(pairs[1]["results"]["shared"]["correct"])
+
     def test_only_assigned_packet_delivered_to_each_receiver(self):
         arms = prepare(self.root)
         probe = self.root.parent / "probe.py"

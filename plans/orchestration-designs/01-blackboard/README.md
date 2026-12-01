@@ -33,6 +33,14 @@ python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/blackb
 
 每組以全新對話取得該組紀錄和候選檔的文字，使用相同提示，關閉工具及歷史對話載入。若模型要求補述，主持人重送該組材料與該組已發生的問答，計時沿用同一個十分鐘期限。兩組結束後才讀取答案評分。`claude-report.json` 保存逐欄結果、原始回答與 CLI 用量。接手耗時包含 CLI 啟動及網路往返；交出方沿用製作這批材料時的量測。
 
+要在同一份材料上比較多次接手耗時，可指定輪數與模型全名。例如：
+
+```sh
+python3 -B plans/orchestration-designs/01-blackboard/claude_trial.py /tmp/blackboard-llm-trial --model claude-haiku-5-5 --pairs 6
+```
+
+奇數輪先跑基線，偶數輪先跑共享，每次接手都開新對話。`claude-pairs.json` 保存每輪順序、兩次原始回答與逐欄評分，包含失敗結果。`shared_minus_baseline_seconds` 是同一輪共享組耗時減去基線組耗時，負值代表該輪共享組較快。材料只製作一次，各輪沿用同一筆交出方計時。
+
 ## 工單怎麼讀
 
 在共享組打開 `ticket.json`，從 `ticket.current_submission` 找到對應的 submission，依 digest 開啟同目錄的 `artifacts/<digest>`。這份候選清單包含兩個 repo 的 commit。當前規格的最後一筆 handoff 記錄決策脈絡、成果引用、下一步與待決問題。`acceptance` 保存複查者接受的提交。`outbox` 可查本機操作是否等待確認。
