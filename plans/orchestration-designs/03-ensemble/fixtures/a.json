@@ -1,0 +1,21 @@
+{
+  "policy": {
+    "write": "retain",
+    "offline": "error"
+  },
+  "evidence": [
+    "write_ack",
+    "fresh_read",
+    "offline_trace",
+    "outage_bound",
+    "hit_trace",
+    "read_count",
+    "version_trace",
+    "legacy_read",
+    "error_trace",
+    "recovery_trace",
+    "memory_bound",
+    "origin_bound"
+  ],
+  "improvement": {}
+}

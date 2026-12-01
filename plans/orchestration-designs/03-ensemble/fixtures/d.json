@@ -1,0 +1,11 @@
+{
+  "policy": {
+    "write": "invalidate",
+    "offline": "error"
+  },
+  "evidence": [
+    "fresh_read",
+    "read_count"
+  ],
+  "improvement": {}
+}

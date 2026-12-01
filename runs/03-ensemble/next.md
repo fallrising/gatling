@@ -1,0 +1,1 @@
+在 fallrising/gatling 接續 03-ensemble 的 owner 驗收。Draft PR #107（https://github.com/fallrising/gatling/pull/107）包含快取策略盲評試點及缺案時的隔離修正。讀 runs/03-ensemble/run.json 的審查結論與 PR 最新 head 的 CI，向 owner 回報是否接受離線試點及合併此 PR 的待決事項。若已獲明確合併授權，再依該授權執行並回報結果。真模型實驗須另定範圍與預算。
