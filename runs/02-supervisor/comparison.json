@@ -1,0 +1,90 @@
+{
+  "baseline": {
+    "first_pass": 2,
+    "jobs": 3,
+    "accepted": 3,
+    "rework": 1,
+    "steps": 1000,
+    "steps_per_accept": 333.3333333333333,
+    "reviews": 4,
+    "root_state": "closed",
+    "attempts": [
+      {
+        "job": "inventory",
+        "revision": 1,
+        "steps": 200,
+        "verdict": "pass",
+        "notes": "deps 符合清單",
+        "candidate_sha256": "84ab312d6366d186b89774bfde2139c6ec6d110b1fa05562e63100ca679228d0"
+      },
+      {
+        "job": "patch",
+        "revision": 1,
+        "steps": 300,
+        "verdict": "pass",
+        "notes": "callers 符合清單",
+        "candidate_sha256": "b78c67263b807a83079b54c4b0e35532bca927130c96c9527395bffc1c60a4cd"
+      },
+      {
+        "job": "summary",
+        "revision": 1,
+        "steps": 250,
+        "verdict": "fail",
+        "notes": "entrypoints 預期 ['api', 'cli']，實得 ['cli']",
+        "candidate_sha256": "0dc6ea2fa54b827e94d38705d63f5ce207a579387e469c9c9cb53a0124668540"
+      },
+      {
+        "job": "summary",
+        "revision": 2,
+        "steps": 250,
+        "verdict": "pass",
+        "notes": "entrypoints 符合清單",
+        "candidate_sha256": "7ec1e202eb84e1bc4253a572df7fd61e9b4beb0301db8f5f1c83d5c49fd39d14"
+      }
+    ]
+  },
+  "bounded": {
+    "first_pass": 2,
+    "jobs": 3,
+    "accepted": 3,
+    "rework": 1,
+    "steps": 1000,
+    "steps_per_accept": 333.3333333333333,
+    "reviews": 4,
+    "root_state": "closed",
+    "attempts": [
+      {
+        "job": "inventory",
+        "revision": 1,
+        "steps": 200,
+        "verdict": "pass",
+        "notes": "deps 符合清單",
+        "candidate_sha256": "84ab312d6366d186b89774bfde2139c6ec6d110b1fa05562e63100ca679228d0"
+      },
+      {
+        "job": "patch",
+        "revision": 1,
+        "steps": 300,
+        "verdict": "pass",
+        "notes": "callers 符合清單",
+        "candidate_sha256": "b78c67263b807a83079b54c4b0e35532bca927130c96c9527395bffc1c60a4cd"
+      },
+      {
+        "job": "summary",
+        "revision": 1,
+        "steps": 250,
+        "verdict": "fail",
+        "notes": "entrypoints 預期 ['api', 'cli']，實得 ['cli']",
+        "candidate_sha256": "0dc6ea2fa54b827e94d38705d63f5ce207a579387e469c9c9cb53a0124668540"
+      },
+      {
+        "job": "summary",
+        "revision": 2,
+        "steps": 250,
+        "verdict": "pass",
+        "notes": "entrypoints 符合清單",
+        "candidate_sha256": "7ec1e202eb84e1bc4253a572df7fd61e9b4beb0301db8f5f1c83d5c49fd39d14"
+      }
+    ]
+  }
+}

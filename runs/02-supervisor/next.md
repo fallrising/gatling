@@ -1,0 +1,1 @@
+請複核 fallrising/gatling 的 Draft PR #106（lab/02-supervisor）。以 178bf90b60d62789ea1fe36530149201376c90d0 的 SDD 為基準，讀 runs/02-supervisor/run.json，依實驗 README 重跑 11 項測試及兩組對照。核對格式錯誤的摘要有 fail 收據、root 保持開啟、修訂後另取 pass 收據，以及 comparison.json 與提交版一致，再向 owner 回報是否可合併。

@@ -1,0 +1,42 @@
+{
+  "run_id": "02-supervisor",
+  "case_id": "02-supervisor",
+  "plan": "plans/orchestration-designs/02-supervisor/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/02-supervisor",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-01T19:08:15.391795+00:00",
+  "conditions": {
+    "variable": "單 worker 依序處理或主管有界委派",
+    "fixed": "三個子題、替身輸出、獨立 reviewer rubric 及每組 1000 合成步上限",
+    "tools": "Codex、Python 標準函式庫與 SQLite，本機 fixture",
+    "context": "讀取指定 SDD、同目錄 PRD、設計索引、協作規則及 01 認領紀錄格式。 審查後由 Claude Code Opus 5.5 提供型別檢查建議，agy Gemini 4 Neon Medium 建議另測格式錯誤與修正流程。"
+  },
+  "evidence": [
+    {
+      "command": "python3 -B -m unittest discover -s plans/orchestration-designs/02-supervisor -v",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/02-supervisor/test_supervisor.py"
+      ],
+      "summary": "11 項測試通過。新增 AC3 回歸涵蓋六種格式錯誤，每版有 fail 收據，修正後取得新 pass 收據才可關閉 root。"
+    },
+    {
+      "command": "work=$(mktemp -d) && python3 -B plans/orchestration-designs/02-supervisor/experiment.py --compare \"$work\" && diff -u runs/02-supervisor/comparison.json \"$work/comparison.json\"",
+      "exit_code": 0,
+      "paths": [
+        "runs/02-supervisor/comparison.json",
+        "plans/orchestration-designs/02-supervisor/README.md"
+      ],
+      "summary": "兩組各 1000 合成步、4 次審查、2/3 首次通過、3/3 最終接受。"
+    }
+  ],
+  "outcome": {
+    "AC1": "第 3 層被拒絕並記錄 DEPTH_EXCEEDED 和實際深度。",
+    "AC2": "400 + 400 後再申請 300 被拒，父節點與樹維持原狀。",
+    "AC3": "摘要 v1 漏列 api，保持 needs_work；v2 獨立取證。另驗證 v1 通過收據無權關閉 v2。 格式不符時收據指出欄位與預期型別。"
+  },
+  "human_decision": "審查本機 fixture 的協定結果並決定是否合併。",
+  "next_prompt": "runs/02-supervisor/next.md"
+}
