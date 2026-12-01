@@ -1,0 +1,18 @@
+{
+  "run_id": "05-cross-cli",
+  "case_id": "05-cross-cli",
+  "plan": "plans/orchestration-designs/05-cross-cli/SDD.md",
+  "source_sha": "178bf90b60d62789ea1fe36530149201376c90d0",
+  "branch": "lab/05-cross-cli",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-01T18:55:40.431188+00:00",
+  "conditions": {
+    "variable": "Second executor: planner A or refactor B",
+    "fixed": "Identical versioned handoff, two local subprocess steps, 5 seconds and 64 KiB per stream per step"
+  },
+  "evidence": [],
+  "outcome": null,
+  "human_decision": null,
+  "next_prompt": null
+}
