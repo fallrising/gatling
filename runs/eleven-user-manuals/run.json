@@ -1,0 +1,19 @@
+{
+  "run_id": "eleven-user-manuals",
+  "case_id": "eleven-experiment-usability-review",
+  "plan": "plans/orchestration-designs/README.md",
+  "source_sha": "6688cd6cc8b9fee2f1eef0f237fda18d82e6c039",
+  "branch": "docs/eleven-user-manuals",
+  "owner": "Codex",
+  "status": "running",
+  "updated_at": "2026-12-02T03:16:21.882436+00:00",
+  "conditions": {
+    "goal": "11 Traditional Chinese operator guides with data-flow diagrams and reproducible commands. Independent product-logic and code review by each named provider for each experiment. Review findings are reported, runtime changes outside this milestone.",
+    "sources": "main and board trial PR 129 at 480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca",
+    "budget": "Five bounded text-only source-review batches per family, 4 minutes per call. Three disjoint local author/verification assignments. No nested agents or live experiment inference."
+  },
+  "evidence": [],
+  "outcome": {},
+  "human_decision": null,
+  "next_prompt": "runs/eleven-user-manuals/next.md"
+}
