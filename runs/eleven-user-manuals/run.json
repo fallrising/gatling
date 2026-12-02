@@ -1,0 +1,119 @@
+{
+  "run_id": "eleven-user-manuals",
+  "case_id": "eleven-experiment-usability-review",
+  "plan": "plans/orchestration-designs/README.md",
+  "source_sha": "6688cd6cc8b9fee2f1eef0f237fda18d82e6c039",
+  "branch": "docs/eleven-user-manuals",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-02T03:27:14.131762+00:00",
+  "conditions": {
+    "goal": "11 Traditional Chinese operator guides with data-flow diagrams and reproducible commands. Independent product-logic and code review by each named provider for each experiment. Review findings are reported, runtime changes outside this milestone.",
+    "sources": "main and board trial PR 129 at 480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca",
+    "budget": "Five bounded text-only source-review batches per family, 4 minutes per call. Three disjoint local author/verification assignments. No nested agents or live experiment inference."
+  },
+  "evidence": [
+    {
+      "command": "Run each guide from repository root in a fresh temporary directory; run the ten experiment suites plus Grok, the 04 handoff and 03 model-review offline suites",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/USER-GUIDE.md",
+        "plans/orchestration-designs/02-supervisor/USER-GUIDE.md",
+        "plans/orchestration-designs/03-ensemble/USER-GUIDE.md",
+        "plans/orchestration-designs/04-dag/USER-GUIDE.md",
+        "plans/orchestration-designs/05-cross-cli/USER-GUIDE.md",
+        "plans/orchestration-designs/06-peer-handoff/USER-GUIDE.md",
+        "plans/orchestration-designs/07-durable-wakeup/USER-GUIDE.md",
+        "plans/orchestration-designs/08-swarm/USER-GUIDE.md",
+        "plans/orchestration-designs/09-actor-room/USER-GUIDE.md",
+        "plans/orchestration-designs/10-agent-simulation/USER-GUIDE.md",
+        "plans/grok-board-assistant/USER-GUIDE.md"
+      ],
+      "summary": "01:23, 02:11, 03:11+4, 04:12+9, 05:19, 06:18, 07:14, 08:11, 09:16, 10:11, Grok:45 = 204 passing. Intentional failure exits are documented; usability findings remain visible."
+    },
+    {
+      "command": "Parse all 11 flowcharts with Mermaid 11.17.2; check guide/diagram links and run records; git diff --check",
+      "exit_code": 0,
+      "paths": [
+        "plans/orchestration-designs/01-blackboard/DATA-FLOW.md",
+        "plans/orchestration-designs/02-supervisor/DATA-FLOW.md",
+        "plans/orchestration-designs/03-ensemble/DATA-FLOW.md",
+        "plans/orchestration-designs/04-dag/DATA-FLOW.md",
+        "plans/orchestration-designs/05-cross-cli/DATA-FLOW.md",
+        "plans/orchestration-designs/06-peer-handoff/DATA-FLOW.md",
+        "plans/orchestration-designs/07-durable-wakeup/DATA-FLOW.md",
+        "plans/orchestration-designs/08-swarm/DATA-FLOW.md",
+        "plans/orchestration-designs/09-actor-room/DATA-FLOW.md",
+        "plans/orchestration-designs/10-agent-simulation/DATA-FLOW.md",
+        "plans/grok-board-assistant/DATA-FLOW.md"
+      ]
+    },
+    {
+      "command": "Run repository queue, ops and simulator checks per .github/workflows/gatling.yml",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6, 24 and 12 existing tests passed on main baseline; workflow also checks the blackboard suite."
+    }
+  ],
+  "outcome": {
+    "delivery": "11 user guides, 11 companion Mermaid diagrams, each guide includes both independent reviews and verified applicability.",
+    "reviewed_routes": {
+      "opus": "Claude Code 2.1.333, claude-opus-5-5 confirmed in each modelUsage",
+      "neon": "agy 1.5.21, gemini-4-neon-medium listed and explicitly selected, all five JSON envelopes SUCCESS; agy does not echo the model ID"
+    },
+    "source_batches": [
+      {
+        "experiments": [
+          1,
+          2
+        ],
+        "public_source_packet_sha256": "6b55625c610a9d65ce841b5099c8cf6a89f165aff13f082d192ee48fc8116052",
+        "opus_answer_sha256": "3bf0df4c07e898791a7f14f7a9bc44474938f1b7a749c76e54dd71990fd4e398",
+        "neon_answer_sha256": "c4fbd77f4397f0bdfdfc51290bb59c617ab93d4ad3781977999bed5ff97a51b4"
+      },
+      {
+        "experiments": [
+          3,
+          4
+        ],
+        "public_source_packet_sha256": "1609175da2ab5bb34a0edca0782c473e99c65d759ffa946862fbfe00311c538d",
+        "opus_answer_sha256": "aa91116a1b736ed3152e316a35cc6b1055098deb1fa093924b7387762bb96c8c",
+        "neon_answer_sha256": "25a1cd6b4a5862309450010253acaa9cd0ca845bcbb0f6e838adac45409cabcc"
+      },
+      {
+        "experiments": [
+          5,
+          6,
+          7
+        ],
+        "public_source_packet_sha256": "45abe9962a1abcf0b0c6e594294de93e9d401acad2074a631d46cef4460d96c4",
+        "opus_answer_sha256": "c9193642b0fd3551d02b59a27af85a5e255c5f14f14c65efd055f43f190fd5cd",
+        "neon_answer_sha256": "66dfe19523c05ee577a08d56b8a1656727de54b9052754cee3564cdb7206f992"
+      },
+      {
+        "experiments": [
+          8,
+          9,
+          10
+        ],
+        "public_source_packet_sha256": "fdfd0028243dfe5fc9d1561e3c1dfcad8ba7c4c7cf7f75add7e62080ef285257",
+        "opus_answer_sha256": "d8dc80d302ebc242b5ab9dba68c9214eae0c79a1938af3e5ec9b84ca08547008",
+        "neon_answer_sha256": "b91365c3c86c4ae3ab7752e3aec36b1e7ff3534055a6194b1aaf95187866cd7d"
+      },
+      {
+        "experiments": [
+          11
+        ],
+        "public_source_packet_sha256": "8f72fa4ac2f215c7a90279081586482012c57319cac66eccf95f5bf893e6ee8c",
+        "opus_answer_sha256": "b3eebe449d006c21bea063634ffb5213cc011263caa5a95e27e1b1f8a97ed03e",
+        "neon_answer_sha256": "af33ca192dffa0831a841eb991e716591b8a8d94e0dfd965589272b2b6198375"
+      }
+    ],
+    "limitations": "Offline demo commands and fixed inputs. Live model trials referenced via existing receipts. Grok guide pins the PR 129 implementation. No production deployment or general cross-experiment harness claim.",
+    "independent_document_review": "ACCEPT; clarified peer replay case count and exact swarm candidate path."
+  },
+  "human_decision": null,
+  "next_prompt": "runs/eleven-user-manuals/next.md"
+}
