@@ -1,0 +1,50 @@
+{
+  "run_id": "grok-board-assistant-live",
+  "case_id": "grok-board-assistant",
+  "plan": "plans/grok-board-assistant/SDD.md",
+  "source_sha": "ba8a75208c666b6d7490e5222f4196b34439d787",
+  "branch": "lab/grok-board-assistant-live",
+  "owner": "Codex",
+  "status": "in_review",
+  "updated_at": "2026-12-03T08:34:09.143472+00:00",
+  "conditions": {
+    "scope": "One live GitHub thread. Grok prepares a version-bound AC2 reply and KC approves the exact text in Grok. Read public GitHub state independently.",
+    "design_sha": "83caa22de8637d08f4b461a89f8522f84f1d55a0",
+    "candidate_pr": 129,
+    "candidate_head": "480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca"
+  },
+  "evidence": [
+    {
+      "command": "Run the six AC2 unittest IDs recorded in ac2-receipt.json on the clean #129 head",
+      "exit_code": 0,
+      "paths": [
+        "runs/grok-board-assistant-live/ac2-receipt.json"
+      ]
+    },
+    {
+      "command": "PYTHONPATH=ops python3 -B -m unittest -v test_grok_ack.BoardLive",
+      "exit_code": 0,
+      "paths": [
+        "ops/test_grok_ack.py"
+      ],
+      "summary": "Five cases cover public evidence, private attestation, version, destination and conflicts."
+    },
+    {
+      "command": "python3 -B ops/board_live.py runs/grok-board-assistant-live/request.json",
+      "exit_code": 2,
+      "paths": [
+        "runs/grok-board-assistant-live/request.json",
+        "runs/grok-board-assistant-live/observation.json"
+      ],
+      "summary": "No correlated public answer visible"
+    }
+  ],
+  "outcome": {
+    "status": "awaiting_public_reply",
+    "original_comment": "https://github.com/fallrising/gatling/pull/129#issuecomment-7372309184",
+    "public_reply": null,
+    "platform_submission_count": "unknown"
+  },
+  "human_decision": "KC to inspect the specific Grok review card and approve the exact public wording if correct. Private attestation and public readback pending.",
+  "next_prompt": "runs/grok-board-assistant-live/next.md"
+}

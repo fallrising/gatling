@@ -1,0 +1,37 @@
+{
+  "repo": "fallrising/gatling",
+  "candidate_pr": 129,
+  "head": "480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca",
+  "sdd": "https://github.com/fallrising/gatling/blob/83caa22de8637d08f4b461a89f8522f84f1d55a0/plans/grok-board-assistant/SDD.md#L47",
+  "criterion": "AC2",
+  "scope": "Offline simulator on a clean candidate checkout. Publication in a real Grok thread is measured separately.",
+  "observed_at": "2026-12-03T08:27:11.766852+00:00",
+  "cwd": "simulator",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_board_assistant.EventAcceptance.test_ac2_bound_reply_in_original_thread",
+    "test_board_assistant.EventAcceptance.test_ac2_evidence_gaps",
+    "test_board_assistant.EventAcceptance.test_ac2_changed_clause_needs_its_own_receipt",
+    "test_board_assistant.PollAcceptance.test_ac2_bound_reply_in_original_thread",
+    "test_board_assistant.PollAcceptance.test_ac2_evidence_gaps",
+    "test_board_assistant.PollAcceptance.test_ac2_changed_clause_needs_its_own_receipt"
+  ],
+  "exit_code": 0,
+  "output": [
+    "test_ac2_bound_reply_in_original_thread (test_board_assistant.EventAcceptance.test_ac2_bound_reply_in_original_thread) ... ok",
+    "test_ac2_evidence_gaps (test_board_assistant.EventAcceptance.test_ac2_evidence_gaps) ... ok",
+    "test_ac2_changed_clause_needs_its_own_receipt (test_board_assistant.EventAcceptance.test_ac2_changed_clause_needs_its_own_receipt) ... ok",
+    "test_ac2_bound_reply_in_original_thread (test_board_assistant.PollAcceptance.test_ac2_bound_reply_in_original_thread) ... ok",
+    "test_ac2_evidence_gaps (test_board_assistant.PollAcceptance.test_ac2_evidence_gaps) ... ok",
+    "test_ac2_changed_clause_needs_its_own_receipt (test_board_assistant.PollAcceptance.test_ac2_changed_clause_needs_its_own_receipt) ... ok",
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 6 tests in 0.018s",
+    "",
+    "OK"
+  ]
+}

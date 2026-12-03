@@ -1,0 +1,1 @@
+在 fallrising/gatling 的 lab/grok-board-assistant-live 分支接續這次真實 Grok 問答。請讀 runs/grok-board-assistant-live/run.json 以及 README.md，對已送出的唯一點名 https://github.com/fallrising/gatling/pull/129#issuecomment-7372309184 執行唯讀回查，核對最新 head 與固定專測收據。取得 KC 於 Grok 確認的公開草稿與核准資訊後，比對原串唯一 permalink，在本次實機試點 PR 更新結果；需要 KC 決定時說明具體缺項。
