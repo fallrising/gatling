@@ -1,0 +1,15 @@
+{
+  "repo": "fallrising/gatling",
+  "request_key": [
+    1466231863,
+    "pr",
+    129,
+    7372309184
+  ],
+  "probe": "gatling-board-129-ac2-01",
+  "head": "480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca",
+  "trigger_updated_at": "2026-12-03T08:28:02Z",
+  "trigger_sha256": "c4703c3a250dc8382a09bba6a3d14738b26b40f875f2936020250eb0453207ad",
+  "sdd": "https://github.com/fallrising/gatling/blob/83caa22de8637d08f4b461a89f8522f84f1d55a0/plans/grok-board-assistant/SDD.md#L47",
+  "evidence": "https://github.com/fallrising/gatling/blob/1fea1d9eb5cdfe50f73864745b00acee8c66ce35/runs/grok-board-assistant-live/ac2-receipt.json"
+}

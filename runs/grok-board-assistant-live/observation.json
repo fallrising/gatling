@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-03T08:33:17.895270+00:00",
+  "request_key": [
+    1466231863,
+    "pr",
+    129,
+    7372309184
+  ],
+  "origin": "https://github.com/fallrising/gatling/pull/129#issuecomment-7372309184",
+  "expected_head": "480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca",
+  "observed_head": "480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca",
+  "platform_submission_count": "unknown",
+  "public_reply": null,
+  "related_comments": [],
+  "status": "awaiting_public_reply",
+  "reason": "No correlated public answer visible",
+  "evidence": {
+    "criterion": "AC2",
+    "scope": "offline_candidate_tests",
+    "tests_passed": 6,
+    "sdd": "https://github.com/fallrising/gatling/blob/83caa22de8637d08f4b461a89f8522f84f1d55a0/plans/grok-board-assistant/SDD.md#L47",
+    "receipt": "https://github.com/fallrising/gatling/blob/1fea1d9eb5cdfe50f73864745b00acee8c66ce35/runs/grok-board-assistant-live/ac2-receipt.json",
+    "tested_head": "480d2a6e89526b4c5d79c162fbe0dc6baf8e47ca"
+  }
+}
