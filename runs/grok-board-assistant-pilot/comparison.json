@@ -1,0 +1,96 @@
+{
+  "poll": {
+    "observed_until": 180,
+    "latency": [
+      {
+        "key": [
+          17,
+          "issue",
+          101,
+          53
+        ],
+        "state": "answered",
+        "draft_digest": "0910fbf8426e5b4f49f432ce4f20380e5bd716f66c01647b5df3b43e148ec1f8",
+        "mention_to_draft": 53,
+        "draft_to_approval": 27,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/101#reply-1"
+      },
+      {
+        "key": [
+          17,
+          "issue",
+          102,
+          53
+        ],
+        "state": "answered",
+        "draft_digest": "8d6ce15123d24a62b7c4b89676dd73b5298c52e4a99131c3a910447faa14c0f8",
+        "mention_to_draft": 43,
+        "draft_to_approval": 27,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/102#reply-2"
+      }
+    ],
+    "metrics": {
+      "source_reads": 99,
+      "model_calls": 2
+    },
+    "private_counts": {
+      "gap": 1,
+      "ok": 8,
+      "owner": 1,
+      "unknown": 0
+    },
+    "human_approvals": 2,
+    "reservations": 2,
+    "public_replies": 2,
+    "unknown_requests": []
+  },
+  "poll_and_event": {
+    "observed_until": 180,
+    "latency": [
+      {
+        "key": [
+          17,
+          "issue",
+          101,
+          53
+        ],
+        "state": "answered",
+        "draft_digest": "0910fbf8426e5b4f49f432ce4f20380e5bd716f66c01647b5df3b43e148ec1f8",
+        "mention_to_draft": 3,
+        "draft_to_approval": 77,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/101#reply-1"
+      },
+      {
+        "key": [
+          17,
+          "issue",
+          102,
+          53
+        ],
+        "state": "answered",
+        "draft_digest": "8d6ce15123d24a62b7c4b89676dd73b5298c52e4a99131c3a910447faa14c0f8",
+        "mention_to_draft": 43,
+        "draft_to_approval": 27,
+        "approval_to_readback": 1,
+        "permalink": "fixture://repo/17/issue/102#reply-2"
+      }
+    ],
+    "metrics": {
+      "source_reads": 101,
+      "model_calls": 2
+    },
+    "private_counts": {
+      "gap": 1,
+      "ok": 8,
+      "owner": 1,
+      "unknown": 0
+    },
+    "human_approvals": 2,
+    "reservations": 2,
+    "public_replies": 2,
+    "unknown_requests": []
+  }
+}
