@@ -1,34 +1,43 @@
-# gatling
+# Gatling 多代理協作實驗室
 
-fallrising 的多 agent 協作實驗庫。人決定問題、規格、驗收條件與框架方向，agent 負責實作、測試及交接。
+Gatling 用可重跑的小型實驗研究多個 AI agent 如何分工、交接與驗收。例如，同一張工單有兩個 worker 競領時，誰能提交結果？建置中斷後，下一個 session 能從哪份收據接手？每輪由人選定問題與通過條件，agent 在固定輸入下執行，將產物、故障與測試結果留給下一位讀者查核。
 
-[架構圖與角色變更紀錄](docs/architecture.md) · [本機協調者模擬器](simulator/README.md) · [真實 Grok Bot 行為](docs/grok-bot.md)（Grok Bot 側更新）
+## 第一次使用
 
-[十種多代理協作方案的 PRD 與 SDD](plans/orchestration-designs/README.md)整理各案的用途、成本、設計契約和可重現的試驗條件。
+從 Gatling 根目錄用 Python 3 執行以下兩行。第一行重播六個已記錄的協調者事件，使用本機資料即可完成。第二行檢查各輪執行紀錄的格式與引用路徑。
 
-[Grok 看板助手 PRD](plans/grok-board-assistant/PRD.md) · [單機多程序試驗 SDD](plans/grok-board-assistant/SDD.md)：巡覽十個 session、依據當前 PR 與 CI 回答原串提問、彙整待決事項。
+```sh
+python3 simulator/bot.py --replay runs/010-bot-simulator/codex.json
+python3 tools/check_runs.py
+```
 
-## 手機與 Bot 運維入口
+重播會逐案顯示協調者如何處理提問或派工要求。要判斷某個方案是否達成產品目標，請從該案的手冊進入，核對預期輸出、實際產物與驗收條件。[模擬器用法](simulator/README.md) · [實驗手冊與資料流圖索引](plans/orchestration-designs/README.md)
 
-| 主機 | 固定運維頻道 | 查服務 | 跑固定驗證 |
-| --- | --- | --- | --- |
-| hzv | [#17](https://github.com/fallrising/gatling/issues/17) | `status hzv` | `verify hzv` |
-| de-1 | [#20](https://github.com/fallrising/gatling/issues/20) | `status de-1` | `verify de-1` |
-| hzd | [#22](https://github.com/fallrising/gatling/issues/22) | `status hzd` | `verify hzd` |
+## 依問題找入口
 
-日常工作可在本 repo 新開 owner 工單，加上 `gatling:hzv`、`gatling:de-1` 或 `gatling:hzd`，然後在該工單留下表中的完整指令。固定運維頻道也可沿用。每個新留言 ID 代表一次派工；等候同一工單的對應收據。Bot 在 owner 明確要求時提交，完成後以收據連結回覆。PR 留言可用於喚醒 Grok；真實喚醒、回執與授權見 [真實 Grok Bot 行為](docs/grok-bot.md)（Grok Bot 側更新，2026-11-30）。各主機自行對帳其工單。重啟、部署與 SSH 維修另依授權進行。[服務安裝與登入](runs/006-mobile-ops/README.md)
-
-hzv 的純 Python 開發另用有版本的工作包，核定留言為 `develop hzv <digest>`。值班 CLI 可查詢原始命令、跨機租約或開發摘要。[開發工作包](runs/020-development/README.md) · [操作台](runs/021-console/README.md) · [整體審查](runs/022-review/README.md)
-
-## 從手機開一輪實驗
-
-開一個新的對話，貼上[入口提示](prompts/NEXT.md)原文。接續已開始的實驗時，先讀工作分支上的 `runs/<run-id>/run.json`；一輪交付後，可直接複製紀錄中 `next_prompt` 所指的提示。
-
-| 想知道什麼 | 從哪裡讀 |
+| 我想知道 | 從哪裡開始 |
 | --- | --- |
-| 本輪固定什麼、如何驗收 | [實驗 001　乾淨環境交接](plans/001-handoff.md)（含各 run 的分支與盲做規則） |
-| 開 PR 後遺失交接網址，能否自行接手 | [實驗 002 計畫](plans/002-pr-recovery.md) · [觀察者啟動提示](runs/002-pr-recovery-01/next.md) |
-| 從既有 SDD 選一題 | [案例與選題說明](cases/README.md) · [公開規格目錄](cases/catalog.json) · [18 個私有來源的離線題](cases/curated-private/README.md) |
-| 某次嘗試的狀態、證據及下一步 | [執行紀錄格式](runs/README.md) |
-| 分工、認領與送審方式 | [協作規則](AGENTS.md) |
-| 檢查所有執行紀錄 | 從 repo 根目錄跑 `python3 tools/check_runs.py`（[檢查器](tools/check_runs.py)） |
+| 什麼情況適合共享工單、主管委派、DAG 或其他編排方式？ | [十種編排實驗](plans/orchestration-designs/README.md)按使用情境連到各案的需求、設計、手冊和資料流圖。 |
+| 想看一次真正的 agent 開發與接手，有哪些證據？ | 從 [DAG 使用手冊](plans/orchestration-designs/04-dag/USER-GUIDE.md)重跑本機案例，再讀[開發與獨立驗證的既有收據](runs/04-dag-agent-handoff/live.json)，核對兩個 session 使用的提交與測試。 |
+| worker 如何從隊列領工作？過期提交怎樣處理？ | [調度實驗紀錄](runs/task-scheduler-lab/README.md)說明已跑過的案例；[編排與 harness 的共用契約](plans/task-scheduler-lab/workflow-harness.md)另列各案後續接線與故障驗收條件。 |
+| Grok 如何看看板、產生草稿並確認已回覆？ | [看板助手手冊](plans/grok-board-assistant/USER-GUIDE.md)提供固定試點版本和本機重播命令；[資料流圖](plans/grok-board-assistant/DATA-FLOW.md)可追到批准與回讀。[實機觀察](docs/grok-bot.md)另記平台上的行為。 |
+| 我要挑一題，或在新對話接續既有工作 | 新題從[案例目錄](cases/README.md)選。既有工作先讀工作分支上的 `runs/<run-id>/run.json`，找出來源版本、證據與 `next_prompt`。[紀錄格式](runs/README.md) · [協作規則](AGENTS.md) |
+
+## 根目錄導覽
+
+| 目錄 | 內容與用途 |
+| --- | --- |
+| [cases/](cases/README.md) | 選題用的輸入材料。包含按版本整理的來源目錄、離線規格快照與以合成資料編寫的題本。 |
+| [plans/](plans/) | 實驗要問的問題、產品需求和技術設計。早期計畫是單一文件；編排方案各有子目錄，部分實作與測試也放在方案旁。 |
+| [runs/](runs/README.md) | 每次實際嘗試的帳本。找某輪的狀態、測試、比較結果、故障紀錄或接手提示時到這裡；部分試點的可執行程式也隨 run 保存。 |
+| [deliveries/](deliveries/) | 開發工單實際交回的程式與配套測試，依工單號及工作包識別碼分層。可和對應 run 的交付收據一起查。 |
+| [simulator/](simulator/README.md) | 本機協調者、批准與回覆流程的模擬程式及測試。可重播已提交的事件，亦提供需模型登入的互動模式。 |
+| [ops/](ops/) | 主機初始化、工作區管理、開發工作包、運維操作台與驗證程式。用來理解 worker 曾如何安裝、執行與交件。 |
+| [docs/](docs/) | 跨實驗共用的架構、角色演變、Grok 平台觀察及授權證據說明。[架構與角色](docs/architecture.md) · [批准證據](docs/approval-evidence.md) |
+| [prompts/](prompts/) | 可交給新 session 的啟動提示。目前的 [NEXT.md](prompts/NEXT.md) 對應 001 交接演練；其他 run 的專用提示由各自帳本指定。 |
+| [tools/](tools/) | 全庫執行紀錄的檢查器與其單元測試。新增或修改帳本後可在本機先驗證。 |
+| [.github/](.github/) | [workflows/](.github/workflows/) 保存 GitHub Actions 的里程碑檢查與各實驗專測。要確認某個 PR 實際跑了哪些檢查，可對照 workflow 的觸發路徑與該 PR 的 CI 收據。 |
+
+## 歷史運維實驗
+
+041 記錄了三台實驗主機的 Gatling 入口退場，以及當時對 worker 和收據的核對結果。重建這批試點時，從退場紀錄確認前置條件。模擬器沿用的歷史工單對照可在 [bot.py 的 ROUTES](simulator/bot.py) 查閱。舊的工單命令和安裝範例保存在各輪歷史文件中。[退場與復用紀錄](runs/041-retirement/README.md) · [安裝與登入流程](runs/006-mobile-ops/README.md) · [開發工作包](runs/020-development/README.md) · [操作台](runs/021-console/README.md)
