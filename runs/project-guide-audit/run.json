@@ -5,13 +5,34 @@
   "source_sha": "ba8a75208c666b6d7490e5222f4196b34439d787",
   "branch": "docs/project-guide-audit",
   "owner": "Codex",
-  "status": "running",
-  "updated_at": "2026-12-07T04:40:43.252602+00:00",
+  "status": "in_review",
+  "updated_at": "2026-12-07T04:43:37.348646+00:00",
   "conditions": {
     "scope": "Review publicly accessible repository material locally; refresh the root README for first-time readers. Verify top-level directory coverage, links, module status and offline examples. Report privacy findings directly to the owner."
   },
-  "evidence": [],
-  "outcome": {},
+  "evidence": [
+    {
+      "command": "Replay the README offline example, validate run records, verify tracked top-level directory coverage and resolve local links",
+      "exit_code": 0,
+      "paths": [
+        "README.md",
+        "simulator/README.md",
+        "tools/check_runs.py"
+      ],
+      "summary": "Six events replayed and ten tracked root directories covered."
+    },
+    {
+      "command": "Run the four suites from the Gatling milestone workflow",
+      "exit_code": 0,
+      "paths": [
+        ".github/workflows/gatling.yml"
+      ],
+      "summary": "6 queue, 24 ops, 12 simulator, 23 blackboard tests passed."
+    }
+  ],
+  "outcome": {
+    "delivery": "Reader guide, directory map and historical simulator routing reference. Public-material review findings are reported directly to the requester."
+  },
   "human_decision": null,
   "next_prompt": "runs/project-guide-audit/next.md"
 }
